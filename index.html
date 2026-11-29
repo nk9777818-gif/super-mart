@@ -10,6 +10,8 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 }
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <title>SUPER MART | Online Shopping</title>
 <meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
@@ -87,6 +89,11 @@ th{background:#f2f4f6}
 .qty{display:flex;gap:7px;align-items:center}
 .qty button{padding:5px 9px}
 .footer{background:var(--dark);color:#ddd;text-align:center;padding:24px;margin-top:25px}
+.delivery-pill{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap}
+.delivery-pill input{width:88px;padding:7px;border-radius:5px;border:1px solid #667085}
+.wish-btn{background:#fff0f0!important;color:#b42318!important;min-width:42px}
+.mobile-bottom{display:none}
+@media(max-width:700px){.top{gap:9px;padding:10px}.logo{font-size:20px}.top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.top-actions button{font-size:11px;padding:8px 4px}.delivery-pill{order:3}.mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#131921;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0003}.mobile-bottom button{background:transparent;color:#fff;padding:6px 9px;font-size:11px}.footer{padding-bottom:85px}#aiChatButton{bottom:78px}}
 .footer a{color:var(--orange);margin:8px;text-decoration:none}
 
 /* AI SUPPORT */
@@ -224,9 +231,11 @@ th{background:#f2f4f6}
 
 <header class="top">
 <div class="logo">SUPER <span>MART</span></div>
+<div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">
 <button id="accountButton" onclick="openAuth()">Account / Login</button>
+<button onclick="openWishlist()">♡ Wishlist (<span id="wishCount">0</span>)</button>
 <button onclick="openProfile()">My Profile</button>
 <button onclick="openSettings()">Settings</button>
 <button id="logoutButton" onclick="signOut()">Log Out</button>
@@ -234,6 +243,7 @@ th{background:#f2f4f6}
 <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
 </div>
 </header>
+<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openProfile()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
 
 <nav class="nav">
 <a onclick="setCategory('Clothes')">Clothes</a>
@@ -324,10 +334,29 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <form id="authForm">
 <div class="field" id="nameField"><label>Full name</label><input id="authName" autocomplete="name"></div>
 <div class="field"><label>Email</label><input id="authEmail" type="email" required></div>
-<div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="6"></div>
+<div class="field" id="passwordField"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+<div class="field hidden" id="signupOtpField"><label>Email verification code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
 <button id="authSubmit" type="submit" style="width:100%">Login</button>
+<div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
 </form>
 <p class="muted">Admin users can sign in with their assigned admin account.</p>
+</div></div>
+
+<div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal">
+<div class="modal-head"><h2>Set a New Password</h2></div>
+<form id="passwordRecoveryForm"><div class="field"><label>New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required></div><div class="field"><label>Confirm new password</label><input id="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" required></div><button type="submit" style="width:100%">Update Password</button></form>
+</div></div>
+<div class="modal-backdrop" id="wishlistModal"><div class="modal wide">
+<div class="modal-head"><h2>My Wishlist</h2><button class="close" onclick="closeModal('wishlistModal')">✕</button></div>
+<div id="wishlistContent"></div>
+</div></div>
+<div class="modal-backdrop" id="faqModal"><div class="modal wide">
+<div class="modal-head"><h2>Help Centre · FAQs</h2><button class="close" onclick="closeModal('faqModal')">✕</button></div>
+<h3>How do I place an order?</h3><p>Add products to your cart, sign in, enter your delivery address and choose Cash on Delivery.</p>
+<h3>How can I track my order?</h3><p>Open My Orders after signing in. The latest status and tracking note appear there when updated by the store team.</p>
+<h3>Can I cancel an order?</h3><p>Eligible Pending or Processing orders show a Cancel Order option in My Orders.</p>
+<h3>How do returns work?</h3><p>Read the 7-Day Return &amp; Refund Policy and create a support ticket with your order details.</p>
+<button onclick="closeModal('faqModal');openSupport()">Contact Customer Support</button>
 </div></div>
 
 <div class="modal-backdrop" id="cartModal"><div class="modal">
@@ -626,9 +655,11 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{stor
 const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
+let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
 let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
+let pendingSignupEmail=null;
 let authGeneration=0,ordersGeneration=0,profileGeneration=0;
 let customerSelectedTicket=null,adminSelectedTicket=null;
 
@@ -845,6 +876,32 @@ async function loadCategories(){
  $('categoryOptions').innerHTML='<option value="Clothes"></option>';
 }
 
+function saveDeliveryPin(){
+ const pin=$('deliveryPin').value.trim();
+ if(pin && !/^[0-9]{6}$/.test(pin)){notify('Enter a valid 6-digit PIN code');return;}
+ localStorage.setItem('supermart_delivery_pin',pin);
+ if(pin)notify('Delivery PIN saved on this device');
+}
+function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
+function toggleWishlist(id){
+ const key=String(id); const i=wishlist.indexOf(key);
+ if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
+ else{wishlist.push(key);notify('Added to wishlist');}
+ saveWishlist();renderProducts();
+}
+function openWishlist(){
+ const items=products.filter(p=>wishlist.includes(String(p.id)));
+ $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
+ openModal('wishlistModal');
+}
+function openFAQ(){openModal('faqModal');}
+async function sendPasswordReset(){
+ const email=$('authEmail').value.trim().toLowerCase();
+ if(!email){notify('Pehle apna registered email enter karein');$('authEmail').focus();return;}
+ try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;notify('Password reset email bhej diya gaya. Inbox check karein.');}
+ catch(err){notify(err.message||'Password reset email nahi bhej paye.');}
+}
+
 function renderProducts(){
 const q=$('searchInput').value.trim().toLowerCase();
 const cat=$('categoryFilter').value;
@@ -862,10 +919,10 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
 <div class="muted">${escapeHtml(p.category||'General')}</div>
 <h3>${escapeHtml(p.name)}</h3>
 <div class="price">${money(p.price)} ${p.old_price?`<span class="old">${money(p.old_price)}</span>`:''}</div>
-<div class="muted">${Number(p.stock)>0?'In stock':'Out of stock'}</div>
+<div class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}${Number(p.stock)>0?'In stock':'Out of stock'}</div>
 <div class="actions">
 <button ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${p.id})">Add to Cart</button>
-<button class="secondary" onclick="showProduct(${p.id})">Details</button>
+<button class="secondary" onclick="showProduct(${p.id})">Details</button><button class="wish-btn" aria-label="Toggle wishlist" onclick="toggleWishlist(${p.id})">${wishlist.includes(String(p.id))?'♥':'♡'}</button>
 </div></article>`).join(''):'<div class="empty">No products found.</div>';
 }
 function addToCart(id){
@@ -943,46 +1000,87 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;heigh
 </div>
 <h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
 <h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
-<p class="muted">Stock: ${Number(p.stock)||0}</p>
+<p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
 <button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
 openModal('detailModal');
 }
-/* CUSTOMER AUTH */
+/* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
 function setAuthMode(mode){
 authMode=mode;
+pendingSignupEmail=null;
 $('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
 $('authSubmit').textContent=mode==='login'?'Login':'Create Account';
 $('nameField').classList.toggle('hidden',mode==='login');
+$('passwordField').classList.remove('hidden');
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
 $('authName').required=mode==='signup';
+$('authExtraActions').innerHTML=mode==='login'?' <button type="button" class="secondary" onclick="sendPasswordReset()">Forgot password?</button>':'We will send a 6-digit code to verify your email.';
 $('loginTab').classList.toggle('active',mode==='login');
 $('signupTab').classList.toggle('active',mode==='signup');
 }
+async function resendSignupOtp(){
+if(!pendingSignupEmail)return;
+const b=$('resendSignupOtpBtn');if(b)b.disabled=true;
+try{
+const {error}=await db.auth.resend({type:'signup',email:pendingSignupEmail});
+if(error)throw error;
+notify('Verification code sent again. Check your email.');
+}catch(err){notify(err.message||'Could not resend code');}
+finally{if(b)b.disabled=false;}
+}
 $('authForm').addEventListener('submit',async e=>{
 e.preventDefault();
-const email=$('authEmail').value.trim().toLowerCase();
-const password=$('authPassword').value;
-const name=$('authName').value.trim();
 const btn=$('authSubmit');
 btn.disabled=true;
 try{
-if(authMode==='signup'){
-const {data,error}=await db.auth.signUp({email,password,options:{data:{name}}});
+if(pendingSignupEmail){
+const token=$('signupOtp').value.trim();
+if(!/^[0-9]{6}$/.test(token))throw new Error('Enter the 6-digit email code.');
+const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:'signup'});
 if(error)throw error;
-if(data.user&&!data.session)notify('Account created. Email confirmation may be required.');
-else notify('Account created successfully');
+pendingSignupEmail=null;
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
+notify('Email verified. Your account is ready.');
+const user=data?.user||await getFreshUser();
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+return;
+}
+const email=$('authEmail').value.trim().toLowerCase();
+const password=$('authPassword').value;
+const name=$('authName').value.trim();
+if(authMode==='signup'){
+const {data,error}=await db.auth.signUp({email,password,options:{data:{name,full_name:name}}});
+if(error)throw error;
+if(data.user&&!data.session){
+pendingSignupEmail=email;
+$('authEmail').value=email;
+$('authEmail').readOnly=true;
+$('passwordField').classList.add('hidden');
+$('authPassword').required=false;
+$('nameField').classList.add('hidden');
+$('signupOtpField').classList.remove('hidden');
+$('signupOtp').required=true;
+$('signupOtp').value='';
+$('authSubmit').textContent='Verify Email';
+$('authExtraActions').innerHTML='Code sent to your email. <button type="button" id="resendSignupOtpBtn" class="secondary" onclick="resendSignupOtp()">Resend code</button>';
+notify('6-digit verification code sent. Enter it to activate your account.');
+return;
+}
+notify('Account created and signed in.');
 }else{
 const {error}=await db.auth.signInWithPassword({email,password});
 if(error)throw error;
 notify('Login successful');
 }
 const user=await getFreshUser();
-if(user){
-await loadProfile(user.id);
-closeModal('authModal');
-updateAccountButton();
-if(currentProfile?.role==='admin')openAdmin();
-}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
 }catch(err){notify(err.message||'Authentication failed');}
 finally{btn.disabled=false;}
 });
@@ -1015,6 +1113,8 @@ appliedCoupon=null;
 $('couponInput').value='';
 $('couponMessage').textContent='';
 $('customerName').value=currentProfile?.name||user.user_metadata?.name||'';
+const savedAddress=JSON.parse(localStorage.getItem('supermart_address_'+user.id)||'null');
+if(savedAddress){$('customerPhone').value=savedAddress.phone||'';$('customerAddress').value=savedAddress.address||'';$('customerCity').value=savedAddress.city||'';$('customerState').value=savedAddress.state||'';$('customerPin').value=savedAddress.pin||'';}
 updateCheckoutSummary();
 closeModal('cartModal');
 openModal('checkoutModal');
@@ -1052,7 +1152,30 @@ btn.disabled=true;btn.textContent='Placing order...';
 try{
 const user=await getFreshUser();
 if(!user||!cart.length)throw new Error('Please sign in and add products first');
-const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
+// Recheck every cart item against the live, active Supabase products.
+const cartIds=[...new Set(cart.map(x=>Number(x.id)).filter(Number.isSafeInteger))];
+if(!cartIds.length)throw new Error('Cart product ID invalid hai. Cart clear karke product dobara add karein.');
+const {data:liveProducts,error:checkError}=await db.from('products')
+  .select('id,name,price,stock,active')
+  .in('id',cartIds).eq('active',true);
+if(checkError)throw checkError;
+const liveById=new Map((liveProducts||[]).map(p=>[Number(p.id),p]));
+const unavailable=cart.filter(x=>!liveById.has(Number(x.id)));
+if(unavailable.length){
+  cart=cart.filter(x=>liveById.has(Number(x.id)));
+  saveCart();
+  throw new Error('Cart mein purana/inactive product tha: '+unavailable.map(x=>x.name||('ID '+x.id)).join(', ')+'. Hataya gaya hai; active product dobara add karein.');
+}
+for(const item of cart){
+  const live=liveById.get(Number(item.id));
+  if(Number(item.qty)<1||Number(item.qty)>Number(live.stock)){
+    throw new Error(live.name+' ka available stock '+Number(live.stock)+' hai. Cart quantity update karein.');
+  }
+  item.id=Number(live.id);
+  item.name=live.name;
+  item.price=Number(live.price);
+}
+const items=cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)}));
 const address={
 name:$('customerName').value.trim(),
 phone:$('customerPhone').value.trim(),
@@ -1061,6 +1184,7 @@ city:$('customerCity').value.trim(),
 state:$('customerState').value.trim(),
 pin:$('customerPin').value.trim()
 };
+localStorage.setItem('supermart_address_'+user.id,JSON.stringify(address));
 const {data,error}=await db.rpc('place_order',{
 p_items:items,p_address:address,
 p_payment_method:'Cash on Delivery',
@@ -1658,8 +1782,21 @@ return `<div style="margin:14px 0">
 </div></div>`;
 }
 
+$('passwordRecoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const password=$('newPassword').value;
+ const confirm=$('confirmNewPassword').value;
+ if(password.length<6){notify('Password must be at least 6 characters');return;}
+ if(password!==confirm){notify('Passwords do not match');return;}
+ const button=e.submitter; if(button){button.disabled=true;button.textContent='Updating...';}
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;closeModal('passwordRecoveryModal');$('passwordRecoveryForm').reset();notify('Password updated successfully. You can now sign in.');}
+ catch(err){notify(err.message||'Password update failed');}
+ finally{if(button){button.disabled=false;button.textContent='Update Password';}}
+});
+
 /* AUTH STATE CHANGE */
 db.auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY'){openModal('passwordRecoveryModal');}
 const newUser=session?.user||null;
 const oldId=currentUser?.id||null;
 const newId=newUser?.id||null;
@@ -1698,6 +1835,8 @@ async function applyPublicStoreMode(){
 /* INITIAL LOAD */
 async function init(){
 $('year').textContent=new Date().getFullYear();
+$('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
+saveWishlist();
 renderCart();
 await loadSession();
 
@@ -1715,7 +1854,6 @@ showAdminLogin();
 }
 return;
 }
-await applyPublicStoreMode();
 await loadCategories();
 await loadProducts();
 }
