@@ -720,22 +720,45 @@ if(!user){notify('Please login to view your profile');openAuth();return;}
 if(!currentProfile||currentProfile.id!==user.id)await loadProfile(user.id);
 const profile=currentProfile||{};
 $('profileContent').innerHTML=`
-<div class="field"><label>Name</label><div>${escapeHtml(profile.name||user.user_metadata?.name||'Not added')}</div></div>
-<div class="field"><label>Email</label><div>${escapeHtml(user.email||'')}</div></div>
-<div class="field"><label>Account type</label><div>${profile.role==='admin'?'Admin':'Customer'}</div></div>
-<div class="field"><label>Member since</label><div>${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>`;
+<div class="panel"><b>${escapeHtml(profile.name||user.user_metadata?.name||'Customer')}</b><div class="muted">${escapeHtml(user.email||'')}</div><div class="muted">Member since ${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+<button onclick="openOrders()">📦 My Orders</button><button onclick="showProfileAddresses()">📍 My Addresses</button>
+<button onclick="openWishlist();closeModal('profileModal')">♡ Wishlist</button><button onclick="showProfilePreferences()">⚙ Preferences</button>
+<button onclick="showProfileSecurity()">🔐 Login & Security</button><button onclick="openSupport();closeModal('profileModal')">🎧 My Support</button>
+<button class="secondary" onclick="showProfileReviews()">★ My Reviews</button><button class="secondary" onclick="signOut()">Logout</button>
+</div><div id="profileSection" style="margin-top:14px"></div>
+<p class="muted">Orders and support use your existing account. Address, wishlist and preferences save to your Supabase account.</p>`;
 openModal('profileModal');
 }
 
-function openSettings(){
-$('languageSetting').value=localStorage.getItem('nkmart_language')||'en';
-openModal('settingsModal');
+async function showProfileAddresses(){
+const box=$('profileSection'); if(!box)return;
+box.innerHTML='<p>Loading addresses…</p>';
+const user=await getFreshUser(); if(!user)return;
+const {data,error}=await db.from('user_addresses').select('*').eq('user_id',user.id).order('is_default',{ascending:false}).order('created_at',{ascending:false});
+if(error){box.innerHTML='<p class="muted">Address load failed: '+escapeHtml(error.message)+'</p>';return;}
+box.innerHTML=`<h3>My Addresses</h3>${(data||[]).map(a=>`<div class="panel"><b>${escapeHtml(a.full_name)}</b> ${a.is_default?'<span class="status">Default</span>':''}<p>${escapeHtml(a.phone)}<br>${escapeHtml([a.address_line,a.city,a.state,a.pincode,a.landmark].filter(Boolean).join(', '))}</p><div class="actions">${!a.is_default?`<button class="secondary" onclick="setDefaultAddress(${a.id})">Make Default</button>`:''}<button class="danger" onclick="deleteProfileAddress(${a.id})">Delete</button></div></div>`).join('')||'<p class="muted">No saved addresses yet.</p>'}
+<h4>Add Address</h4><form onsubmit="addProfileAddress(event)"><div class="field"><label>Full name</label><input id="paName" required maxlength="100"></div><div class="field"><label>Mobile number</label><input id="paPhone" required maxlength="20"></div><div class="field"><label>Address</label><textarea id="paLine" required maxlength="300"></textarea></div><div class="field"><label>City</label><input id="paCity" required></div><div class="field"><label>State</label><input id="paState" required></div><div class="field"><label>PIN code</label><input id="paPin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></div><div class="field"><label>Landmark (optional)</label><input id="paLandmark"></div><label><input type="checkbox" id="paDefault"> Set as default</label><button type="submit">Save Address</button></form>`;
 }
-function saveSettings(){
-localStorage.setItem('nkmart_language',$('languageSetting').value);
-closeModal('settingsModal');
-notify('Settings saved');
+async function addProfileAddress(e){
+ e.preventDefault(); const user=await getFreshUser(); if(!user)return;
+ const payload={user_id:user.id,full_name:$('paName').value.trim(),phone:$('paPhone').value.trim(),address_line:$('paLine').value.trim(),city:$('paCity').value.trim(),state:$('paState').value.trim(),pincode:$('paPin').value.trim(),landmark:$('paLandmark').value.trim()||null,is_default:$('paDefault').checked};
+ try{if(payload.is_default)await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').insert(payload);if(error)throw error;notify('Address saved to your account');showProfileAddresses();}catch(err){notify('Address save failed: '+err.message);}
 }
+async function setDefaultAddress(id){const user=await getFreshUser();if(!user)return;try{await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').update({is_default:true}).eq('id',id).eq('user_id',user.id);if(error)throw error;showProfileAddresses();}catch(e){notify(e.message);}}
+async function deleteProfileAddress(id){const user=await getFreshUser();if(!user)return;if(!confirm('Delete this saved address?'))return;const {error}=await db.from('user_addresses').delete().eq('id',id).eq('user_id',user.id);if(error)notify(error.message);else{notify('Address deleted');showProfileAddresses();}}
+async function showProfilePreferences(){
+ const box=$('profileSection'),user=await getFreshUser();if(!box||!user)return;box.innerHTML='<p>Loading preferences…</p>';
+ const {data,error}=await db.from('user_preferences').select('*').eq('user_id',user.id).maybeSingle();if(error){box.innerHTML='<p>'+escapeHtml(error.message)+'</p>';return;}
+ const v=data||{};box.innerHTML=`<h3>My Preferences</h3><div class="field"><label>Language</label><select id="prefLanguage"><option value="en" ${v.language==='en'?'selected':''}>English</option><option value="hi" ${v.language==='hi'?'selected':''}>Hindi</option></select></div><label><input type="checkbox" id="prefEmail" ${v.email_notifications!==false?'checked':''}> Email notifications</label><br><label><input type="checkbox" id="prefOrders" ${v.order_notifications!==false?'checked':''}> Order notifications</label><br><label><input type="checkbox" id="prefPromo" ${v.promotional_notifications?'checked':''}> Promotional notifications</label><p><button onclick="saveProfilePreferences()">Save Preferences</button></p><p class="muted">These settings are stored in your account. Actual SMS/push delivery is not enabled yet.</p>`;
+}
+async function saveProfilePreferences(){const user=await getFreshUser();if(!user)return;const payload={user_id:user.id,language:$('prefLanguage').value,email_notifications:$('prefEmail').checked,order_notifications:$('prefOrders').checked,promotional_notifications:$('prefPromo').checked,updated_at:new Date().toISOString()};const {error}=await db.from('user_preferences').upsert(payload,{onConflict:'user_id'});if(error)notify('Save failed: '+error.message);else notify('Preferences saved to Supabase');}
+function showProfileSecurity(){const box=$('profileSection');if(!box)return;box.innerHTML=`<h3>Login & Security</h3><div class="field"><label>New password</label><input type="password" id="profileNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div><button onclick="changeProfilePassword()">Update Password</button><p class="muted">Email/mobile change and account deletion are not enabled here yet.</p>`;}
+async function changeProfilePassword(){const password=$('profileNewPassword').value;if(password.length<8){notify('Password must be at least 8 characters');return;}const {error}=await db.auth.updateUser({password});if(error)notify(error.message);else{ $('profileNewPassword').value='';notify('Password updated');}}
+function showProfileReviews(){const box=$('profileSection');if(box)box.innerHTML='<h3>My Reviews & Ratings</h3><p class="muted">Review submission and purchase verification are not connected yet. This section will be enabled after that validation is added.</p>';}
+
+async function openSettings(){await openProfile();await showProfilePreferences();}
+function saveSettings(){showProfilePreferences();}
 
 /* ADMIN LOGIN */
 function showAdminLogin(message=''){
@@ -883,13 +906,17 @@ function saveDeliveryPin(){
  if(pin)notify('Delivery PIN saved on this device');
 }
 function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
-function toggleWishlist(id){
+async function toggleWishlist(id){
  const key=String(id); const i=wishlist.indexOf(key);
  if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
  else{wishlist.push(key);notify('Added to wishlist');}
  saveWishlist();renderProducts();
+ const user=await getFreshUser();
+ if(user){try{if(i>=0){const {error}=await db.from('wishlists').delete().eq('user_id',user.id).eq('product_id',id);if(error)throw error;}else{const {error}=await db.from('wishlists').upsert({user_id:user.id,product_id:id},{onConflict:'user_id,product_id'});if(error)throw error;}}catch(e){notify('Wishlist cloud sync failed: '+e.message);}}
 }
-function openWishlist(){
+async function openWishlist(){
+ const user=await getFreshUser();
+ if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
  const items=products.filter(p=>wishlist.includes(String(p.id)));
  $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
  openModal('wishlistModal');
