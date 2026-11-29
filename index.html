@@ -332,9 +332,10 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button id="signupTab" onclick="setAuthMode('signup')">Create Account</button>
 </div>
 <form id="authForm">
-<div class="field" id="emailField"><label>Email Address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email address"></div>
-<div class="field hidden" id="emailOtpField"><label>Email verification code</label><input id="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP"></div>
-<button id="authSubmit" type="submit" style="width:100%">Send Email OTP</button>
+<div class="field hidden" id="authNameField"><label>Full Name</label><input id="authName" type="text" autocomplete="name" placeholder="Enter your full name" maxlength="80"></div>
+<div class="field" id="emailField"><label>Email Address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Enter your email address" required></div>
+<div class="field" id="authPasswordField"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password" minlength="6" required></div>
+<button id="authSubmit" type="submit" style="width:100%">Login</button>
 <div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
 </form>
 <p class="muted">Admin users can sign in with their assigned admin account.</p>
@@ -1029,47 +1030,48 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;heigh
 <button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
 openModal('detailModal');
 }
-/* CUSTOMER AUTH — Email OTP only. Admin login remains separate. */
+/* CUSTOMER AUTH — Email + password. Admin login remains separate. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
 function updateAuthFields(){
- const waiting=!!pendingEmailPurpose;
- $('emailField').classList.remove('hidden');
- $('emailOtpField').classList.toggle('hidden',!waiting);
- $('authEmail').required=!waiting;
- $('emailOtp').required=waiting;
- $('authSubmit').textContent=waiting?'Verify Email OTP':'Send Email OTP';
- $('authExtraActions').textContent=waiting?'A 6-digit verification code has been sent to your email.':'We will send a one-time verification code to your email.';
+ const signup=authMode==='signup';
+ $('authNameField').classList.toggle('hidden',!signup);
+ $('authName').required=signup;
+ $('authPassword').autocomplete=signup?'new-password':'current-password';
+ $('authSubmit').textContent=signup?'Create Account':'Login';
+ $('authExtraActions').innerHTML=signup?'Create your customer account using your name, email and password.':'<a href="#" onclick="sendPasswordReset();return false;">Forgot password?</a>';
 }
 function setAuthMode(mode){
- authMode=mode;pendingEmail=null;pendingEmailPurpose=null;
+ authMode=mode;
  $('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
  $('loginTab').classList.toggle('active',mode==='login');
  $('signupTab').classList.toggle('active',mode==='signup');
- $('authEmail').value='';$('emailOtp').value='';
+ $('authName').value='';$('authEmail').value='';$('authPassword').value='';
  updateAuthFields();
 }
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('authSubmit');btn.disabled=true;
  try{
-  if(pendingEmailPurpose){
-   const token=$('emailOtp').value.trim();
-   if(!/^[0-9]{6}$/.test(token))throw new Error('6-digit email code enter karein.');
-   const {data,error}=await db.auth.verifyOtp({email:pendingEmail,token,type:'email'});
-   if(error)throw error;
-   const user=data?.user||await getFreshUser();
-   pendingEmail=null;pendingEmailPurpose=null;
-   if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
-   notify(authMode==='signup'?'Account created successfully.':'Login successful.');
-   updateAuthFields();return;
-  }
   const email=$('authEmail').value.trim().toLowerCase();
+  const password=$('authPassword').value;
   if(!email)throw new Error('Email address enter karein.');
-  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:authMode==='signup'}});
-  if(error)throw error;
-  pendingEmail=email;pendingEmailPurpose=authMode;
-  $('authEmail').value=email;$('emailOtp').value='';
-  notify('Email par OTP bhej diya gaya. Inbox aur Spam folder check karein.');
-  updateAuthFields();
+  if(password.length<6)throw new Error('Password kam se kam 6 characters ka hona chahiye.');
+  if(authMode==='signup'){
+   const name=$('authName').value.trim();
+   if(!name)throw new Error('Apna full name enter karein.');
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{name,full_name:name}}});
+   if(error)throw error;
+   if(data?.session){
+    const user=data.user||data.session.user;await loadProfile(user.id);closeModal('authModal');updateAccountButton();notify('Account created successfully.');
+   }else{
+    notify('Account request successful. Email confirmation link check karein, phir login karein.');
+   }
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   const user=data?.user||data?.session?.user;
+   if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+   notify('Login successful.');
+  }
  }catch(err){notify(err.message||'Authentication failed');}
  finally{btn.disabled=false;}
 });
