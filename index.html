@@ -1223,7 +1223,7 @@ return `<div class="panel">
 <div style="margin-top:12px">${items.map(item=>`<div class="total-row"><span>${escapeHtml(item.product_name||item.name||'Product')} × ${Number(item.quantity||1)}</span><b>${money(item.price*Number(item.quantity||1))}</b></div>`).join('')}</div>
 <div class="total-row"><b>Total</b><b>${money(order.total_amount||order.total||0)}</b></div>
 ${order.tracking_note?`<p class="muted">Tracking update: ${escapeHtml(order.tracking_note)}</p>`:''}
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="secondary" onclick="printCustomerInvoice(${Number(order.id)})">Print Invoice</button>${['Pending','Processing'].includes(order.status)?`<button class="danger" onclick="cancelMyOrder(${Number(order.id)})">Cancel Order</button>`:''}</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${['Pending','Processing'].includes(order.status)?`<button class="danger" onclick="cancelMyOrder(${Number(order.id)})">Cancel Order</button>`:''}</div>
 </div>`;
 }).join('');
 }catch(error){
