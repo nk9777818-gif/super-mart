@@ -332,10 +332,11 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button id="signupTab" onclick="setAuthMode('signup')">Create Account</button>
 </div>
 <form id="authForm">
-<div class="field" id="nameField"><label>Full name</label><input id="authName" autocomplete="name"></div>
-<div class="field"><label>Email</label><input id="authEmail" type="email" required></div>
-<div class="field" id="passwordField"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
-<div class="field hidden" id="signupOtpField"><label>Email verification code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
+<div class="field" id="loginMethodField"><label>Login method</label><select id="loginMethod" onchange="updateAuthFields()"><option value="email">Email + Password</option><option value="phonePassword">Mobile Number + Password</option><option value="phoneOtp">Mobile Number + SMS OTP</option></select></div>
+<div class="field hidden" id="emailField"><label>Email</label><input id="authEmail" type="email" autocomplete="email"></div>
+<div class="field" id="phoneField"><label>Mobile Number</label><input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number"></div>
+<div class="field hidden" id="passwordField"><label>Password</label><input id="authPassword" type="password" minlength="6" autocomplete="current-password"></div>
+<div class="field hidden" id="phoneOtpField"><label>SMS verification code</label><input id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
 <button id="authSubmit" type="submit" style="width:100%">Login</button>
 <div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
 </form>
@@ -659,7 +660,7 @@ let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
 let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
-let pendingSignupEmail=null;
+let pendingSignupEmail=null,pendingPhone=null,pendingPhonePurpose=null;
 let authGeneration=0,ordersGeneration=0,profileGeneration=0;
 let customerSelectedTicket=null,adminSelectedTicket=null;
 
@@ -711,7 +712,7 @@ return currentProfile;
 
 function updateAccountButton(){
 const b=$('accountButton');
-if(b)b.textContent=currentUser?(currentProfile?.name||currentUser.email||'My Account'):'Account / Login';
+if(b)b.textContent=currentUser?(currentProfile?.name||currentUser.phone||currentUser.email||'My Account'):'Account / Login';
 }
 
 async function openProfile(){
@@ -720,7 +721,7 @@ if(!user){notify('Please login to view your profile');openAuth();return;}
 if(!currentProfile||currentProfile.id!==user.id)await loadProfile(user.id);
 const profile=currentProfile||{};
 $('profileContent').innerHTML=`
-<div class="panel"><b>${escapeHtml(profile.name||user.user_metadata?.name||'Customer')}</b><div class="muted">${escapeHtml(user.email||'')}</div><div class="muted">Member since ${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>
+<div class="panel"><b>${escapeHtml(profile.name||user.user_metadata?.name||'Customer')}</b><div class="muted">${escapeHtml(user.phone||user.email||'')}</div><div class="muted">Member since ${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>
 <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
 <button onclick="openOrders()">📦 My Orders</button><button onclick="showProfileAddresses()">📍 My Addresses</button>
 <button onclick="openWishlist();closeModal('profileModal')">♡ Wishlist</button><button onclick="showProfilePreferences()">⚙ Preferences</button>
@@ -1031,85 +1032,81 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;heigh
 <button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
 openModal('detailModal');
 }
-/* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
+/* CUSTOMER AUTH — email/password, mobile/password, mobile/SMS OTP; signup is mobile/SMS OTP only. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
-function setAuthMode(mode){
-authMode=mode;
-pendingSignupEmail=null;
-$('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
-$('authSubmit').textContent=mode==='login'?'Login':'Create Account';
-$('nameField').classList.toggle('hidden',mode==='login');
-$('passwordField').classList.remove('hidden');
-$('signupOtpField').classList.add('hidden');
-$('authEmail').readOnly=false;
-$('authPassword').required=true;
-$('signupOtp').required=false;
-$('authName').required=mode==='signup';
-$('authExtraActions').innerHTML=mode==='login'?' <button type="button" class="secondary" onclick="sendPasswordReset()">Forgot password?</button>':'We will send a 6-digit code to verify your email.';
-$('loginTab').classList.toggle('active',mode==='login');
-$('signupTab').classList.toggle('active',mode==='signup');
+function normalizeIndianPhone(value){
+ let digits=String(value||'').replace(/[^0-9]/g,'');
+ if(digits.length===10)return '+91'+digits;
+ if(digits.length===12&&digits.startsWith('91'))return '+'+digits;
+ if(String(value||'').trim().startsWith('+')&&digits.length>=10&&digits.length<=15)return '+'+digits;
+ throw new Error('Valid mobile number enter karein (India: 10 digits).');
 }
-async function resendSignupOtp(){
-if(!pendingSignupEmail)return;
-const b=$('resendSignupOtpBtn');if(b)b.disabled=true;
-try{
-const {error}=await db.auth.resend({type:'signup',email:pendingSignupEmail});
-if(error)throw error;
-notify('Verification code sent again. Check your email.');
-}catch(err){notify(err.message||'Could not resend code');}
-finally{if(b)b.disabled=false;}
+function updateAuthFields(){
+ const signup=authMode==='signup';
+ const method=signup?'phoneOtp':$('loginMethod').value;
+ const isEmail=method==='email',isPhoneOtp=method==='phoneOtp';
+ $('emailField').classList.toggle('hidden',!isEmail);
+ $('phoneField').classList.toggle('hidden',isEmail);
+ $('passwordField').classList.toggle('hidden',isPhoneOtp||!!pendingPhonePurpose);
+ $('phoneOtpField').classList.toggle('hidden',!pendingPhonePurpose);
+ $('authEmail').required=isEmail;
+ $('authPassword').required=!isPhoneOtp&&!pendingPhonePurpose;
+ $('authPhone').required=!isEmail;
+ $('phoneOtp').required=!!pendingPhonePurpose;
+ $('loginMethodField').classList.toggle('hidden',signup);
+ $('authSubmit').textContent=pendingPhonePurpose?'Verify SMS Code':(signup?'Send SMS OTP':(isPhoneOtp?'Send SMS OTP':'Login'));
+ $('authExtraActions').innerHTML=signup?'We will send an SMS code to verify your mobile number.':(isEmail?' <button type="button" class="secondary" onclick="sendPasswordReset()">Forgot password?</button>':'');
+}
+function setAuthMode(mode){
+ authMode=mode;pendingSignupEmail=null;pendingPhone=null;pendingPhonePurpose=null;
+ $('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
+ $('loginTab').classList.toggle('active',mode==='login');
+ $('signupTab').classList.toggle('active',mode==='signup');
+ $('loginMethod').value='email';
+ $('authEmail').value='';$('authPhone').value='';$('authPassword').value='';$('phoneOtp').value='';
+ updateAuthFields();
 }
 $('authForm').addEventListener('submit',async e=>{
-e.preventDefault();
-const btn=$('authSubmit');
-btn.disabled=true;
-try{
-if(pendingSignupEmail){
-const token=$('signupOtp').value.trim();
-if(!/^[0-9]{6}$/.test(token))throw new Error('Enter the 6-digit email code.');
-const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:'signup'});
-if(error)throw error;
-pendingSignupEmail=null;
-$('signupOtpField').classList.add('hidden');
-$('authEmail').readOnly=false;
-$('authPassword').required=true;
-$('signupOtp').required=false;
-notify('Email verified. Your account is ready.');
-const user=data?.user||await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
-return;
-}
-const email=$('authEmail').value.trim().toLowerCase();
-const password=$('authPassword').value;
-const name=$('authName').value.trim();
-if(authMode==='signup'){
-const {data,error}=await db.auth.signUp({email,password,options:{data:{name,full_name:name}}});
-if(error)throw error;
-if(data.user&&!data.session){
-pendingSignupEmail=email;
-$('authEmail').value=email;
-$('authEmail').readOnly=true;
-$('passwordField').classList.add('hidden');
-$('authPassword').required=false;
-$('nameField').classList.add('hidden');
-$('signupOtpField').classList.remove('hidden');
-$('signupOtp').required=true;
-$('signupOtp').value='';
-$('authSubmit').textContent='Verify Email';
-$('authExtraActions').innerHTML='Code sent to your email. <button type="button" id="resendSignupOtpBtn" class="secondary" onclick="resendSignupOtp()">Resend code</button>';
-notify('6-digit verification code sent. Enter it to activate your account.');
-return;
-}
-notify('Account created and signed in.');
-}else{
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-notify('Login successful');
-}
-const user=await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
-}catch(err){notify(err.message||'Authentication failed');}
-finally{btn.disabled=false;}
+ e.preventDefault();const btn=$('authSubmit');btn.disabled=true;
+ try{
+  if(pendingPhonePurpose){
+   const token=$('phoneOtp').value.trim();
+   if(!/^[0-9]{6}$/.test(token))throw new Error('6-digit SMS code enter karein.');
+   const {data,error}=await db.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+   if(error)throw error;
+   const user=data?.user||await getFreshUser();
+   pendingPhone=null;pendingPhonePurpose=null;
+   if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+   notify(authMode==='signup'?'Account verified.':'Login successful.');
+   updateAuthFields();return;
+  }
+  if(authMode==='signup'){
+   const phone=normalizeIndianPhone($('authPhone').value);
+   const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});
+   if(error)throw error;
+   pendingPhone=phone;pendingPhonePurpose='signup';
+   $('authPhone').value=phone;$('phoneOtp').value='';
+   notify('SMS OTP bhej diya gaya. Code enter karke account verify karein.');
+   updateAuthFields();return;
+  }
+  const method=$('loginMethod').value;
+  if(method==='email'){
+   const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
+   const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+  }else{
+   const phone=normalizeIndianPhone($('authPhone').value);
+   if(method==='phoneOtp'){
+    const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(error)throw error;
+    pendingPhone=phone;pendingPhonePurpose='login';$('authPhone').value=phone;$('phoneOtp').value='';
+    notify('SMS OTP bhej diya gaya. Code enter karein.');updateAuthFields();return;
+   }
+   const password=$('authPassword').value;
+   const {error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;
+  }
+  notify('Login successful');const user=await getFreshUser();
+  if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+ }catch(err){notify(err.message||'Authentication failed');}
+ finally{btn.disabled=false;}
 });
 
 async function signOut(){
