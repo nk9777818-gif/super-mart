@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-:root{--dark:#232f3e;--nav:#232f3e;--orange:#ff9900;--bg:#f3f4f6;--white:#fff;--text:#17202a;--muted:#667085;--line:#e5e7eb;--red:#dc2626;--green:#15803d}
+:root{--dark:#0b2d82;--nav:#0b2d82;--orange:#0757e8;--bg:#f3f7ff;--white:#fff;--text:#17202a;--muted:#667085;--line:#e5e7eb;--red:#dc2626;--green:#15803d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,Helvetica,sans-serif}
 button,input,select,textarea{font:inherit}
@@ -29,7 +29,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .field{display:flex;flex-direction:column;gap:7px;margin:12px 0}
 .field label{font-size:13px;font-weight:700;color:#344054}
 .field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b20}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#0757e8;box-shadow:0 0 0 3px #0757e820}
 .login-card button{width:100%;margin-top:10px}
 .error{color:#b42318;font-size:13px;min-height:18px;margin-top:10px}
 .app{display:none}
@@ -132,8 +132,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 <div id="app" class="app">
  <header class="topbar">
-  <div><div class="brand">SUPER <span>MART</span> <small>ADMIN</small></div></div>
-  <div style="display:flex;align-items:center;gap:12px"><small id="adminEmail"></small><a href="/owner-control.html" style="color:#ffb84d;font-weight:700">Owner Control</a><button class="secondary" onclick="logout()">Logout</button></div>
+  <div><div class="brand"><img src="/super-mart-logo.png" alt="SUPER MART" style="width:170px;max-width:35vw;height:auto;vertical-align:middle;border-radius:6px"> <small>ADMIN</small></div></div>
+  <div style="display:flex;align-items:center;gap:12px"><small id="adminEmail"></small><a href="/owner-control.html" style="color:#35c5f4;font-weight:700">Owner Control</a><button class="secondary" onclick="logout()">Logout</button></div>
  </header>
  <div class="layout">
   <aside class="sidebar">
@@ -204,7 +204,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="field"><label>Old Price</label><input id="pOldPrice" type="number" min="0" step="0.01"></div>
   <div class="field"><label>Stock</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
   <div class="field"><label>Emoji (optional)</label><input id="pEmoji" placeholder="📦"></div>
-  <div class="field full"><label>Image URL</label><input id="pImage" type="url" placeholder="https://..."></div>
+  <div class="field full"><label>Main Image URL</label><input id="pImage" type="url" placeholder="https://..."></div>
+  <div class="field full"><label>Additional 5–6 Product Image URLs</label><textarea id="pImages" rows="4" placeholder="Paste one image URL per line (up to 6)"></textarea><small>Product details page will show these photos in a gallery.</small></div>
   <div class="field full"><label>Description</label><textarea id="pDescription" rows="3"></textarea></div>
  </div>
  <label class="checkline"><input id="pActive" type="checkbox" checked> Active (visible on customer website)</label>
@@ -266,8 +267,8 @@ async function loadDashboard(){
  $('statSales').textContent=money(todaySales);$('statProfit').textContent=money(profit);$('statOpenOrders').textContent=openOrders;$('statLowStock').textContent=lowStock;
  const dayLabels=[],salesByDay=[],profitByDay=[];
  for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);dayLabels.push(d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}));const dayOrders=validOrders.filter(o=>o.created_at&&new Date(o.created_at).toISOString().slice(0,10)===key);const ids=new Set(dayOrders.map(o=>String(o.id)));salesByDay.push(dayOrders.reduce((n,o)=>n+Number(o.total||0),0));profitByDay.push(items.reduce((n,it)=>ids.has(String(it.order_id))?n+(Number(it.price||0)-Number(it.cost_price||0))*Number(it.quantity||0):n,0));}
- if(window.Chart){if(salesChartInstance)salesChartInstance.destroy();salesChartInstance=new Chart($('salesChart'),{type:'bar',data:{labels:dayLabels,datasets:[{label:'Sales',data:salesByDay,backgroundColor:'#ff9900',borderRadius:6},{label:'Net Profit',data:profitByDay,type:'line',borderColor:'#2563eb',backgroundColor:'#2563eb',tension:.35,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}}}});
- const statuses=['Pending','Processing','Shipped','Delivered','Cancelled'];const counts=statuses.map(st=>orders.filter(o=>String(o.status||'Pending').toLowerCase()===st.toLowerCase()).length);if(statusChartInstance)statusChartInstance.destroy();statusChartInstance=new Chart($('statusChart'),{type:'doughnut',data:{labels:statuses,datasets:[{data:counts,backgroundColor:['#f59e0b','#3b82f6','#8b5cf6','#16a34a','#ef4444'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom'}}}});}
+ if(window.Chart){if(salesChartInstance)salesChartInstance.destroy();salesChartInstance=new Chart($('salesChart'),{type:'bar',data:{labels:dayLabels,datasets:[{label:'Sales',data:salesByDay,backgroundColor:'#0757e8',borderRadius:6},{label:'Net Profit',data:profitByDay,type:'line',borderColor:'#2563eb',backgroundColor:'#2563eb',tension:.35,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}}}});
+ const statuses=['Pending','Processing','Shipped','Delivered','Cancelled'];const counts=statuses.map(st=>orders.filter(o=>String(o.status||'Pending').toLowerCase()===st.toLowerCase()).length);if(statusChartInstance)statusChartInstance.destroy();statusChartInstance=new Chart($('statusChart'),{type:'doughnut',data:{labels:statuses,datasets:[{data:counts,backgroundColor:['#0757e8','#3b82f6','#8b5cf6','#16a34a','#ef4444'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom'}}}});}
  const {data,error}=await db.from('orders').select('id,customer_name,total,status,created_at').order('created_at',{ascending:false}).limit(6);
  $('recentOrders').innerHTML=error?'<div class="empty">'+esc(error.message)+'</div>':(data?.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody>${data.map(o=>`<tr><td>#${o.id}</td><td>${esc(o.customer_name)}</td><td>${money(o.total)}</td><td>${statusPill(o.status)}</td><td>${dateText(o.created_at)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No orders yet</div>');
 }
@@ -289,12 +290,12 @@ function closeProductForm(){$('productModal').style.display='none';}
 async function loadCategoryOptions(){categoriesCache=[{name:'Clothes'}];$('categoryOptions').innerHTML='<option value="Clothes"></option>';}
 async function editProduct(id){
  const p=productsCache.find(x=>x.id===id);if(!p)return;await loadCategoryOptions();
- $('pId').value=p.id;$('pName').value=p.name||'';$('pCategory').value=p.category||'';$('pPrice').value=p.price??'';$('pCostPrice').value=p.cost_price??0;$('pOldPrice').value=p.old_price??'';$('pStock').value=p.stock??0;$('pEmoji').value=p.emoji||'';$('pImage').value=p.image_url||'';$('pDescription').value=p.description||'';$('pActive').checked=!!p.active;
+ $('pId').value=p.id;$('pName').value=p.name||'';$('pCategory').value=p.category||'';$('pPrice').value=p.price??'';$('pCostPrice').value=p.cost_price??0;$('pOldPrice').value=p.old_price??'';$('pStock').value=p.stock??0;$('pEmoji').value=p.emoji||'';$('pImage').value=p.image_url||'';$('pImages').value=Array.isArray(p.images)?p.images.join('\n'):(p.images||'');$('pDescription').value=p.description||'';$('pActive').checked=!!p.active;
  $('productModalTitle').textContent='Edit Product';$('productModal').style.display='grid';
 }
 $('productForm').addEventListener('submit',async e=>{
  e.preventDefault();const id=$('pId').value;
- const payload={name:$('pName').value.trim(),category:'Clothes',price:Number($('pPrice').value),cost_price:Number($('pCostPrice').value),old_price:$('pOldPrice').value===''?null:Number($('pOldPrice').value),stock:Number($('pStock').value||0),emoji:$('pEmoji').value.trim()||null,image_url:$('pImage').value.trim()||null,description:$('pDescription').value.trim()||null,active:$('pActive').checked};
+ const payload={name:$('pName').value.trim(),category:'Clothes',price:Number($('pPrice').value),cost_price:Number($('pCostPrice').value),old_price:$('pOldPrice').value===''?null:Number($('pOldPrice').value),stock:Number($('pStock').value||0),emoji:$('pEmoji').value.trim()||null,image_url:$('pImage').value.trim()||null,images:$('pImages').value.split(/[\n,]+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x)).slice(0,6).join('\n')||null,description:$('pDescription').value.trim()||null,active:$('pActive').checked};
  if(!payload.name){notify('Product name required');return;}
  const result=id?await db.from('products').update(payload).eq('id',id):await db.from('products').insert([payload]);
  if(result.error){notify('Save failed: '+result.error.message);return;}
@@ -342,7 +343,7 @@ function closeOrderDetails(){$('orderModal').style.display='none';}
 /* PRINTABLE INVOICE + PACKING SLIP */
 function printAdminDocument(title,body){
  const w=window.open('','_blank','width=900,height=700');if(!w){notify('Allow pop-ups to print');return;}
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#232f3e}.head{display:flex;justify-content:space-between;border-bottom:3px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#0b2d82}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0757e8;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 async function printAdminOrder(orderId,kind){
  const order=ordersCache.find(o=>Number(o.id)===Number(orderId));if(!order){notify('Refresh orders and try again');return;}
