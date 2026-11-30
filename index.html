@@ -376,7 +376,21 @@ button:hover{filter:brightness(.97)}
 
 <div id="storeModeGate" class="store-gate"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
-
+<div id="adminLoginPage">
+<div class="admin-login-card">
+<div class="admin-login-logo">SUPER <span>MART</span></div>
+<div class="admin-login-subtitle">SECURE ADMINISTRATION PORTAL</div>
+<h2>Admin Login</h2>
+<p class="muted" style="text-align:center">Sign in to manage your store</p>
+<form id="adminLoginForm">
+<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="admin" autocomplete="username" required></div>
+<div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required></div>
+<button id="adminLoginButton" type="submit">Login to Dashboard</button>
+<div id="adminLoginMessage" role="alert"></div>
+</form>
+<div class="admin-login-back"><a href="/">← Back to SUPER MART Store</a></div>
+</div>
+</div>
 
 <header class="top">
 <div class="logo">SUPER <span>MART</span></div>
@@ -463,7 +477,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <h3>3. How We Use Your Information</h3><ul><li>To create and manage customer accounts.</li><li>To process and deliver orders.</li><li>To provide customer support.</li><li>To improve our website and services.</li></ul>
 <h3>4. Payment Information</h3><p>Currently, SUPER MART offers Cash on Delivery.</p>
 <h3>5. Cookies and Storage</h3><p>Our website may use browser storage to remember your shopping cart and preferences.</p>
-<h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services. Our website is hosted on Render.</p>
+<h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services and Netlify for hosting.</p>
 <h3>7. Data Security</h3><p>We take reasonable steps to protect customer information.</p>
 <h3>8. Your Rights</h3><p>You may contact us to request correction or deletion of your personal information.</p>
 <p>Email: nkmart.help@gmail.com</p>
@@ -616,7 +630,176 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div></div>
 
 <!-- ADMIN DASHBOARD -->
+<div class="modal-backdrop" id="adminModal">
+<div class="modal wide">
+<div class="modal-head">
+<h2>SUPER MART | Admin Control Center</h2>
+<div style="display:flex;gap:7px">
+<button class="close" onclick="adminRefresh()">↻</button>
+<button class="close" onclick="signOut()">Logout</button>
+<button class="close" onclick="closeModal('adminModal')">✕</button>
+</div>
+</div>
 
+<div class="admin-layout">
+<aside class="admin-sidebar">
+<div class="admin-brand">SUPER <span>MART</span></div>
+<div class="admin-menu">
+<button class="active" onclick="showAdminTab('adminOverview',this)">▦ Overview</button>
+<button onclick="showAdminTab('adminOrders',this)">▤ Orders</button>
+<button onclick="showAdminTab('adminProducts',this)">▣ Products</button>
+
+<button onclick="showAdminTab('adminCustomers',this)">♙ Customers</button>
+<button onclick="showAdminTab('adminCoupons',this)">％ Coupons</button>
+<button onclick="showAdminTab('adminReports',this)">▥ Reports</button>
+<button onclick="showAdminTab('adminSupport',this)">🎧 Customer Support</button>
+<button onclick="showAdminTab('adminSettings',this)">⚙ Settings</button>
+</div>
+</aside>
+
+<main class="admin-main">
+<section id="adminOverview">
+<div class="admin-welcome">
+<div><h2>Dashboard Overview</h2><div class="muted">Welcome to SUPER MART administration</div></div>
+<button onclick="adminRefresh()">↻ Refresh Data</button>
+</div>
+<div class="admin-cards">
+<div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
+<div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
+</div>
+<div class="admin-content">
+<h3>Quick Actions</h3>
+<div class="admin-shortcuts">
+<button onclick="showAdminTab('adminProducts',this)">＋ Add / Manage Products</button>
+<button onclick="showAdminTab('adminOrders',this)">Manage Orders</button>
+<button onclick="showAdminTab('adminCustomers',this)">View Customers</button>
+
+<button onclick="showAdminTab('adminCoupons',this)">Manage Coupons</button>
+<button onclick="showAdminTab('adminReports',this)">Sales Reports</button>
+</div>
+</div>
+<div class="admin-content">
+<div class="admin-toolbar"><h3>Recent Orders</h3><button onclick="showAdminTab('adminOrders',document.querySelectorAll('.admin-menu button')[1])">View All</button></div>
+<div id="adminRecentOrders" class="table-wrap"></div>
+</div>
+</section>
+
+<section id="adminProducts" class="hidden">
+<div class="admin-content">
+<h3>Product Management</h3>
+<form id="productForm">
+<input type="hidden" id="editProductId">
+<div class="form-row">
+<div class="field"><label>Product name</label><input id="pName" required></div>
+<div class="field"><label>Category</label><input id="pCategory" value="Clothes" readonly><datalist id="categoryOptions"><option value="Clothes"></option></datalist></div>
+</div>
+<div class="form-row">
+<div class="field"><label>Price (₹)</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>Old price (₹)</label><input id="pOldPrice" type="number" min="0" step="0.01"></div>
+</div>
+<div class="form-row">
+<div class="field"><label>Stock</label><input id="pStock" type="number" min="0" value="10" required></div>
+<div class="field"><label>Cost Price (₹)</label><input id="pCostPrice" type="number" min="0" step="0.01" value="0" required></div>
+</div>
+<div class="field"><label>Emoji</label><input id="pEmoji" placeholder="🛍️"></div>
+<div class="field"><label>Image URL</label><input id="pImage" type="url"></div>
+<div class="field"><label>Description</label><textarea id="pDescription"></textarea></div>
+<button type="submit" id="saveProductBtn">Add Product</button>
+<button type="button" class="secondary" onclick="resetProductForm()">Clear</button>
+</form>
+</div>
+<div class="admin-content"><h3>All Products</h3><div id="adminProductList" class="table-wrap"></div></div>
+</section>
+
+<section id="adminCategories" class="hidden"><div class="admin-content"><h3>Current Store Category</h3><p>Clothes</p><p class="muted">Other categories are hidden and preserved for a future business upgrade.</p></div></section>
+
+<section id="adminOrders" class="hidden">
+<div class="admin-content">
+<div class="admin-toolbar">
+<h3>Order Management</h3>
+<button onclick="loadAdminOrders()">↻ Refresh</button>
+</div>
+<div class="admin-toolbar">
+<input id="adminOrderSearch" type="search" placeholder="Search order ID, name, phone, city, PIN..." oninput="renderAdminOrders()" style="flex:1;min-width:220px">
+<select id="adminOrderStatusFilter" onchange="renderAdminOrders()">
+<option value="all">All statuses</option>
+<option>Pending</option><option>Processing</option><option>Shipped</option>
+<option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option>
+</select>
+</div>
+<div id="adminOrderList" class="table-wrap"></div>
+</div>
+</section>
+
+<section id="adminCustomers" class="hidden">
+<div class="admin-content"><h3>Customer Management</h3><div id="adminCustomerList" class="table-wrap"></div></div>
+</section>
+
+<section id="adminCoupons" class="hidden">
+<div class="admin-content">
+<h3>Coupon Management</h3>
+<div class="notice">Discount amount is in rupees.</div>
+<div class="form-row">
+<div class="field"><label>Coupon code</label><input id="couponCodeAdmin"></div>
+<div class="field"><label>Discount (₹)</label><input id="couponDiscountAdmin" type="number" min="1"></div>
+</div>
+<button onclick="addCoupon()">＋ Add Coupon</button>
+<div id="adminCouponList" class="table-wrap" style="margin-top:15px"></div>
+</div>
+</section>
+
+<section id="adminReports" class="hidden">
+<div class="admin-content"><h3>Sales Reports</h3><p class="muted">Order values and order status summary.</p><div id="adminReportContent"></div></div>
+</section>
+
+<!-- ADMIN SUPPORT TICKETS -->
+<section id="adminSupport" class="hidden">
+<div class="admin-content">
+<div class="admin-toolbar">
+<div><h3>🎧 Customer Support Tickets</h3><p class="muted">Customer messages and support replies</p></div>
+<button onclick="loadAdminSupportTickets()">↻ Refresh</button>
+</div>
+<div class="support-admin-grid">
+<div>
+<h3>All Tickets</h3>
+<div id="adminSupportTicketList" class="support-list">Loading tickets...</div>
+</div>
+<div>
+<div class="support-chat-head">
+<h3 id="adminSupportChatTitle">Select a ticket</h3>
+<select id="adminSupportStatus" onchange="updateSupportStatus()" disabled>
+<option>Pending</option>
+<option>In Progress</option>
+<option>Resolved</option>
+</select>
+</div>
+<div id="adminSupportMessages" class="support-chat">Choose a customer ticket to view messages.</div>
+<form class="support-compose" onsubmit="sendAdminSupportMessage(event)">
+<textarea id="adminSupportReply" maxlength="3000" required placeholder="Reply to customer..." disabled></textarea>
+<button id="adminSupportSendBtn" type="submit" disabled>Send</button>
+</form>
+</div>
+</div>
+</div>
+</section>
+
+<section id="adminSettings" class="hidden">
+<div class="admin-content">
+<h3>Store Settings</h3>
+<p><b>Store:</b> SUPER MART</p>
+<p><b>Support:</b> nkmart.help@gmail.com</p>
+<p><b>Payment:</b> Cash on Delivery</p>
+<p class="muted">Database and authentication are managed through Supabase.</p>
+<button class="danger" onclick="signOut()">Admin Logout</button>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</div>
 
 <div id="toast" class="toast"></div>
 
@@ -638,8 +821,7 @@ if(!/^https:\/\/[^/]+\.supabase\.co$/.test(SUPABASE_URL)||!SUPABASE_ANON_KEY){
   throw new Error('Invalid Supabase project configuration');
 }
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'super-mart-customer-auth'}});
-const adminPath=window.location.pathname.replace(/\/+$/,'');
-const adminRoute=adminPath==='/admin'||adminPath==='/admin.html';
+const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
@@ -835,7 +1017,7 @@ button.disabled=false;
 button.textContent='Login to Dashboard';
 }
 }
-if($('adminLoginForm'))$('adminLoginForm').addEventListener('submit',adminLogin);
+$('adminLoginForm').addEventListener('submit',adminLogin);
 
 /* AI SUPPORT */
 function toggleAIChat(){
@@ -897,76 +1079,18 @@ currentProfile=null;
 updateAccountButton();
 }
 }
-// Stale-While-Revalidate product cache: render the last known catalogue immediately,
-// then refresh only the storefront fields from Supabase in the background.
-const PRODUCT_CACHE_KEY='supermart_products_cache_v1';
-const PRODUCT_CACHE_MAX_AGE=7*24*60*60*1000;
-function readCachedProducts(){
-  try{
-    const raw=localStorage.getItem(PRODUCT_CACHE_KEY);
-    if(!raw)return null;
-    const parsed=JSON.parse(raw);
-    const rows=Array.isArray(parsed)?parsed:parsed?.products;
-    if(!Array.isArray(rows))return null;
-    return rows.filter(p=>p&&p.id!=null).map(p=>({
-      id:p.id,name:p.name??'',price:Number(p.price)||0,old_price:p.old_price??null,
-      image_url:p.image_url??null,emoji:p.emoji??'🛍️',stock:Number(p.stock)||0
-    }));
-  }catch(error){
-    console.warn('SUPER MART product cache could not be read:',error);
-    return null;
-  }
-}
-function writeCachedProducts(rows){
-  try{
-    localStorage.setItem(PRODUCT_CACHE_KEY,JSON.stringify({savedAt:Date.now(),products:rows}));
-  }catch(error){
-    // Storage may be full or disabled; the live catalogue still works for this visit.
-    console.warn('SUPER MART product cache could not be saved:',error);
-  }
-}
 async function loadProducts(){
-  const grid=$('productGrid');
-  if(!grid)return;
-
-  // Instant paint from localStorage. Do not wait for Supabase before rendering.
-  const cached=readCachedProducts();
-  if(cached?.length){
-    products=cached;
-    renderProducts();
-  }else{
-    grid.innerHTML='<div class="empty">Loading SUPER MART products...</div>';
-  }
-
-  try{
-    const {data,error}=await db.from('products')
-      .select('id, name, price, old_price, image_url, emoji, stock')
-      .eq('active',true)
-      .eq('category','Clothes')
-      .order('created_at',{ascending:false});
-    if(error)throw error;
-
-    const fresh=(data||[]).map(p=>({
-      id:p.id,name:p.name??'',price:Number(p.price)||0,old_price:p.old_price??null,
-      image_url:p.image_url??null,emoji:p.emoji??'🛍️',stock:Number(p.stock)||0
-    }));
-    products=fresh;
-    writeCachedProducts(fresh);
-    renderProducts();
-    if(!fresh.length){
-      grid.innerHTML='<div class="empty">Abhi Clothes collection mein koi active product nahi hai. Admin panel se product add karein aur Active status on rakhein.</div>';
-    }
-    console.info('SUPER MART product catalogue refreshed:',fresh.length);
-  }catch(error){
-    console.error('SUPER MART product refresh failed:',error);
-    if(cached?.length){
-      // Keep stale products usable if the network/database is temporarily unavailable.
-      renderProducts();
-      console.warn('Showing cached products because refresh failed:',error.message||error);
-    }else{
-      grid.innerHTML='<div class="empty">Products load nahi ho paaye: '+escapeHtml(error.message||'Unknown error')+'. Internet, Supabase products table aur public SELECT (RLS) policy check karein.</div>';
-    }
-  }
+$('productGrid').innerHTML='<div class="empty">Connecting to SUPER MART...</div>';
+try{
+const {data,error}=await db.from('products').select('*').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false});
+if(error)throw error;
+products=data||[];
+console.info('SUPER MART Supabase connection successful. Products:',products.length);
+renderProducts();
+}catch(error){
+console.error('SUPER MART Supabase connection failed:',error);
+$('productGrid').innerHTML='<div class="empty">Supabase se connection nahi ho paya: '+escapeHtml(error.message||'Unknown error')+'. Project URL, publishable key aur Products table ki public SELECT policy check karein.</div>';
+}
 }
 async function loadCategories(){
  categories=[{name:'Clothes'}];
@@ -1010,7 +1134,7 @@ function renderProducts(){
 const q=$('searchInput').value.trim().toLowerCase();
 const cat=$('categoryFilter').value;
 const sort=$('sortFilter').value;
-let list=products.filter(p=>(cat==='all'||cat==='Clothes')&&(!q||String(p.name||'').toLowerCase().includes(q)));
+let list=products.filter(p=>p.category==='Clothes'&&(cat==='all'||cat==='Clothes')&&(!q||[p.name,p.category,p.description].join(' ').toLowerCase().includes(q)));
 if(sort==='low')list.sort((a,b)=>a.price-b.price);
 if(sort==='high')list.sort((a,b)=>b.price-a.price);
 if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
@@ -1020,7 +1144,7 @@ $('productGrid').innerHTML=list.length?list.map(p=>`
 <div class="pic" onclick="showProduct(${p.id})">
 ${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
 </div>
-<div class="muted">Clothes</div>
+<div class="muted">${escapeHtml(p.category||'General')}</div>
 <h3>${escapeHtml(p.name)}</h3>
 <div class="price">${money(p.price)} ${p.old_price?`<span class="old">${money(p.old_price)}</span>`:''}</div>
 <div class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}${Number(p.stock)>0?'In stock':'Out of stock'}</div>
@@ -1103,9 +1227,9 @@ $('detailContent').innerHTML=`
 <div style="text-align:center;font-size:75px">
 ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;height:190px;object-fit:contain">`:escapeHtml(p.emoji||'🛍️')}
 </div>
-<h3>${escapeHtml(p.name)}</h3><p class="muted">Clothes</p>
-<h2>${money(p.price)}</h2>
-<p class="muted">Stock: ${Number(p.stock)||0}</p>
+<h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
+<h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
+<p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
 <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
 <button type="button" onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>
 <button type="button" onclick="buyNow(${p.id})" ${Number(p.stock)<=0?'disabled':''}>Buy Now</button>
@@ -1167,7 +1291,7 @@ $('authPassword').required=true;
 $('signupOtp').required=false;
 notify('Email verified. Your account is ready.');
 const user=data?.user||await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin'&&!adminRoute)window.location.assign('/admin.html');else if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
 return;
 }
 const email=$('authEmail').value.trim().toLowerCase();
@@ -1198,7 +1322,7 @@ if(error)throw error;
 notify('Login successful');
 }
 const user=await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin'&&!adminRoute)window.location.assign('/admin.html');else if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
 }catch(err){notify(err.message||'Authentication failed');}
 finally{btn.disabled=false;}
 });
