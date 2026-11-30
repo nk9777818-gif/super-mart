@@ -362,6 +362,14 @@ button:hover{filter:brightness(.97)}
 .product.selected .pic,.product.is-selected .pic,.product:focus-within .pic{background:#fff!important}
 .product.selected .pic img,.product.is-selected .pic img,.product:focus-within .pic img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
 
+
+/* Store modes must replace the whole customer storefront, not sit above it. */
+body.store-mode-blocked > :not(#storeModeGate):not(script) { display:none !important; }
+body.store-mode-blocked #storeModeGate {
+  display:grid !important; position:fixed; inset:0; z-index:2147483000;
+  min-height:100vh; overflow:auto; background:#f3f6fa;
+}
+
 </style>
 </head>
 <body>
@@ -383,7 +391,7 @@ button:hover{filter:brightness(.97)}
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
 <form id="adminLoginForm">
-<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="admin" autocomplete="username" required></div>
+<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="" placeholder="Enter admin username" autocomplete="username" required></div>
 <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required></div>
 <button id="adminLoginButton" type="submit">Login to Dashboard</button>
 <div id="adminLoginMessage" role="alert"></div>
@@ -1692,32 +1700,41 @@ notify('Dashboard refreshed');
 
 /* ADMIN SUPPORT */
 async function loadAdminSupportTickets(){
-if(!await requireAdmin())return;
-$('adminSupportTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
-const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
-if(error){
-$('adminSupportTicketList').textContent='Tickets load nahi hue: '+error.message;
-return;
+ const list=$('adminSupportTicketList');
+ if(!list)return;
+ list.innerHTML='<div class="muted">Checking admin access...</div>';
+ try{
+  if(!await requireAdmin()){
+   list.textContent='Admin session verify nahi ho paaya. Please login again.';
+   return;
+  }
+  list.innerHTML='<div class="muted">Loading tickets...</div>';
+  const request=db.from('support_tickets').select('*').order('created_at',{ascending:false});
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Support tickets request timed out. Internet ya Supabase connection check karein.')),15000));
+  const {data,error}=await Promise.race([request,timeout]);
+  if(error)throw error;
+  if(!data?.length){
+   list.innerHTML='<div class="empty">No support tickets yet.</div>';
+   return;
+  }
+  list.innerHTML=data.map(t=>`
+  <div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
+   <div style="display:flex;justify-content:space-between;gap:7px">
+    <b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
+    <span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
+   </div>
+   <div class="muted">${escapeHtml(t.category||'General')}</div>
+   <div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
+  </div>`).join('');
+  if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
+   adminSelectedTicket=null;
+   resetAdminSupportChat();
+  }
+ }catch(error){
+  console.error('Admin support tickets load failed:',error);
+  list.textContent='Tickets load nahi hue: '+(error?.message||'Unknown error')+'. Refresh karke dobara try karein.';
+ }
 }
-if(!data?.length){
-$('adminSupportTicketList').innerHTML='<div class="empty">No support tickets yet.</div>';
-return;
-}
-$('adminSupportTicketList').innerHTML=data.map(t=>`
-<div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
-<div style="display:flex;justify-content:space-between;gap:7px">
-<b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
-<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
-</div>
-<div class="muted">${escapeHtml(t.category||'General')}</div>
-<div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
-</div>`).join('');
-if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
-adminSelectedTicket=null;
-resetAdminSupportChat();
-}
-}
-
 function resetAdminSupportChat(){
 $('adminSupportChatTitle').textContent='Select a ticket';
 $('adminSupportMessages').textContent='Choose a customer ticket to view messages.';
@@ -2065,14 +2082,26 @@ currentProfile=null;
 
 async function applyPublicStoreMode(){
  const gate=$('storeModeGate');
- const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
- if(error){console.warn('Store mode check failed:',error.message);return;}
- const mode=String(data?.website_mode||'public').toLowerCase();
- if(mode==='public'){gate.style.display='none';return;}
- document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
- $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
- $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
- gate.style.display='grid';
+ if(!gate)return;
+ try{
+  const {data,error}=await db.from('store_settings')
+   .select('website_mode,maintenance_message').limit(1).maybeSingle();
+  if(error)throw error;
+  const mode=String(data?.website_mode||'public').toLowerCase();
+  if(mode==='public'){
+   document.body.classList.remove('store-mode-blocked');
+   gate.style.display='none';
+   return;
+  }
+  $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
+  $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+  document.body.classList.add('store-mode-blocked');
+  gate.style.display='grid';
+ }catch(error){
+  console.warn('Store mode check failed:',error?.message||error);
+  document.body.classList.remove('store-mode-blocked');
+  gate.style.display='none';
+ }
 }
 
 /* INITIAL LOAD */
@@ -2082,6 +2111,8 @@ $('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
 saveWishlist();
 renderCart();
 await loadSession();
+
+if(!adminRoute){await applyPublicStoreMode();}
 
 if(adminRoute){
 if(currentUser){
