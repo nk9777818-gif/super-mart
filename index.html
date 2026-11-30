@@ -298,9 +298,40 @@ button:hover{filter:brightness(.97)}
 }
 @media(min-width:701px) and (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* Product photo colour safety: never tint or blend customer-uploaded images. */
+.product .pic{background:#fff !important}
+.product .pic img{filter:none !important;opacity:1 !important;mix-blend-mode:normal !important;backdrop-filter:none !important}
+/* SUPER MART blue zoom-in intro */
+#smIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#073b83 0%,#061a3c 42%,#020817 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#smIntro.smIntro-hide{opacity:0;visibility:hidden;pointer-events:none}
+#smIntro:before,#smIntro:after{content:"";position:absolute;width:min(90vw,650px);height:min(90vw,650px);border:1px solid #168bff55;border-radius:50%;box-shadow:0 0 55px #087bff33,inset 0 0 55px #087bff22;animation:smOrbit 5s linear infinite}
+#smIntro:after{width:min(70vw,480px);height:min(70vw,480px);border-color:#00d9ff66;animation-direction:reverse;animation-duration:7s}
+.smIntro-content{position:relative;z-index:1;width:min(92vw,560px);padding:30px 20px;text-align:center;animation:smZoom .95s cubic-bezier(.2,.8,.2,1) both}
+.smIntro-mark{width:112px;height:112px;margin:0 auto 18px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#0b65d8,#061b43);border:1px solid #35c9ff;box-shadow:0 0 28px #008cff99, inset 0 0 20px #1bbcff55}
+.smIntro-mark svg{width:72px;height:72px;filter:drop-shadow(0 0 10px #00c8ff)}
+.smIntro-name{font-size:clamp(34px,8vw,58px);font-weight:950;letter-spacing:-2px;line-height:1;text-shadow:0 0 24px #087bff99}
+.smIntro-name span{color:#12bfff}
+.smIntro-tag{margin-top:12px;color:#c5e8ff;font-size:11px;letter-spacing:4px;font-weight:700}
+.smIntro-track{width:min(270px,75vw);height:5px;margin:28px auto 0;border-radius:9px;background:#ffffff24;overflow:hidden}
+.smIntro-track i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#087bff,#00e5ff);box-shadow:0 0 14px #00bfff;animation:smLoad 1.8s ease-in-out forwards}
+@keyframes smZoom{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes smOrbit{to{transform:rotate(360deg)}}
+@keyframes smLoad{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#smIntro:before,#smIntro:after,.smIntro-content,.smIntro-track i{animation:none!important}.smIntro-content{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
+<div id="smIntro" aria-label="SUPER MART loading" role="status">
+  <div class="smIntro-content">
+    <div class="smIntro-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h7l6 30h29l8-22H18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 25h30M25 33h24M31 19l3 21M43 19l-2 21" stroke="#6fe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="49" r="4" fill="white"/><circle cx="47" cy="49" r="4" fill="white"/></svg></div>
+    <div class="smIntro-name">SUPER <span>MART</span></div>
+    <div class="smIntro-tag">SHOP SMART · LIVE BETTER</div>
+    <div class="smIntro-track"><i></i></div>
+  </div>
+</div>
+
 <div id="storeModeGate" class="store-gate"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
 <div id="adminLoginPage">
@@ -1402,7 +1433,8 @@ $('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${esca
 
 function printDocument(title,body){
  const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script>
+</body></html>`);w.document.close();
 }
 async function printCustomerInvoice(orderId){
  const user=await getFreshUser();if(!user){notify('Please login');return;}
@@ -2027,6 +2059,15 @@ await loadCategories();
 await loadProducts();
 }
 init();
+</script>
+<script>
+// Play the short brand intro on storefront visits only; never block the admin portal.
+(function(){
+  const intro=document.getElementById('smIntro');
+  if(!intro)return;
+  if(window.location.pathname.replace(/\/+$/,'')==='/admin'||window.location.pathname.replace(/\/+$/,'')==='/admin.html'){intro.remove();return;}
+  window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
+})();
 </script>
 </body>
 </html>
