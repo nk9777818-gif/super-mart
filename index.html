@@ -23,7 +23,7 @@ gtag('js',new Date());gtag('config','G-LYTGMNSWYT');
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{--dark:#071b63;--nav:#0b2d82;--orange:#0757e8;--bg:#f3f7ff;--white:#fff;--muted:#667085;--red:#c62828}
+:root{--dark:#131921;--nav:#232f3e;--orange:#ff9900;--bg:#eaeded;--white:#fff;--muted:#667085;--red:#c62828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#17202a}
 button,input,textarea,select{font:inherit}
@@ -39,7 +39,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .top-actions button{background:transparent;color:white;border:1px solid #667085}
 .nav{background:var(--nav);color:white;padding:10px 4%;display:flex;gap:18px;overflow:auto;white-space:nowrap}
 .nav a{color:white;text-decoration:none;cursor:pointer}
-.hero{margin:16px auto;max-width:1400px;padding:28px 5%;background:linear-gradient(110deg,#071b63,#123b9b);color:white;border-radius:10px}
+.hero{margin:16px auto;max-width:1400px;padding:28px 5%;background:linear-gradient(110deg,#172536,#354b61);color:white;border-radius:10px}
 .hero h1{margin:0 0 8px;font-size:clamp(25px,4vw,42px)}
 .hero p{color:#e6e9ed}
 .wrap{max-width:1400px;margin:0 auto;padding:0 16px 35px}
@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .filters select{padding:9px;border:1px solid #ccd1d8;border-radius:7px;background:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .product{background:white;border-radius:9px;padding:13px;box-shadow:0 1px 4px #00000012;display:flex;flex-direction:column;min-width:0}
-.product .pic{height:155px;background:#f1f6ff;border-radius:7px;display:grid;place-items:center;overflow:hidden;font-size:65px}
+.product .pic{height:155px;background:#f6f7f8;border-radius:7px;display:grid;place-items:center;overflow:hidden;font-size:65px}
 .product img{width:100%;height:100%;object-fit:contain}
 .product h3{font-size:16px;margin:11px 0 6px}
 .muted{color:var(--muted);font-size:13px}
@@ -72,7 +72,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd2d9;border-radius:7px;background:white}
 .field textarea{min-height:75px;resize:vertical}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.notice{padding:10px;background:#eaf5ff;border-radius:7px;font-size:13px;margin:10px 0}
+.notice{padding:10px;background:#fff6df;border-radius:7px;font-size:13px;margin:10px 0}
 .total-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .hidden{display:none!important}
 .tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}
@@ -92,50 +92,32 @@ th{background:#f2f4f6}
 .delivery-pill{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap}
 .delivery-pill input{width:88px;padding:7px;border-radius:5px;border:1px solid #667085}
 .wish-btn{background:#fff0f0!important;color:#b42318!important;min-width:42px}
-/* SUPER MART brand intro + product gallery */
-#brandIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(135deg,#f8fbff,#e8f2ff 55%,#b9eaff);color:#071b63;transition:opacity .65s ease,visibility .65s ease}
-#brandIntro.hide{opacity:0;visibility:hidden;pointer-events:none}
-.brand-intro-inner{text-align:center;animation:brandPop 1s ease both;background:#fff;padding:24px 28px;border-radius:22px;box-shadow:0 18px 55px #082b7530}.brand-intro-logo{width:min(390px,78vw);height:auto;display:block;border-radius:8px}
-.brand-intro-name{font-size:clamp(42px,10vw,76px);font-weight:1000;letter-spacing:4px;text-shadow:0 8px 28px #0006}
-.brand-intro-name span{color:#0757e8}
-.brand-intro-line{height:4px;width:0;margin:14px auto;background:#12b9ee;border-radius:9px;animation:brandLine 1s .35s ease forwards}
-.brand-intro-tag{letter-spacing:4px;font-size:12px;opacity:.85;color:#0b2d82}
-@keyframes brandPop{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:none}}
-@keyframes brandLine{to{width:min(280px,70vw)}}
-.detail-gallery{display:grid;grid-template-columns:1fr;gap:10px}
-.detail-main-image{height:300px;background:#f1f6ff;border-radius:10px;display:grid;place-items:center;overflow:hidden}
-.detail-main-image img{width:100%;height:100%;object-fit:contain}
-.detail-thumbs{display:flex;gap:8px;overflow:auto;padding:2px}
-.detail-thumbs button{padding:3px;background:#fff;border:2px solid #e4e7ec;min-width:64px;width:64px;height:64px}
-.detail-thumbs button.active{border-color:#0757e8}
-.detail-thumbs img{width:100%;height:100%;object-fit:contain}
-.product .pic{cursor:pointer}
 .mobile-bottom{display:none}
-@media(max-width:700px){.top{gap:9px;padding:10px}.logo{font-size:20px}.top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.top-actions button{font-size:11px;padding:8px 4px}.delivery-pill{order:3}.mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#071b63;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0003}.mobile-bottom button{background:transparent;color:#fff;padding:6px 9px;font-size:11px}.footer{padding-bottom:85px}#aiChatButton{bottom:78px}}
+@media(max-width:700px){.top{gap:9px;padding:10px}.logo{font-size:20px}.top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.top-actions button{font-size:11px;padding:8px 4px}.delivery-pill{order:3}.mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#131921;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0003}.mobile-bottom button{background:transparent;color:#fff;padding:6px 9px;font-size:11px}.footer{padding-bottom:85px}#aiChatButton{bottom:78px}}
 .footer a{color:var(--orange);margin:8px;text-decoration:none}
 
 /* AI SUPPORT */
-#aiChatButton{position:fixed;right:18px;bottom:82px;z-index:100;border-radius:50px;padding:14px 19px;background:#0757e8;color:#111;box-shadow:0 3px 12px #0004}
+#aiChatButton{position:fixed;right:18px;bottom:82px;z-index:100;border-radius:50px;padding:14px 19px;background:#ff9900;color:#111;box-shadow:0 3px 12px #0004}
 #aiChatBox{display:none;position:fixed;right:15px;bottom:145px;width:min(360px,calc(100% - 30px));height:470px;max-height:75vh;background:white;border-radius:13px;box-shadow:0 5px 25px #0004;z-index:101;overflow:hidden}
 #aiChatBox.open{display:flex;flex-direction:column}
-.aiChatHeader{background:#071b63;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.aiChatHeader{background:#131921;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
 .aiChatHeader button{background:transparent;color:white}
 #aiChatMessages{flex:1;overflow-y:auto;padding:12px;background:#f4f6f8}
 .aiMessage{padding:10px 12px;margin:8px 0;border-radius:10px;max-width:85%;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.aiUser{background:#dceeff;margin-left:auto}
+.aiUser{background:#ffe2ad;margin-left:auto}
 .aiBot{background:white;border:1px solid #e5e7eb;margin-right:auto}
 .aiChatInput{display:flex;gap:7px;padding:10px;border-top:1px solid #ddd}
 .aiChatInput input{flex:1;min-width:0;padding:11px;border:1px solid #ccc;border-radius:7px}
 
 /* ADMIN */
 #adminModal .modal{background:#f4f6fa;padding:0;overflow-x:hidden}
-#adminModal .modal-head{background:#071b63;color:white;padding:18px 22px;margin:0}
+#adminModal .modal-head{background:#131921;color:white;padding:18px 22px;margin:0}
 #adminModal .modal-head h2{font-size:20px}
 #adminModal .close{background:#344054;color:white}
 .admin-layout{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:600px}
 .admin-sidebar{background:#1d2939;padding:17px 10px;color:white}
 .admin-brand{font-size:19px;font-weight:900;padding:10px;margin-bottom:15px}
-.admin-brand span{color:#0757e8}
+.admin-brand span{color:#ff9900}
 .admin-menu{display:flex;flex-direction:column;gap:6px}
 .admin-menu button{background:transparent;color:#d0d5dd;text-align:left;border-radius:7px;padding:12px;font-size:13px}
 .admin-menu button.active,.admin-menu button:hover{background:#344054;color:white}
@@ -159,16 +141,16 @@ th{background:#f2f4f6}
 .admin-shortcuts button{background:#f2f4f7;color:#17202a;padding:15px 8px;min-height:65px}
 .admin-shortcuts button:hover{background:#e4e7ec}
 .admin-bar{height:10px;border-radius:20px;background:#eaecf0;overflow:hidden;margin-top:8px}
-.admin-bar span{display:block;height:100%;background:#0757e8;border-radius:20px}
+.admin-bar span{display:block;height:100%;background:#ff9900;border-radius:20px}
 .admin-note{width:180px;min-width:130px;padding:7px;border:1px solid #ddd;border-radius:6px}
 .admin-status-select{padding:8px;border:1px solid #ddd;border-radius:6px;max-width:145px}
 
 /* SUPPORT TICKETS */
 .support-ticket{background:#fff;border:1px solid #e4e7ec;padding:12px;border-radius:9px;margin:9px 0;cursor:pointer}
-.support-ticket:hover{background:#edf6ff}
+.support-ticket:hover{background:#fff8e8}
 .support-chat{height:300px;overflow-y:auto;background:#f2f4f7;padding:12px;border-radius:9px;margin:12px 0}
 .support-msg{padding:10px 12px;border-radius:10px;margin:8px 0;max-width:85%;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
-.support-customer{background:#dceeff;margin-left:auto}
+.support-customer{background:#ffe2ad;margin-left:auto}
 .support-admin{background:white;border:1px solid #ddd;margin-right:auto}
 .support-meta{font-size:11px;color:#667085;margin-top:5px}
 .support-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff0c2;color:#805400;font-size:11px}
@@ -185,7 +167,7 @@ th{background:#f2f4f6}
 #adminLoginPage.show{display:flex}
 .admin-login-card{width:min(420px,100%);background:white;border-radius:16px;padding:28px;box-shadow:0 15px 45px #0005}
 .admin-login-logo{text-align:center;font-size:30px;font-weight:900;margin-bottom:8px}
-.admin-login-logo span{color:#0757e8}
+.admin-login-logo span{color:#ff9900}
 .admin-login-subtitle{text-align:center;color:#667085;margin-bottom:24px;font-size:14px}
 .admin-login-card h2{text-align:center;margin:10px 0}
 .admin-login-card .field{margin:15px 0}
@@ -225,16 +207,69 @@ th{background:#f2f4f6}
 
 .store-gate{display:none;min-height:70vh;place-items:center;padding:24px;background:#f3f6fa}
 .store-gate-card{width:min(560px,100%);background:#fff;border-radius:14px;padding:30px;text-align:center;box-shadow:0 8px 30px #00000012}
-.store-gate-card h1{color:#0b2d82}.store-gate-card p{color:#667085;line-height:1.6}
+.store-gate-card h1{color:#232f3e}.store-gate-card p{color:#667085;line-height:1.6}
+
+
+/* SUPER MART storefront refresh */
+:root{--dark:#101b2d;--nav:#1b2b43;--orange:#ffc928;--bg:#f4f6f9;--white:#fff;--muted:#697586;--red:#c62828}
+body{background:#f4f6f9;color:#172235;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button{border-radius:9px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px #0d1b2a1c}
+.top{position:relative;background:#101b2d;padding:14px clamp(12px,4vw,58px);gap:16px;box-shadow:0 3px 14px #0b172633}
+.logo{font-size:27px;letter-spacing:-1px}.logo span{color:#ffc928}
+.delivery-pill{font-size:11px;color:#d8e0ec}.delivery-pill input{background:#1d2d45;color:white;border-color:#45556c}
+.search{max-width:720px;min-width:180px;box-shadow:0 2px 8px #0002;border-radius:9px;overflow:hidden}
+.search input{padding:13px 15px;background:#fff;font-size:14px;outline:none}.search input:focus{box-shadow:inset 0 0 0 2px #ffc928}
+.search button{border-radius:0;background:#ffc928;color:#172235;padding-inline:22px}
+.top-actions{gap:7px}.top-actions button{border:1px solid #45556c;border-radius:8px;font-size:12px;padding:9px 11px;color:#f7f9fc;background:#1a2940}
+.top-actions button:hover{background:#2a3c56}
+.nav{background:#1b2b43;padding:11px clamp(12px,4vw,58px);gap:26px;box-shadow:inset 0 1px #ffffff12}
+.nav a{font-size:13px;font-weight:650;color:#e8edf5}.nav a:hover{color:#ffc928}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1400px;min-height:285px;margin:22px auto 0;padding:36px clamp(24px,6vw,76px);border-radius:18px;background:linear-gradient(112deg,#12223a 0%,#243d5c 58%,#314f70 100%);color:white;box-shadow:0 14px 34px #10233a25}
+.hero:before{content:"";position:absolute;z-index:-1;width:390px;height:390px;right:12%;top:-230px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+.hero-copy{max-width:610px}.hero-kicker{display:inline-block;color:#ffda64;font-size:11px;font-weight:850;letter-spacing:2.5px;margin-bottom:13px}
+.hero h1{font-size:clamp(32px,4.8vw,54px);line-height:1.06;letter-spacing:-1.8px;margin:0 0 13px;max-width:590px}
+.hero p{max-width:500px;color:#dce5f0;font-size:15px;line-height:1.65;margin:0 0 23px}
+.hero button{background:#ffc928;color:#15243a;padding:13px 20px;border-radius:9px;font-size:13px}
+.hero-art{position:relative;width:255px;height:210px;flex:0 0 255px;display:grid;place-items:center}
+.hero-orbit{position:absolute;width:205px;height:205px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 22px #ffffff0c,0 0 0 48px #ffffff08}
+.hero-bag{position:relative;display:grid;place-items:center;width:126px;height:135px;border-radius:15px 15px 25px 25px;background:linear-gradient(145deg,#ffdc64,#ffb900);color:#17263c;font-size:36px;font-weight:1000;letter-spacing:-3px;box-shadow:0 20px 35px #07132455;transform:rotate(-7deg)}
+.hero-bag:before{content:"";position:absolute;width:52px;height:36px;top:-23px;border:8px solid #ffcf3d;border-bottom:0;border-radius:30px 30px 0 0}
+.hero-spark{position:absolute;color:#ffdb65;font-size:30px}.spark-one{top:12px;right:28px}.spark-two{bottom:14px;left:18px;font-size:20px}
+.hero-tag{position:absolute;right:0;bottom:22px;padding:9px 12px;background:#fff;color:#1b2b43;border-radius:8px;font-size:10px;font-weight:900;letter-spacing:1px;box-shadow:0 8px 18px #0003;transform:rotate(5deg)}
+.trust-strip{max-width:1400px;margin:0 auto;padding:17px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#fff;border:1px solid #e9edf2;border-top:0;border-radius:0 0 13px 13px;box-shadow:0 4px 16px #10233a08}
+.trust-strip>div{display:flex;align-items:center;justify-content:center;gap:9px;color:#526174;font-size:12px;font-weight:650}.trust-strip b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fff5cf;color:#705300;font-size:14px}
+.wrap{max-width:1400px;padding:0 18px 40px}.section-head{margin:29px 0 16px}.section-head h2{font-size:23px;letter-spacing:-.5px;margin:0;color:#172235}
+.filters select{padding:10px 12px;border:1px solid #d8dee8;border-radius:9px;color:#334155;background:#fff;font-size:12px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.product{position:relative;border:1px solid #e8ecf1;border-radius:13px;padding:12px;background:#fff;box-shadow:0 3px 12px #17223509;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.product:hover{transform:translateY(-4px);border-color:#d8e0eb;box-shadow:0 12px 26px #17223515}
+.product .pic{height:190px;background:linear-gradient(145deg,#f8fafc,#eef2f6);border-radius:9px;cursor:pointer;padding:10px}
+.product img{mix-blend-mode:multiply;transition:transform .25s ease}.product:hover .pic img{transform:scale(1.045)}
+.product h3{font-size:14px;line-height:1.45;color:#243247;margin:10px 0 5px;min-height:40px}
+.product .muted{font-size:11px;color:#758195}.product .price{font-size:19px;color:#172235;margin:8px 0 5px}.old{font-weight:500}
+.product .actions{gap:6px;margin-top:12px}.product .actions button{font-size:11px;padding:9px 6px;border-radius:8px}.product .actions button:first-child{background:#ffc928;color:#1a273a}.product .actions .secondary{background:#edf1f6;color:#26364d}.product .actions .wish-btn{min-width:35px;background:#fff0f0!important}
+.panel,.modal{border-radius:14px}.modal{box-shadow:0 22px 70px #0c1b2d40}.modal-backdrop{backdrop-filter:blur(3px)}
+.modal-head{padding-bottom:12px;border-bottom:1px solid #edf0f4}.modal-head h2{font-size:19px;color:#172235}
+.field input,.field textarea,.field select{border-radius:9px;border-color:#d5dce6;padding:12px}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #ffda65;border-color:#e4b522}
+.footer{background:#101b2d;color:#cbd5e1;margin-top:38px}.footer a{color:#ffcf3e}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:start}
+.detail-main-photo{height:340px;display:grid;place-items:center;background:#f5f7fa;border:1px solid #e9edf2;border-radius:12px;padding:18px}.detail-main-photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.detail-placeholder{font-size:100px}
+.detail-thumbs{display:flex;gap:9px;overflow:auto;padding:12px 1px 3px}.detail-thumb{flex:0 0 62px;width:62px;height:62px;padding:4px;background:white;border:1px solid #dce2eb;border-radius:8px}.detail-thumb.active{border:2px solid #e5ad00;background:#fff9e5}.detail-thumb img{width:100%;height:100%;object-fit:contain}
+.detail-label{color:#9a7100;font-size:11px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}.detail-info h2{font-size:25px;line-height:1.25;margin:8px 0;color:#172235}.detail-rating{font-size:13px;color:#a87800}.detail-rating span{color:#748094}.detail-price{font-size:29px;font-weight:850;margin:17px 0 6px;color:#172235}.detail-stock{font-size:12px;color:#16804a;font-weight:700}.detail-description{font-size:14px;line-height:1.7;color:#59677a}.detail-benefits{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.detail-benefits span{padding:8px 10px;background:#f1f7f4;color:#26714d;border-radius:7px;font-size:11px;font-weight:700}.detail-buttons{display:flex;gap:9px}.detail-buttons button{flex:1;padding:13px}.detail-buttons .buy-now{background:#172b46;color:white}
+.empty{border:1px dashed #d5dce6;border-radius:12px;background:#fff;padding:38px 18px;color:#697586}
+@media(max-width:900px){.top{padding:12px 16px}.top-actions{width:auto}.top-actions button{font-size:11px}.hero{margin:14px 12px 0}.trust-strip{margin:0 12px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+@media(max-width:700px){.top{gap:10px}.logo{font-size:22px}.delivery-pill{order:2}.search{order:3;flex-basis:100%;max-width:none}.top-actions{order:4;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.top-actions button{padding:8px 4px;font-size:10px}.nav{gap:20px;padding:10px 14px}.hero{min-height:250px;padding:26px 22px;border-radius:13px}.hero-art{width:125px;height:145px;flex-basis:125px;transform:scale(.78);transform-origin:center right;margin-right:-8px}.hero h1{font-size:34px}.hero p{font-size:13px}.hero-kicker{font-size:9px}.trust-strip{grid-template-columns:repeat(2,1fr);padding:13px 8px;gap:12px}.trust-strip>div{justify-content:flex-start;font-size:10px}.wrap{padding:0 10px 28px}.section-head{align-items:flex-start}.section-head h2{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:8px;border-radius:10px}.product .pic{height:132px;padding:6px}.product h3{font-size:12px;min-height:35px}.product .price{font-size:16px}.product .actions{flex-direction:row;flex-wrap:wrap}.product .actions button{font-size:10px;padding:8px 5px}.product .actions button:first-child{flex:1 1 65%}.product .actions button:nth-child(2){flex:1 1 65%}.product .actions .wish-btn{flex:0 0 34px}.detail-layout{grid-template-columns:1fr;gap:18px}.detail-main-photo{height:260px}.detail-info h2{font-size:21px}.detail-price{font-size:25px}.footer{padding-bottom:88px}}
+@media(max-width:390px){.hero-art{display:none}.hero h1{font-size:31px}.hero{min-height:225px}.top-actions button{font-size:9px}}
+
 </style>
 </head>
 <body>
-<div id="brandIntro" aria-label="SUPER MART opening animation"><div class="brand-intro-inner"><img class="brand-intro-logo" src="/super-mart-logo.png" alt="SUPER MART — Shop Smart, Live Better"><div class="brand-intro-line"></div><div class="brand-intro-tag">SHOP SMART · LIVE BETTER</div></div></div>
-<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/super-mart-logo.png" alt="SUPER MART" style="width:min(260px,80%);height:auto;border-radius:10px"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
+<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
 <div id="adminLoginPage">
 <div class="admin-login-card">
-<div class="admin-login-logo"><img src="/super-mart-logo.png" alt="SUPER MART" style="width:220px;max-width:100%;height:auto;border-radius:8px"></div>
+<div class="admin-login-logo">SUPER <span>MART</span></div>
 <div class="admin-login-subtitle">SECURE ADMINISTRATION PORTAL</div>
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
@@ -249,7 +284,7 @@ th{background:#f2f4f6}
 </div>
 
 <header class="top">
-<div class="logo"><img src="/super-mart-logo.png" alt="SUPER MART" style="width:190px;max-width:38vw;height:auto;vertical-align:middle;border-radius:6px"></div>
+<div class="logo">SUPER <span>MART</span></div>
 <div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">
@@ -273,14 +308,14 @@ th{background:#f2f4f6}
 </nav>
 
 <section class="hero">
-<h1>Welcome to SUPER MART</h1>
-<p>Your trusted destination for smart and easy shopping.</p>
-<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+<div class="hero-copy"><span class="hero-kicker">STYLE • QUALITY • VALUE</span><h1>Find your everyday style.</h1><p>Explore fresh fashion picks at prices you'll love. Simple shopping, secure checkout and support when you need it.</p><button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Collection <span aria-hidden="true">→</span></button></div>
+<div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-bag">SM</div><span class="hero-spark spark-one">✦</span><span class="hero-spark spark-two">✦</span><span class="hero-tag">NEW<br>ARRIVALS</span></div>
 </section>
+<div class="trust-strip"><div><b>✓</b><span>Easy Shopping</span></div><div><b>₹</b><span>Great Value</span></div><div><b>↻</b><span>7-Day Return Policy</span></div><div><b>♡</b><span>Customer Support</span></div></div>
 
 <main class="wrap">
 <div class="section-head" id="productsSection">
-<h2>Featured Products</h2>
+<h2>Clothes Collection</h2>
 <div class="filters">
 <select id="categoryFilter" onchange="renderProducts()"><option value="Clothes">Clothes</option></select>
 <select id="sortFilter" onchange="renderProducts()">
@@ -554,8 +589,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <div class="field"><label>Cost Price (₹)</label><input id="pCostPrice" type="number" min="0" step="0.01" value="0" required></div>
 </div>
 <div class="field"><label>Emoji</label><input id="pEmoji" placeholder="🛍️"></div>
-<div class="field"><label>Main Image URL</label><input id="pImage" type="url" placeholder="https://..."></div>
-<div class="field"><label>Additional 5–6 Product Image URLs</label><textarea id="pImages" placeholder="Paste one image URL per line (up to 6)"></textarea><small class="muted">Main image + additional images will appear in the product gallery.</small></div>
+<div class="field"><label>Product Image URLs (up to 6)</label><textarea id="pImage" placeholder="Paste image URLs, one per line (or comma-separated)" rows="4"></textarea><small class="muted">First image is used on product cards; all images appear in product details.</small></div>
 <div class="field"><label>Description</label><textarea id="pDescription"></textarea></div>
 <button type="submit" id="saveProductBtn">Add Product</button>
 <button type="button" class="secondary" onclick="resetProductForm()">Clear</button>
@@ -938,7 +972,7 @@ async function openWishlist(){
  const user=await getFreshUser();
  if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
  const items=products.filter(p=>wishlist.includes(String(p.id)));
- $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
+ $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${productImages(p).length?`<img src="${escapeHtml(productImages(p)[0])}" alt="${escapeHtml(p.name)}" loading="lazy">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
  openModal('wishlistModal');
 }
 function openFAQ(){openModal('faqModal');}
@@ -948,6 +982,21 @@ async function sendPasswordReset(){
  try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;notify('Password reset email bhej diya gaya. Inbox check karein.');}
  catch(err){notify(err.message||'Password reset email nahi bhej paye.');}
 }
+
+function productImages(product){
+ const raw=product?.images;
+ let values=[];
+ if(Array.isArray(raw))values=raw;
+ else if(typeof raw==='string'&&raw.trim())values=raw.split(/[\n,]+/);
+ if(!values.length&&product?.image_url)values=String(product.image_url).split(/[\n,]+/);
+ return [...new Set(values.map(x=>String(x||'').trim()).filter(x=>/^https?:\/\//i.test(x)))].slice(0,6);
+}
+function setDetailImage(src,button){
+ const image=$('detailMainImage');if(image)image.src=src;
+ document.querySelectorAll('.detail-thumb').forEach(el=>el.classList.remove('active'));
+ if(button)button.classList.add('active');
+}
+function buyNow(id){addToCart(id);closeModal('detailModal');startCheckout();}
 
 function renderProducts(){
 const q=$('searchInput').value.trim().toLowerCase();
@@ -961,7 +1010,7 @@ if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
 $('productGrid').innerHTML=list.length?list.map(p=>`
 <article class="product">
 <div class="pic" onclick="showProduct(${p.id})">
-${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
+${productImages(p).length?`<img src="${escapeHtml(productImages(p)[0])}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
 </div>
 <div class="muted">${escapeHtml(p.category||'General')}</div>
 <h3>${escapeHtml(p.name)}</h3>
@@ -1038,32 +1087,29 @@ $('cartItems').innerHTML=cart.length?cart.map(x=>`
 $('cartTotal').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
 }
 function openCart(){renderCart();openModal('cartModal')}
-function productImages(p){
- let extra=[];
- if(Array.isArray(p.images))extra=p.images;
- else if(typeof p.images==='string'&&p.images.trim()){
-  try{const parsed=JSON.parse(p.images);extra=Array.isArray(parsed)?parsed:[];}
-  catch(_){extra=p.images.split(/[\n,]+/);}
- }
- return [...new Set([p.image_url,...extra].filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x.trim())).map(x=>x.trim()))].slice(0,7);
-}
-function selectDetailImage(src){
- const main=$('detailMainImage');if(main)main.innerHTML=`<img src="${escapeHtml(src)}" alt="Product image" onerror="this.style.display='none'">`;
- document.querySelectorAll('.detail-thumbs button').forEach(b=>b.classList.toggle('active',b.dataset.src===src));
-}
 function showProduct(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- const imgs=productImages(p);
- $('detailContent').innerHTML=`
+const p=products.find(x=>x.id===id);
+if(!p)return;
+const images=productImages(p);
+const mainImage=images[0]||'';
+$('detailContent').innerHTML=`
+<div class="detail-layout">
  <div class="detail-gallery">
-  <div class="detail-main-image" id="detailMainImage">${imgs.length?`<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div>
-  ${imgs.length>1?`<div class="detail-thumbs">${imgs.map((src,i)=>`<button type="button" data-src="${escapeHtml(src)}" class="${i===0?'active':''}" onclick="selectDetailImage(this.dataset.src)" aria-label="View product photo ${i+1}"><img src="${escapeHtml(src)}" alt="Photo ${i+1}"></button>`).join('')}</div>`:''}
+  <div class="detail-main-photo">${mainImage?`<img id="detailMainImage" src="${escapeHtml(mainImage)}" alt="${escapeHtml(p.name)}">`:`<div class="detail-placeholder">${escapeHtml(p.emoji||'🛍️')}</div>`}</div>
+  ${images.length>1?`<div class="detail-thumbs">${images.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" onclick="setDetailImage('${escapeHtml(src).replace(/'/g,'&#39;')}',this)" aria-label="View product image ${i+1}"><img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)} view ${i+1}" loading="lazy"></button>`).join('')}</div>`:''}
  </div>
- <h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
- <h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
- <p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
- <button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
- openModal('detailModal');
+ <div class="detail-info">
+  <div class="detail-label">${escapeHtml(p.category||'SUPER MART COLLECTION')}</div>
+  <h2>${escapeHtml(p.name)}</h2>
+  <div class="detail-rating">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:'★'} <span>SUPER MART selection</span></div>
+  <div class="detail-price">${money(p.price)} ${p.old_price?`<span class="old">${money(p.old_price)}</span>`:''}</div>
+  <p class="detail-stock">${Number(p.stock)>0?'✓ In stock':'Currently unavailable'} · ${Number(p.stock)||0} available</p>
+  <p class="detail-description">${escapeHtml(p.description||'A quality pick from the SUPER MART collection.')}</p>
+  <div class="detail-benefits"><span>✓ Secure checkout</span><span>✓ 7-day return policy</span></div>
+  <div class="detail-buttons"><button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button><button class="buy-now" onclick="buyNow(${p.id})" ${Number(p.stock)<=0?'disabled':''}>Buy Now</button></div>
+ </div>
+</div>`;
+openModal('detailModal');
 }
 /* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
@@ -1294,7 +1340,7 @@ $('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${esca
 
 function printDocument(title,body){
  const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#071b63}.head{display:flex;justify-content:space-between;border-bottom:2px solid #0757e8;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 async function printCustomerInvoice(orderId){
  const user=await getFreshUser();if(!user){notify('Please login');return;}
@@ -1675,7 +1721,6 @@ $('pOldPrice').value=data.old_price||'';
 $('pStock').value=data.stock||0;
 $('pEmoji').value=data.emoji||'';
 $('pImage').value=data.image_url||'';
-$('pImages').value=Array.isArray(data.images)?data.images.join('\n'):(data.images||'');
 $('pDescription').value=data.description||'';
 $('saveProductBtn').textContent='Update Product';
 $('adminProducts').scrollIntoView({behavior:'smooth'});
@@ -1689,7 +1734,6 @@ name:$('pName').value.trim(),category:'Clothes',
 price:Number($('pPrice').value),old_price:Number($('pOldPrice').value)||null,
 stock:Number($('pStock').value),cost_price:Number($('pCostPrice').value),emoji:$('pEmoji').value.trim()||'🛍️',
 image_url:$('pImage').value.trim()||null,
-images:$('pImages').value.split(/[\n,]+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x)).slice(0,6).join('\n')||null,
 description:$('pDescription').value.trim(),active:true
 };
 try{
@@ -1898,7 +1942,6 @@ async function applyPublicStoreMode(){
 /* INITIAL LOAD */
 async function init(){
 $('year').textContent=new Date().getFullYear();
-const intro=$('brandIntro');if(intro){const dismiss=()=>intro.classList.add('hide');setTimeout(dismiss,2200);intro.addEventListener('click',dismiss,{once:true});}
 $('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
 saveWishlist();
 renderCart();
