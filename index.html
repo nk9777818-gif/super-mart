@@ -209,6 +209,95 @@ th{background:#f2f4f6}
 .store-gate{display:none;min-height:70vh;place-items:center;padding:24px;background:#f3f6fa}
 .store-gate-card{width:min(560px,100%);background:#fff;border-radius:14px;padding:30px;text-align:center;box-shadow:0 8px 30px #00000012}
 .store-gate-card h1{color:#232f3e}.store-gate-card p{color:#667085;line-height:1.6}
+
+.service-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 25px}
+.service-strip>div{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:14px;background:#fff;border:1px solid #e7ebf1;border-radius:12px}
+.service-strip span{grid-row:1/3;font-size:23px}
+.service-strip b{font-size:13px;color:#1c293b}
+.service-strip small{font-size:11px;color:#7b8797;margin-top:3px}
+@media(max-width:700px){.service-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 20px}.service-strip>div{padding:10px;grid-template-columns:29px 1fr;column-gap:7px}.service-strip span{font-size:19px}.service-strip b{font-size:11px}.service-strip small{font-size:10px}}
+/* ===== SUPER MART premium storefront refresh (visual layer only) ===== */
+:root{
+ --dark:#101b2d;--nav:#1c2d45;--orange:#f4b323;--bg:#f4f6fa;
+ --ink:#172338;--muted:#66758a;--line:#e6eaf0;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f6fa}
+.top{position:sticky;top:0;z-index:15;padding:13px clamp(14px,4vw,58px);gap:16px;background:linear-gradient(105deg,#101b2d,#172941);box-shadow:0 5px 20px #101b2d20}
+.logo{font-size:25px;letter-spacing:-.8px;text-shadow:0 2px 12px #f4b32322}
+.logo span,.admin-brand span,.admin-login-logo span{color:#ffc247}
+.search{background:#fff;border-radius:9px;overflow:hidden;box-shadow:0 2px 10px #00000018}
+.search input{padding:13px 15px;outline:none;min-width:0}
+.search input:focus{box-shadow:inset 0 0 0 2px #f4b323}
+.search button{border-radius:0;background:#f4b323;padding-inline:20px}
+.top-actions{gap:7px}
+.top-actions button{border-color:#53647a;border-radius:8px;transition:.2s}
+.top-actions button:hover{background:#fff;color:#172338}
+.nav{padding:11px clamp(14px,4vw,58px);gap:25px;background:#1c2d45;box-shadow:0 2px 7px #0000000d}
+.nav a{font-size:13px;font-weight:650;color:#eaf0f7;transition:color .2s}
+.nav a:hover{color:#ffc247}
+.hero{position:relative;isolation:isolate;overflow:hidden;max-width:1320px;margin:24px auto 18px;padding:clamp(28px,5vw,62px);min-height:245px;border-radius:22px;background:radial-gradient(circle at 82% 18%,#f4b32335,transparent 27%),linear-gradient(115deg,#101b2d 0%,#1c3553 62%,#34516e 100%);box-shadow:0 18px 45px #182b441c}
+.hero:after{content:"SM";position:absolute;z-index:-1;right:7%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:clamp(110px,21vw,245px);font-weight:950;letter-spacing:-.12em;color:#ffffff0c;line-height:1}
+.hero h1{max-width:650px;font-size:clamp(29px,4.5vw,52px);line-height:1.08;letter-spacing:-1.6px;margin:0 0 13px}
+.hero p{max-width:520px;font-size:15px;line-height:1.7;color:#d7e1ed;margin:0 0 22px}
+.hero button{background:#ffc247;color:#172338;border-radius:9px;padding:13px 22px;box-shadow:0 7px 18px #0002;transition:transform .2s,box-shadow .2s}
+.hero button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.wrap{max-width:1320px;padding:0 22px 45px}
+.section-head{margin:27px 0 16px}
+.section-head h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.6px;margin:0}
+.filters select{border:1px solid #dce2ea;border-radius:9px;padding:10px 13px;color:#344054}
+.grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:17px}
+.product{position:relative;border:1px solid #e8ecf2;border-radius:15px;padding:13px;background:#fff;box-shadow:0 4px 16px #17233809;transition:transform .22s,box-shadow .22s,border-color .22s}
+.product:hover{transform:translateY(-4px);box-shadow:0 13px 30px #17233816;border-color:#d8dee8}
+.product .pic{height:205px;background:linear-gradient(145deg,#f7f8fa,#eef2f6);border-radius:11px;cursor:pointer}
+.product img{transition:transform .35s}
+.product:hover .pic img{transform:scale(1.045)}
+.product h3{font-size:15px;line-height:1.4;min-height:42px;margin:10px 0 4px;color:#1c293b}
+.product .price{font-size:20px;color:#172338;margin:9px 0}
+.product .old{font-weight:500;color:#98a2b3}
+.product .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.product .actions button{border-radius:8px;padding:10px 6px;font-size:12px}
+.product .actions button:first-child{background:#eaf0f7;color:#172338}
+.product .actions button:nth-child(2){background:#f4b323;color:#172338}
+.product .actions button:nth-child(3){background:#f3f5f8;color:#344054}
+.product .actions button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.product .actions .wish-btn{min-width:0;background:#fff1f1!important;color:#c0394b!important}
+.panel,.empty{border:1px solid #e7ebf1;border-radius:14px;box-shadow:0 4px 16px #17233808}
+.modal-backdrop{backdrop-filter:blur(5px);background:#0b1424a8}
+.modal{border:1px solid #e8ecf2;border-radius:17px;box-shadow:0 25px 80px #08111f40;padding:22px}
+.modal-head{padding-bottom:12px;border-bottom:1px solid #edf0f4}
+.modal-head h2{font-size:21px;letter-spacing:-.4px}
+.field input,.field textarea,.field select{border-color:#d8dee8;border-radius:9px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #f4b32366;border-color:#e6a719}
+button{border-radius:9px;transition:filter .18s,transform .18s}
+button:hover{filter:brightness(.97)}
+.footer{background:linear-gradient(110deg,#101b2d,#1c2d45);padding:32px 20px;color:#d7e1ed}
+.footer a{color:#ffc247}
+.mobile-bottom{border-top:1px solid #ffffff1c}
+#aiChatButton{background:#f4b323;color:#172338;box-shadow:0 8px 24px #17233835}
+#aiChatBox{border:1px solid #e6eaf0;box-shadow:0 20px 55px #101b2d30;border-radius:16px}
+@media(max-width:700px){
+ .top{position:relative;padding:12px;gap:10px}
+ .top .search{order:3;flex-basis:100%}
+ .top-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav{gap:20px;padding:10px 14px}
+ .hero{margin:12px 10px 16px;padding:28px 22px;min-height:220px;border-radius:16px}
+ .hero:after{right:2%;top:66%;font-size:120px}
+ .hero h1{max-width:90%;font-size:31px}
+ .hero p{max-width:90%;font-size:13px}
+ .wrap{padding:0 12px 35px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:9px;border-radius:12px}
+ .product .pic{height:145px}
+ .product .actions{grid-template-columns:1fr 1fr;gap:5px}
+ .product .actions button{font-size:11px;padding:9px 4px}
+ .section-head{align-items:flex-start}
+ .filters{width:100%}
+ .filters select{flex:1;min-width:0}
+ .modal{padding:16px}
+}
+@media(min-width:701px) and (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -255,12 +344,18 @@ th{background:#f2f4f6}
 </nav>
 
 <section class="hero">
-<h1>Welcome to SUPER MART Clothing</h1>
-<p>Discover everyday fashion and clothing.</p>
-<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+<h1>Style that speaks. Shopping made simple.</h1>
+<p>Explore the SUPER MART clothing collection and find everyday essentials with a smooth, easy shopping experience.</p>
+<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Collection&nbsp; →</button>
 </section>
 
 <main class="wrap">
+<div class="service-strip" aria-label="Shopping information">
+  <div><span>🛍️</span><b>Curated Collection</b><small>Everyday clothing picks</small></div>
+  <div><span>🔒</span><b>Secure Account</b><small>Sign in with your account</small></div>
+  <div><span>💵</span><b>Cash on Delivery</b><small>Pay when your order arrives</small></div>
+  <div><span>🎧</span><b>Customer Support</b><small>We're here to help</small></div>
+</div>
 <div class="section-head" id="productsSection">
 <h2>Clothes Collection</h2>
 <div class="filters">
