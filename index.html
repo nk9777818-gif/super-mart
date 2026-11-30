@@ -982,6 +982,7 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
 <div class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}${Number(p.stock)>0?'In stock':'Out of stock'}</div>
 <div class="actions">
 <button ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${p.id})">Add to Cart</button>
+<button type="button" ${Number(p.stock)<=0?'disabled':''} onclick="buyNow(${p.id})">Buy Now</button>
 <button class="secondary" onclick="showProduct(${p.id})">Details</button><button class="wish-btn" aria-label="Toggle wishlist" onclick="toggleWishlist(${p.id})">${wishlist.includes(String(p.id))?'♥':'♡'}</button>
 </div></article>`).join(''):'<div class="empty">No products found.</div>';
 }
@@ -1061,8 +1062,21 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;heigh
 <h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
 <h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
 <p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
-<button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+<button type="button" onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>
+<button type="button" onclick="buyNow(${p.id})" ${Number(p.stock)<=0?'disabled':''}>Buy Now</button>
+</div>`;
 openModal('detailModal');
+}
+async function buyNow(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ if(Number(p.stock)<=0){notify('Out of stock');return;}
+ cart=[{id:p.id,name:p.name,price:Number(p.price),qty:1,emoji:p.emoji||'🛍️'}];
+ saveCart();
+ closeModal('detailModal');
+ closeModal('cartModal');
+ await startCheckout();
 }
 /* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
