@@ -368,14 +368,6 @@ button:hover{filter:brightness(.97)}
 .admin-route:not(.admin-authorized) #adminLoginPage{display:none!important}
 .admin-route.admin-authorized #adminLoginPage{display:none!important}
 
-
-/* Store modes must replace the whole customer storefront, not sit above it. */
-body.store-mode-blocked > :not(#storeModeGate):not(script) { display:none !important; }
-body.store-mode-blocked #storeModeGate {
-  display:grid !important; position:fixed; inset:0; z-index:2147483000;
-  min-height:100vh; overflow:auto; background:#f3f6fa;
-}
-
 </style>
 </head>
 <body>
@@ -397,7 +389,7 @@ body.store-mode-blocked #storeModeGate {
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
 <form id="adminLoginForm">
-<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="" placeholder="Enter admin username" autocomplete="username" required></div>
+<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="admin" autocomplete="username" required></div>
 <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required></div>
 <button id="adminLoginButton" type="submit">Login to Dashboard</button>
 <div id="adminLoginMessage" role="alert"></div>
@@ -678,8 +670,8 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button onclick="adminRefresh()">↻ Refresh Data</button>
 </div>
 <div class="admin-cards">
-<div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">💰</div><small>Order Value (excl. cancelled)</small><strong id="statSales">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small title="Excludes operating expenses, delivery costs, refunds and settlements">Estimated Product Margin*</small><strong id="statProfit">₹0</strong></div>
 <div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
@@ -841,6 +833,10 @@ const adminRoute=adminPath==='/admin'||adminPath==='/admin.html';
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
 let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+// Keep guest and signed-in carts separate so one customer's cart never appears in another account.
+function cartStorageKey(userId){return userId?'supermart_cart_user_'+userId:'supermart_cart_guest_v2';}
+function readScopedCart(userId){try{const value=JSON.parse(localStorage.getItem(cartStorageKey(userId))||'[]');return Array.isArray(value)?value:[];}catch(e){return [];}}
+function switchCartOwner(nextUserId){const oldUserId=currentUser?.id||null;if(oldUserId===nextUserId)return;try{localStorage.setItem(cartStorageKey(oldUserId),JSON.stringify(Array.isArray(cart)?cart:[]));}catch(e){console.warn('Could not save previous cart scope',e);}cart=readScopedCart(nextUserId);if(typeof renderCart==='function')renderCart();}
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -905,6 +901,7 @@ const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
 if((currentUser?.id||null)!==(user?.id||null)){
+switchCartOwner(user?.id||null);
 authGeneration++;
 ordersGeneration++;
 profileGeneration++;
@@ -1074,7 +1071,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+try{localStorage.setItem(cartStorageKey(currentUser?.id||null),JSON.stringify(cart));}catch(e){console.warn('Cart could not be saved locally',e);}
 renderCart();
 }
 function setCategory(value){
@@ -1403,6 +1400,7 @@ finally{btn.disabled=false;}
 async function signOut(){
 try{
 await db.auth.signOut();
+switchCartOwner(null);
 currentUser=null;currentProfile=null;
 authGeneration++;profileGeneration++;ordersGeneration++;
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
@@ -1767,41 +1765,32 @@ notify('Dashboard refreshed');
 
 /* ADMIN SUPPORT */
 async function loadAdminSupportTickets(){
- const list=$('adminSupportTicketList');
- if(!list)return;
- list.innerHTML='<div class="muted">Checking admin access...</div>';
- try{
-  if(!await requireAdmin()){
-   list.textContent='Admin session verify nahi ho paaya. Please login again.';
-   return;
-  }
-  list.innerHTML='<div class="muted">Loading tickets...</div>';
-  const request=db.from('support_tickets').select('*').order('created_at',{ascending:false});
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Support tickets request timed out. Internet ya Supabase connection check karein.')),15000));
-  const {data,error}=await Promise.race([request,timeout]);
-  if(error)throw error;
-  if(!data?.length){
-   list.innerHTML='<div class="empty">No support tickets yet.</div>';
-   return;
-  }
-  list.innerHTML=data.map(t=>`
-  <div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
-   <div style="display:flex;justify-content:space-between;gap:7px">
-    <b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
-    <span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
-   </div>
-   <div class="muted">${escapeHtml(t.category||'General')}</div>
-   <div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
-  </div>`).join('');
-  if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
-   adminSelectedTicket=null;
-   resetAdminSupportChat();
-  }
- }catch(error){
-  console.error('Admin support tickets load failed:',error);
-  list.textContent='Tickets load nahi hue: '+(error?.message||'Unknown error')+'. Refresh karke dobara try karein.';
- }
+if(!await requireAdmin())return;
+$('adminSupportTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
+const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
+if(error){
+$('adminSupportTicketList').textContent='Tickets load nahi hue: '+error.message;
+return;
 }
+if(!data?.length){
+$('adminSupportTicketList').innerHTML='<div class="empty">No support tickets yet.</div>';
+return;
+}
+$('adminSupportTicketList').innerHTML=data.map(t=>`
+<div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
+<div style="display:flex;justify-content:space-between;gap:7px">
+<b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
+<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
+</div>
+<div class="muted">${escapeHtml(t.category||'General')}</div>
+<div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
+</div>`).join('');
+if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
+adminSelectedTicket=null;
+resetAdminSupportChat();
+}
+}
+
 function resetAdminSupportChat(){
 $('adminSupportChatTitle').textContent='Select a ticket';
 $('adminSupportMessages').textContent='Choose a customer ticket to view messages.';
@@ -1885,16 +1874,14 @@ if(ordersResult.error||productsResult.error){
 const orders=ordersResult.data||[];
 const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
 const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-const netProfit=activeOrders.reduce((sum,o)=>{
- const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
-  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
- },0);
- // Use the final order total so coupon discounts are reflected in realized profit.
+const hasCompleteCostData=activeOrders.length>0&&activeOrders.every(o=>(o.order_items||[]).length>0&&(o.order_items||[]).every(item=>item.cost_price!==null&&item.cost_price!==undefined));
+const netProfit=hasCompleteCostData?activeOrders.reduce((sum,o)=>{
+ const costTotal=(o.order_items||[]).reduce((itemSum,item)=>itemSum+(Number(item.cost_price)*Number(item.quantity||0)),0);
  return sum+Number(o.total||0)-costTotal;
-},0);
+},0):null;
 const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
 $('statSales').textContent=money(totalSales);
-$('statProfit').textContent=money(netProfit);
+$('statProfit').textContent=netProfit===null?'—':money(netProfit);
 $('statOrders').textContent=orders.length;
 $('statLowStock').textContent=lowStock;
 await loadAdminRecentOrders();
@@ -2025,7 +2012,7 @@ $('adminOrderList').innerHTML=`<table class="admin-table">
  <td>${money(o.total)}</td>
  <td><select class="admin-status-select" id="status-${Number(o.id)}">${ORDER_STATUSES.map(st=>`<option value="${st}" ${String(o.status||'Pending')===st?'selected':''}>${st}</option>`).join('')}</select></td>
  <td><input class="admin-note" id="note-${Number(o.id)}" value="${escapeHtml(o.tracking_note||'')}" placeholder="Tracking update"></td>
- <td><button onclick="updateOrderStatus(${Number(o.id)})">Save</button></td>
+ <td><div class="order-actions"><button onclick="updateOrderStatus(${Number(o.id)})">Save</button><button class="secondary" onclick="printShippingLabel(${Number(o.id)},'thermal')">4×6 Label</button><button class="secondary" onclick="printShippingLabel(${Number(o.id)},'a4')">A4 Label</button><button class="secondary" onclick="printPackingSlip(${Number(o.id)})">Packing Slip</button></div></td>
  </tr>`;
  }).join('')}</tbody></table>`;
 }
@@ -2037,6 +2024,45 @@ const {error}=await db.from('orders').update({status,tracking_note:trackingNote,
 if(error){notify('Update failed: '+error.message);return;}
 notify('Order status and tracking updated');
 await loadAdminOrders();await loadAdminRecentOrders();await loadAdminReports();
+}
+
+
+
+/* SHIPPING LABELS + PACKING SLIPS
+   Uses only the order/address/items already available in the existing schema.
+   Print status and carrier AWB are not persisted because no shipment table/provider exists yet. */
+function printOrderDocument(title,body,format='a4'){
+ const w=window.open('','_blank','width=900,height=700');
+ if(!w){notify('Print popup blocked. Allow pop-ups for this site.');return;}
+ const page=format==='thermal'?'@page{size:4in 6in;margin:0.12in}':'@page{size:A4;margin:12mm}';
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+ ${page}*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#111;margin:0;padding:12px}.label{border:2px solid #111;padding:12px;min-height:5.7in}.brand{font-size:23px;font-weight:900;letter-spacing:1px}.muted{color:#444;font-size:11px}.row{display:flex;justify-content:space-between;gap:10px}.block{border-top:1px solid #111;margin-top:10px;padding-top:9px}.address{font-size:17px;line-height:1.4;font-weight:700}.orderid{font-size:24px;font-weight:900}.amount{font-size:22px;font-weight:900}.items{width:100%;border-collapse:collapse;margin-top:10px}.items th,.items td{text-align:left;border-bottom:1px solid #bbb;padding:7px 4px;font-size:12px}.barcode{max-width:100%;height:58px}.qr{width:76px;height:76px}.footer{font-size:10px;text-align:center;margin-top:12px}@media print{button{display:none}}
+ </style><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script></head><body>${body}<script>window.onload=()=>{try{const m=document.title.match(/#(\d+)/);if(m){const id=Number(m[1]);if(window.JsBarcode&&document.getElementById('barcode-'+id))window.JsBarcode(document.getElementById('barcode-'+id),String(id),{format:'CODE128',displayValue:true,fontSize:12,height:42,margin:2});if(window.QRCode&&document.getElementById('qr-'+id))new QRCode(document.getElementById('qr-'+id),{text:'SUPER MART ORDER #'+id,width:72,height:72});}}catch(e){}setTimeout(()=>window.print(),500);};<\/script></body></html>`);
+ w.document.close();
+}
+function orderAddressText(a){return [a.address,a.landmark,a.city,a.state,a.pin||a.pincode].filter(Boolean).join(', ');}
+function orderContact(o,a){return [o.customer_name||a.name||'Customer',o.phone||a.phone].filter(Boolean).join(' · ');}
+function makeBarcodeHtml(orderId){return `<svg id="barcode-${Number(orderId)}" class="barcode" aria-label="Order barcode"></svg>`;}
+async function printShippingLabel(orderId,format='thermal'){
+ if(!await requireAdmin())return;
+ const order=adminOrdersCache.find(x=>Number(x.id)===Number(orderId));
+ if(!order){notify('Order not found. Refresh orders and try again.');return;}
+ const a=order.address&&typeof order.address==='object'?order.address:{};
+ const fullAddress=orderAddressText(a)||'Address not available';
+ const cod=String(order.payment_method||'').toLowerCase().includes('cod')||String(order.payment_method||'').toLowerCase().includes('cash');
+ const qrPayload=`SUPER MART ORDER #${order.id}`;
+ const body=`<div class="label"><div class="row"><div><div class="brand">SUPER MART</div><div class="muted">SHIP TO · ${format==='thermal'?'THERMAL 4×6':'A4'}</div></div><div class="orderid">#${escapeHtml(order.id)}</div></div><div class="block"><div class="muted">DELIVER TO</div><div class="address">${escapeHtml(orderContact(order,a))}</div><div>${escapeHtml(fullAddress)}</div><div>PIN: <b>${escapeHtml(a.pin||a.pincode||'—')}</b></div><div>Phone: <b>${escapeHtml(order.phone||a.phone||'—')}</b></div></div><div class="block row"><div><div class="muted">PAYMENT</div><b>${cod?'CASH ON DELIVERY':'PREPAID / VERIFY PAYMENT'}</b></div><div><div class="muted">COLLECT (IF COD)</div><div class="amount">${cod?money(order.total):'₹0'}</div></div></div><div class="block row"><div><div class="muted">ORDER ITEMS</div><b>${(order.order_items||[]).reduce((n,x)=>n+Number(x.quantity||1),0)} item(s)</b></div><div class="muted">Status: ${escapeHtml(order.status||'Pending')}</div></div><div class="block" style="text-align:center">${makeBarcodeHtml(order.id)}<div class="muted">${escapeHtml(qrPayload)}</div><div id="qr-${Number(order.id)}" style="display:inline-block;margin-top:5px"></div></div><div class="footer">SUPER MART · Please handle with care</div></div>`;
+ printOrderDocument('SUPER MART Shipping Label #'+order.id,body,format);
+}
+async function printPackingSlip(orderId){
+ if(!await requireAdmin())return;
+ const order=adminOrdersCache.find(x=>Number(x.id)===Number(orderId));
+ if(!order){notify('Order not found. Refresh orders and try again.');return;}
+ const a=order.address&&typeof order.address==='object'?order.address:{};
+ const items=order.order_items||[];
+ const rows=items.map(x=>`<tr><td>${escapeHtml(x.product_name||x.name||'Product')}</td><td>${Number(x.quantity||1)}</td></tr>`).join('');
+ const body=`<div class="brand">SUPER MART</div><h2>PACKING SLIP</h2><div class="row"><b>Order #${escapeHtml(order.id)}</b><span>${new Date(order.created_at).toLocaleString('en-IN')}</span></div><div class="block"><b>Ship to</b><p>${escapeHtml(orderContact(order,a))}<br>${escapeHtml(orderAddressText(a))}<br>${escapeHtml(a.pin||a.pincode||'')}</p></div><table class="items"><thead><tr><th>Product</th><th>Qty</th></tr></thead><tbody>${rows||'<tr><td colspan="2">No item details available</td></tr>'}</tbody></table><div class="block"><b>Payment:</b> ${escapeHtml(order.payment_method||'—')}<br><b>Order total:</b> ${money(order.total)}</div><p class="footer">Packed with care · SUPER MART</p>`;
+ printOrderDocument('SUPER MART Packing Slip #'+order.id,body,'a4');
 }
 
 /* ADMIN CUSTOMERS */
@@ -2090,7 +2116,7 @@ orders.forEach(o=>{const status=o.status||'Pending';counts[status]=(counts[statu
 $('adminReportContent').innerHTML=`
 <div class="admin-cards">
 <div class="admin-card"><small>Total Orders</small><strong>${total}</strong></div>
-<div class="admin-card"><small>Sales Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
+<div class="admin-card"><small>Order Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
 <div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
 <div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
 </div>
@@ -2128,6 +2154,7 @@ const newUser=session?.user||null;
 const oldId=currentUser?.id||null;
 const newId=newUser?.id||null;
 if(oldId!==newId){
+switchCartOwner(newId);
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
 }
@@ -2149,26 +2176,14 @@ currentProfile=null;
 
 async function applyPublicStoreMode(){
  const gate=$('storeModeGate');
- if(!gate)return;
- try{
-  const {data,error}=await db.from('store_settings')
-   .select('website_mode,maintenance_message').limit(1).maybeSingle();
-  if(error)throw error;
-  const mode=String(data?.website_mode||'public').toLowerCase();
-  if(mode==='public'){
-   document.body.classList.remove('store-mode-blocked');
-   gate.style.display='none';
-   return;
-  }
-  $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
-  $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
-  document.body.classList.add('store-mode-blocked');
-  gate.style.display='grid';
- }catch(error){
-  console.warn('Store mode check failed:',error?.message||error);
-  document.body.classList.remove('store-mode-blocked');
-  gate.style.display='none';
- }
+ const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
+ if(error){console.warn('Store mode check failed:',error.message);return;}
+ const mode=String(data?.website_mode||'public').toLowerCase();
+ if(mode==='public'){gate.style.display='none';return;}
+ document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+ $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
+ $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+ gate.style.display='grid';
 }
 
 /* INITIAL LOAD */
@@ -2178,8 +2193,6 @@ $('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
 saveWishlist();
 renderCart();
 await loadSession();
-
-if(!adminRoute){await applyPublicStoreMode();}
 
 if(adminRoute){
   // Do not render or expose the dashboard until the authenticated user's DB role is verified.

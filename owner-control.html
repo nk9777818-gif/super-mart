@@ -2,30 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUPER MART | Owner Control</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#0b2d82;--orange:#0757e8;--bg:#f3f5f8;--line:#e5e7eb}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial;color:#17202a}.top{background:var(--navy);color:white;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:22px;font-weight:900}.brand span{color:var(--orange)}main{max-width:1100px;margin:auto;padding:18px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 15px}.login{max-width:420px;margin:8vh auto}.field{display:grid;gap:6px;margin:12px 0}.field input,.field textarea{padding:11px;border:1px solid #cbd2d9;border-radius:7px;width:100%}button{background:var(--orange);border:0;border-radius:7px;padding:11px 15px;font-weight:700;cursor:pointer}.secondary{background:#e8edf3}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{font-size:27px;font-weight:800;margin-top:8px}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.modes button{background:#e8edf3}.modes button.active{background:var(--orange)}.muted{color:#667085;font-size:13px}.error{color:#b42318;white-space:pre-wrap}@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr 1fr}}
-.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.staff-table{width:100%;border-collapse:collapse;font-size:14px}.staff-table th,.staff-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.staff-table select{padding:8px;border:1px solid #cbd2d9;border-radius:6px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8edf3;font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap}.danger{background:#fee4e2;color:#912018}.success{color:#067647}.notice{padding:10px;border-radius:8px;background:#fff7e6;color:#7a4b00;font-size:13px}@media(max-width:700px){.staff-grid{grid-template-columns:1fr}.staff-table{display:block;overflow-x:auto}}
+:root{--navy:#232f3e;--orange:#ff9900;--bg:#f3f5f8;--line:#e5e7eb}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial;color:#17202a}.top{background:var(--navy);color:white;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:22px;font-weight:900}.brand span{color:var(--orange)}main{max-width:1100px;margin:auto;padding:18px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 15px}.login{max-width:420px;margin:8vh auto}.field{display:grid;gap:6px;margin:12px 0}.field input,.field textarea{padding:11px;border:1px solid #cbd2d9;border-radius:7px;width:100%}button{background:var(--orange);border:0;border-radius:7px;padding:11px 15px;font-weight:700;cursor:pointer}.secondary{background:#e8edf3}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{font-size:27px;font-weight:800;margin-top:8px}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.modes button{background:#e8edf3}.modes button.active{background:var(--orange)}.muted{color:#667085;font-size:13px}.error{color:#b42318;white-space:pre-wrap}@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header class="top"><div class="brand"><img src="/super-mart-logo.png" alt="SUPER MART" style="width:190px;max-width:45vw;height:auto;vertical-align:middle;border-radius:6px"> · OWNER</div><div><a href="/admin.html" style="color:#fff;margin-right:12px">Admin Panel</a><button id="logoutBtn" class="secondary" hidden onclick="logout()">Logout</button></div></header>
+<header class="top"><div class="brand">SUPER <span>MART</span> · OWNER</div><div><a href="/admin.html" style="color:#fff;margin-right:12px">Admin Panel</a><a href="/manager.html" style="color:#fff;margin-right:12px">Department Workspace</a><button id="logoutBtn" class="secondary" hidden onclick="logout()">Logout</button></div></header>
 <main>
 <section id="loginCard" class="card login"><h2>Owner Login</h2><p class="muted">Only the verified store owner can access this control center.</p>
 <form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button id="loginBtn">Login</button></form><div id="loginError" class="error"></div></section>
 <section id="ownerApp" hidden>
 <div class="card"><h2>Store Overview</h2><p class="muted">Live values read from your Supabase database.</p><div class="grid"><div><span class="muted">Total Orders</span><div class="stat" id="ordersCount">—</div></div><div><span class="muted">Active Clothes Products</span><div class="stat" id="productsCount">—</div></div><div><span class="muted">Low Stock (≤5)</span><div class="stat" id="lowStockCount">—</div></div></div><button class="secondary" style="margin-top:15px" onclick="refreshOwnerData()">Refresh</button></div>
 <div class="card"><h2>Website Mode</h2><p class="muted">Public lets customers shop. Private, Maintenance and Off hide the storefront. Maintenance message is shown to customers.</p><div class="modes"><button data-mode="public" onclick="chooseMode('public',this)">Public</button><button data-mode="private" onclick="chooseMode('private',this)">Private</button><button data-mode="maintenance" onclick="chooseMode('maintenance',this)">Maintenance</button><button data-mode="off" onclick="chooseMode('off',this)">Off</button></div><div class="field"><label>Customer-facing message</label><textarea id="modeMessage" rows="3" maxlength="500" placeholder="Store is temporarily unavailable. Please visit again soon."></textarea></div><button onclick="saveMode()">Save Website Mode</button><p id="modeStatus" class="muted"></p></div>
-<div class="card" id="staffCard">
-<h2>Department Managers</h2><p class="muted">Invite each manager by email. They receive an invitation link and set their own password. Admin remains a separate role.</p>
-<div class="notice">Manager invitations require the Supabase Edge Function and SQL setup supplied with this page. Do not put a service-role key in this HTML file.</div>
-<div class="staff-grid">
- <div><h3>Invite Manager</h3><form id="inviteForm">
-  <div class="field"><label>Manager email</label><input id="managerEmail" type="email" required placeholder="manager@example.com"></div>
-  <div class="field"><label>Department</label><select id="managerDepartment" required><option value="product">Product Manager</option><option value="payment">Payment Manager</option><option value="delivery">Delivery Manager</option><option value="seller">Seller Manager</option><option value="order">Order Manager</option><option value="support">Customer Support Manager</option><option value="finance">Finance Manager</option><option value="marketing">Marketing Manager</option></select></div>
-  <button id="inviteBtn" type="submit">Send Invitation</button>
- </form><p id="inviteStatus" class="muted" aria-live="polite"></p></div>
- <div><h3>Manager access rules</h3><ul class="muted"><li>Each manager has an individual login.</li><li>Department permissions are assigned by the server.</li><li>Suspended managers cannot use the manager portal once its access check is enabled.</li><li>Admin account is not converted into a manager.</li></ul></div>
-</div>
-<h3>Manager Accounts</h3><button class="secondary" type="button" onclick="loadManagers()">Refresh Accounts</button><p id="managerStatus" class="muted" aria-live="polite"></p>
-<div style="overflow-x:auto"><table class="staff-table"><thead><tr><th>Email</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead><tbody id="managerRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
-</div>
 <div class="card"><h3>Security note</h3><p class="muted">This page checks the database owner permission with is_store_owner(). It does not expose service-role credentials. Database backups, MFA enforcement, staff permissions and security alerts must be configured and tested separately.</p></div>
 </section>
 </main>
@@ -34,8 +19,6 @@ const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
 const SUPABASE_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'super-mart-admin-auth'}});
 let chosenMode='public';
-const EDGE_FUNCTION_URL=SUPABASE_URL+'/functions/v1/owner-manager-admin';
-const departments={product:'Product Manager',payment:'Payment Manager',delivery:'Delivery Manager',seller:'Seller Manager',order:'Order Manager',support:'Customer Support Manager',finance:'Finance Manager',marketing:'Marketing Manager'};
 const $=id=>document.getElementById(id);
 function errText(e){return e?.message||String(e||'Unknown error');}
 async function verifyOwner(){
@@ -44,7 +27,7 @@ async function verifyOwner(){
  const {data,error:ownerError}=await db.rpc('is_store_owner');
  if(ownerError||data!==true){await db.auth.signOut();showLogin('Owner permission denied: '+errText(ownerError));return false;}
  $('loginCard').hidden=true;$('ownerApp').hidden=false;$('logoutBtn').hidden=false;
- await refreshOwnerData();await loadManagers();return true;
+ await refreshOwnerData();return true;
 }
 function showLogin(msg=''){ $('loginCard').hidden=false;$('ownerApp').hidden=true;$('logoutBtn').hidden=true;$('loginError').textContent=msg; }
 $('loginForm').addEventListener('submit',async e=>{
@@ -74,31 +57,6 @@ async function saveMode(){
  if(error){$('modeStatus').textContent='Save failed: '+errText(error);return;}
  $('modeStatus').textContent='Saved. Current mode: '+chosenMode;
 }
-
-async function ownerFunction(body){
- const {data:{session},error}=await db.auth.getSession();
- if(error||!session?.access_token)throw new Error('Owner session expired. Please login again.');
- const response=await fetch(EDGE_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify(body)});
- const result=await response.json().catch(()=>({error:'Invalid server response'}));
- if(!response.ok)throw new Error(result.error||'Owner action failed');
- return result;
-}
-$('inviteForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('inviteBtn');btn.disabled=true;$('inviteStatus').textContent='Sending invitation…';
- try{const result=await ownerFunction({action:'invite',email:$('managerEmail').value.trim().toLowerCase(),department:$('managerDepartment').value});$('inviteStatus').textContent=result.message||'Invitation sent.';$('inviteStatus').className='muted success';$('managerEmail').value='';await loadManagers();}
- catch(err){$('inviteStatus').textContent=errText(err);$('inviteStatus').className='error';}finally{btn.disabled=false;}
-});
-async function loadManagers(){
- if($('ownerApp').hidden)return;$('managerStatus').textContent='Loading manager accounts…';
- try{const result=await ownerFunction({action:'list'});const rows=result.managers||[];
- $('managerRows').innerHTML=rows.length?rows.map(m=>`<tr><td>${escapeHtml(m.email||'—')}</td><td>${escapeHtml(departments[m.department]||m.department||'—')}</td><td><span class="pill">${m.is_active?'Active':'Suspended'}</span></td><td><div class="actions"><button class="secondary" type="button" onclick="changeManager('${m.id}',${m.is_active?'false':'true'})">${m.is_active?'Suspend':'Reactivate'}</button><select aria-label="Change department" id="dept-${m.id}">${Object.entries(departments).map(([k,v])=>`<option value="${k}" ${m.department===k?'selected':''}>${v}</option>`).join('')}</select><button type="button" onclick="changeDepartment('${m.id}')">Save</button></div></td></tr>`).join(''):'<tr><td colspan="4">No manager accounts yet.</td></tr>';
- $('managerStatus').textContent=`${rows.length} manager account(s).`;
- }catch(err){$('managerStatus').textContent='Could not load managers: '+errText(err);$('managerRows').innerHTML='<tr><td colspan="4">Manager service is not configured or access was denied.</td></tr>';}
-}
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function changeManager(id,active){try{await ownerFunction({action:'set_active',user_id:id,is_active:active});$('managerStatus').textContent='Manager access updated.';await loadManagers();}catch(e){$('managerStatus').textContent=errText(e);}}
-async function changeDepartment(id){try{const department=$('dept-'+id).value;await ownerFunction({action:'change_department',user_id:id,department});$('managerStatus').textContent='Department updated.';await loadManagers();}catch(e){$('managerStatus').textContent=errText(e);}}
-
 async function logout(){await db.auth.signOut();showLogin('Signed out.');}
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await verifyOwner();else showLogin();})();
 </script></body></html>
