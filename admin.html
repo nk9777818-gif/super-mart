@@ -10,9 +10,9 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 }
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-<link rel="apple-touch-icon" href="/favicon.png">
-<title>SUPER MART | Online Shopping</title>
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" href="/favicon.png?v=20261207">
+<title>SUPER MART | Admin Panel</title>
 <meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
 <script>
@@ -368,7 +368,18 @@ button:hover{filter:brightness(.97)}
 .admin-route:not(.admin-authorized) #adminLoginPage{display:none!important}
 .admin-route.admin-authorized #adminLoginPage{display:none!important}
 
+
+.brand-logo{display:flex;align-items:center;flex:0 0 auto;line-height:0;text-decoration:none}
+.brand-logo img{display:block;width:clamp(165px,19vw,245px);height:auto;max-height:62px;object-fit:contain}
+@media(max-width:700px){.brand-logo img{width:170px;max-height:48px}}
 </style>
+
+<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
+<meta name="theme-color" content="#071638">
+<meta name="robots" content="noindex,nofollow">
 </head>
 <body>
 <div id="smIntro" aria-label="SUPER MART loading" role="status">
@@ -399,7 +410,7 @@ button:hover{filter:brightness(.97)}
 </div>
 
 <header class="top">
-<div class="logo">SUPER <span>MART</span></div>
+<a class="brand-logo" href="/" aria-label="SUPER MART home"><img src="/logo.png?v=20261207" alt="SUPER MART shopping cart logo" width="600" height="183"></a>
 <div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">

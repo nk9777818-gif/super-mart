@@ -10,8 +10,29 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 }
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
+<meta name="theme-color" content="#071638">
+<meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SUPER MART">
+<meta property="og:title" content="SUPER MART | Online Shopping">
+<meta property="og:description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery and free delivery in Noida.">
+<meta property="og:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SUPER MART | Online Shopping">
+<meta name="twitter:description" content="Shop smart at SUPER MART. Clothing essentials with Cash on Delivery.">
+<meta name="twitter:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<script type="application/ld+json">{
+  "@context":"https://schema.org",
+  "@type":"OnlineStore",
+  "name":"SUPER MART",
+  "url":"https://super-mart-cgw2.onrender.com/",
+  "logo":"https://super-mart-cgw2.onrender.com/favicon.png?v=20261207",
+  "image":"https://super-mart-cgw2.onrender.com/logo.png?v=20261207"
+}</script>
 <title>SUPER MART | Online Shopping</title>
 <meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
@@ -33,6 +54,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .top{background:var(--dark);color:white;padding:13px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:900;white-space:nowrap}
 .logo span{color:var(--orange)}
+.brand-logo{display:flex;align-items:center;flex:0 0 auto;line-height:0}
+.brand-logo img{display:block;width:clamp(165px,19vw,245px);height:auto;max-height:62px;object-fit:contain}
+@media(max-width:700px){.brand-logo img{width:170px;max-height:48px}}
 .search{display:flex;flex:1;min-width:210px}
 .search input{width:100%;padding:12px;border:0;border-radius:7px 0 0 7px}
 .search button{border-radius:0 7px 7px 0}
@@ -367,18 +391,18 @@ button:hover{filter:brightness(.97)}
 <body>
 <div id="smIntro" aria-label="SUPER MART loading" role="status">
   <div class="smIntro-content">
-    <div class="smIntro-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h7l6 30h29l8-22H18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 25h30M25 33h24M31 19l3 21M43 19l-2 21" stroke="#6fe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="49" r="4" fill="white"/><circle cx="47" cy="49" r="4" fill="white"/></svg></div>
+    <div class="smIntro-mark" aria-hidden="true"><img src="/favicon.png?v=20261207" alt="" width="76" height="76" style="width:76px;height:76px;object-fit:contain;border-radius:16px"><svg style="display:none" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h7l6 30h29l8-22H18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 25h30M25 33h24M31 19l3 21M43 19l-2 21" stroke="#6fe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="49" r="4" fill="white"/><circle cx="47" cy="49" r="4" fill="white"/></svg></div>
     <div class="smIntro-name">SUPER <span>MART</span></div>
     <div class="smIntro-tag">SHOP SMART · LIVE BETTER</div>
     <div class="smIntro-track"><i></i></div>
   </div>
 </div>
 
-<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
+<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
 <div id="adminLoginPage">
 <div class="admin-login-card">
-<div class="admin-login-logo">SUPER <span>MART</span></div>
+<div class="admin-login-logo"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(230px,85%);height:auto;object-fit:contain"></div>
 <div class="admin-login-subtitle">SECURE ADMINISTRATION PORTAL</div>
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
@@ -393,7 +417,7 @@ button:hover{filter:brightness(.97)}
 </div>
 
 <header class="top">
-<div class="logo">SUPER <span>MART</span></div>
+<a class="brand-logo" href="/" aria-label="SUPER MART home"><img src="/logo.png?v=20261207" alt="SUPER MART shopping cart logo" width="1200" height="365"></a>
 <div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">
@@ -664,8 +688,8 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button onclick="adminRefresh()">↻ Refresh Data</button>
 </div>
 <div class="admin-cards">
-<div class="admin-card"><div class="admin-icon">💰</div><small>Order Value (excl. cancelled)</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small title="Excludes operating expenses, delivery costs, refunds and settlements">Estimated Product Margin*</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
 <div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
@@ -826,10 +850,6 @@ const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
 let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
-// Keep guest and signed-in carts separate so one customer's cart never appears in another account.
-function cartStorageKey(userId){return userId?'supermart_cart_user_'+userId:'supermart_cart_guest_v2';}
-function readScopedCart(userId){try{const value=JSON.parse(localStorage.getItem(cartStorageKey(userId))||'[]');return Array.isArray(value)?value:[];}catch(e){return [];}}
-function switchCartOwner(nextUserId){const oldUserId=currentUser?.id||null;if(oldUserId===nextUserId)return;try{localStorage.setItem(cartStorageKey(oldUserId),JSON.stringify(Array.isArray(cart)?cart:[]));}catch(e){console.warn('Could not save previous cart scope',e);}cart=readScopedCart(nextUserId);if(typeof renderCart==='function')renderCart();}
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -894,7 +914,6 @@ const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
 if((currentUser?.id||null)!==(user?.id||null)){
-switchCartOwner(user?.id||null);
 authGeneration++;
 ordersGeneration++;
 profileGeneration++;
@@ -1064,7 +1083,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-try{localStorage.setItem(cartStorageKey(currentUser?.id||null),JSON.stringify(cart));}catch(e){console.warn('Cart could not be saved locally',e);}
+localStorage.setItem('nkmart_cart',JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -1335,7 +1354,6 @@ finally{btn.disabled=false;}
 async function signOut(){
 try{
 await db.auth.signOut();
-switchCartOwner(null);
 currentUser=null;currentProfile=null;
 authGeneration++;profileGeneration++;ordersGeneration++;
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
@@ -1807,14 +1825,16 @@ if(ordersResult.error||productsResult.error){
 const orders=ordersResult.data||[];
 const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
 const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-const hasCompleteCostData=activeOrders.length>0&&activeOrders.every(o=>(o.order_items||[]).length>0&&(o.order_items||[]).every(item=>item.cost_price!==null&&item.cost_price!==undefined));
-const netProfit=hasCompleteCostData?activeOrders.reduce((sum,o)=>{
- const costTotal=(o.order_items||[]).reduce((itemSum,item)=>itemSum+(Number(item.cost_price)*Number(item.quantity||0)),0);
+const netProfit=activeOrders.reduce((sum,o)=>{
+ const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
+  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
+ },0);
+ // Use the final order total so coupon discounts are reflected in realized profit.
  return sum+Number(o.total||0)-costTotal;
-},0):null;
+},0);
 const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
 $('statSales').textContent=money(totalSales);
-$('statProfit').textContent=netProfit===null?'—':money(netProfit);
+$('statProfit').textContent=money(netProfit);
 $('statOrders').textContent=orders.length;
 $('statLowStock').textContent=lowStock;
 await loadAdminRecentOrders();
@@ -2010,7 +2030,7 @@ orders.forEach(o=>{const status=o.status||'Pending';counts[status]=(counts[statu
 $('adminReportContent').innerHTML=`
 <div class="admin-cards">
 <div class="admin-card"><small>Total Orders</small><strong>${total}</strong></div>
-<div class="admin-card"><small>Order Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
+<div class="admin-card"><small>Sales Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
 <div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
 <div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
 </div>
@@ -2048,7 +2068,6 @@ const newUser=session?.user||null;
 const oldId=currentUser?.id||null;
 const newId=newUser?.id||null;
 if(oldId!==newId){
-switchCartOwner(newId);
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
 }
