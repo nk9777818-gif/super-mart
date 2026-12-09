@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SUPER MART | Official Storefront</title>
+<title>SUPER MART | Shop Online</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -34,14 +34,14 @@ button{cursor:pointer}
 
 .search-wrap{flex:1 1 280px;display:flex;align-items:stretch;background:#fff;border-radius:8px;overflow:hidden;border:2px solid transparent}
 .search-wrap:focus-within{border-color:var(--gold)}
-.search-wrap select{border:0;background:#e6e6e6;color:var(--ink);padding:0 10px;font-size:13px;font-weight:700;max-width:140px}
+.search-wrap select{border:0;background:#e6e6e6;color:var(--ink);padding:0 10px;font-size:13px;font-weight:700;max-width:145px}
 .search-wrap input{flex:1;border:0;padding:10px 12px;font-size:14px;color:var(--ink);outline:none;min-width:0}
 .search-btn{background:var(--gold);color:var(--ink);border:0;padding:0 15px;font-weight:800;font-size:14px}
 .search-btn:hover{background:var(--gold-dark)}
 
 .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nav-link,.nav-btn{color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:7px 10px;border-radius:6px;border:1px solid #ffffff2b;background:#ffffff12}
-.nav-link:hover,.nav-btn:hover{background:#ffffff26}
+.nav-link{color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:7px 10px;border-radius:6px;border:1px solid #ffffff2b;background:#ffffff12}
+.nav-link:hover{background:#ffffff26}
 .cart-btn{background:var(--gold);color:var(--ink);border:0;border-radius:8px;padding:8px 13px;font-weight:900;font-size:13px;display:flex;align-items:center;gap:6px}
 .cart-btn:hover{background:var(--gold-dark)}
 
@@ -50,16 +50,15 @@ button{cursor:pointer}
 .cat-chip{background:transparent;color:#fff;border:1px solid #ffffff30;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .cat-chip.active,.cat-chip:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 
-.mode-banner{max-width:1360px;margin:12px auto 0;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.mode-banner.warn{background:#fff8e7;color:#7c2d12;border:1px solid #f59e0b}
-.mode-banner.off{background:#fef2f2;color:#991b1b;border:1px solid #ef4444}
-.mode-banner.info{background:#eff6ff;color:#1e3a8a;border:1px solid #60a5fa}
+.notice-banner{max-width:1360px;margin:12px auto 0;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:700}
+.notice-banner.warn{background:#fff8e7;color:#7c2d12;border:1px solid #f59e0b}
+.notice-banner.off{background:#fef2f2;color:#991b1b;border:1px solid #ef4444}
+.notice-banner.info{background:#eff6ff;color:#1e3a8a;border:1px solid #60a5fa}
 
 .container{max-width:1360px;margin:0 auto;padding:14px 16px 56px}
-.hero{background:linear-gradient(120deg,#131921,#232f3e 60%,#37475a);color:#fff;border-radius:12px;padding:22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.hero{background:linear-gradient(120deg,#131921,#232f3e 60%,#37475a);color:#fff;border-radius:12px;padding:22px;margin-bottom:16px}
 .hero h1{margin:0 0 6px;font-size:clamp(20px,3vw,28px)}
 .hero p{margin:0;color:#e2e8f0;font-size:14px}
-.hero-tag{background:var(--gold);color:var(--ink);font-weight:900;font-size:12px;padding:6px 12px;border-radius:999px}
 
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .result-meta{font-size:13px;font-weight:700;color:var(--muted)}
@@ -118,22 +117,19 @@ button{cursor:pointer}
 <header class="header">
   <a href="/" class="logo-box">
     <span>SUPER MART</span>
-    <span class="logo-pill">STORE</span>
+    <span class="logo-pill">SHOP</span>
   </a>
 
   <form class="search-wrap" onsubmit="handleSearchSubmit(event)">
     <select id="catSelect" aria-label="Category filter" onchange="applyFilters()">
       <option value="all">All</option>
     </select>
-    <input id="searchInput" type="search" placeholder="Search live catalog..." oninput="applyFilters()">
+    <input id="searchInput" type="search" placeholder="Search products..." oninput="applyFilters()">
     <button type="submit" class="search-btn">Search</button>
   </form>
 
   <nav class="nav-links">
     <a class="nav-link" href="#trackSection">Track Order</a>
-    <a class="nav-link" href="/manager.html">Manager</a>
-    <a class="nav-link" href="/admin.html">Admin</a>
-    <a class="nav-link" href="/owner-control.html">Owner</a>
     <button class="cart-btn" onclick="openCart()">
       <span>Cart</span>
       <span id="cartCount">0</span>
@@ -142,19 +138,18 @@ button{cursor:pointer}
 </header>
 
 <div class="subbar" id="categoryChips"></div>
-<div id="storeModeBanner" class="mode-banner hidden"></div>
+<div id="customerNoticeBanner" class="notice-banner hidden"></div>
 
 <main class="container">
   <section class="hero">
     <div>
-      <h1>SUPER MART Live Storefront</h1>
-      <p>Real-time catalog, stock availability, order placement, and live order tracking.</p>
+      <h1>Everyday Essentials at Great Prices</h1>
+      <p>Browse groceries, electronics, home items, and personal care with fast delivery.</p>
     </div>
-    <div class="hero-tag" id="modeBadge">MODE: PUBLIC</div>
   </section>
 
   <div class="toolbar">
-    <div class="result-meta" id="resultCount">Loading catalog...</div>
+    <div class="result-meta" id="resultCount">Loading products...</div>
     <div class="sort-box">
       <label for="sortSelect">Sort by:</label>
       <select id="sortSelect" onchange="applyFilters()">
@@ -169,10 +164,10 @@ button{cursor:pointer}
 
   <section class="section-card" id="trackSection">
     <h2>Track Your Order</h2>
-    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Order ID (e.g. SM-123456) ya apna phone/email daal kar order status dekhein.</p>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Enter your Order ID (e.g. SM-123456) or phone/email to check delivery status.</p>
     <form class="track-row" onsubmit="trackOrder(event)">
-      <input id="trackQuery" type="text" required placeholder="Enter Order Code or Phone / Email">
-      <button type="submit" class="track-btn">Check Status</button>
+      <input id="trackQuery" type="text" required placeholder="Order ID or Phone / Email">
+      <button type="submit" class="track-btn">Track Order</button>
     </form>
     <div id="trackResults"></div>
   </section>
@@ -182,17 +177,16 @@ button{cursor:pointer}
   <div class="footer-inner">
     <div>
       <h3>SUPER MART</h3>
-      <p>Direct store operations connected with Manager, Admin, and Owner panels.</p>
+      <p>Quality daily essentials and fast doorstep order fulfillment.</p>
     </div>
     <div>
-      <h3>Policies &amp; Support</h3>
-      <p>7-day return/replacement on eligible damaged or wrong items.</p>
-      <p>Payment options: Cash on Delivery &amp; Confirmed Online/Store Payment.</p>
+      <h3>Customer Care</h3>
+      <p>7-day easy replacement on damaged or incorrect items.</p>
+      <p>Payment available via Cash on Delivery or UPI / Online.</p>
     </div>
     <div>
-      <h3>Store Status &amp; Help</h3>
-      <p id="footerModeText">Status: Checking...</p>
-      <p>Need help with an order? Use your Order ID in Track Your Order above.</p>
+      <h3>Order Help</h3>
+      <p>Use your Order ID in Track Your Order to see live status updates.</p>
     </div>
   </div>
 </footer>
@@ -201,7 +195,7 @@ button{cursor:pointer}
   <div class="drawer" onclick="event.stopPropagation()">
     <div>
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px">
-        <h2 style="margin:0;font-size:19px">Your Cart</h2>
+        <h2 style="margin:0;font-size:19px">Shopping Cart</h2>
         <button onclick="closeCart()" style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:800">Close</button>
       </div>
       <div id="cartItems" style="margin-top:8px"></div>
@@ -214,8 +208,8 @@ button{cursor:pointer}
       </div>
       <form id="checkoutForm" onsubmit="placeOrder(event)">
         <div class="field">
-          <label for="custName">Customer Name</label>
-          <input id="custName" type="text" required placeholder="Full name">
+          <label for="custName">Full Name</label>
+          <input id="custName" type="text" required placeholder="Your name">
         </div>
         <div class="field">
           <label for="custPhone">Phone or Email</label>
@@ -225,14 +219,14 @@ button{cursor:pointer}
           <label for="paymentMethod">Payment Method</label>
           <select id="paymentMethod">
             <option value="COD">Cash on Delivery (COD)</option>
-            <option value="UPI / Online">UPI / Online (Confirm with Store)</option>
+            <option value="UPI / Online">UPI / Online Payment</option>
           </select>
         </div>
         <div class="field">
           <label for="custAddress">Delivery Address</label>
           <textarea id="custAddress" rows="2" required placeholder="House/Street, Locality, City, PIN"></textarea>
         </div>
-        <div id="checkoutStatusNote" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px"></div>
+        <div id="checkoutNote" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px"></div>
         <button type="submit" class="buy-btn" id="placeOrderBtn">Place Order</button>
       </form>
     </div>
@@ -262,7 +256,6 @@ const STARTER_PRODUCTS=[
 ];
 
 let products=[...STARTER_PRODUCTS];
-let catalogSource='starter';
 let storeState={store_mode:'public',allow_checkout:true,notice_message:''};
 let activeCategory='all';
 let cart=JSON.parse(localStorage.getItem('super_mart_cart_v1')||'[]');
@@ -325,7 +318,6 @@ async function loadCatalogFromDB(){
       const {data,error}=await db.from(tbl).select('*').limit(100);
       if(!error && Array.isArray(data) && data.length>0){
         products=data.map(normalizeProductRow);
-        catalogSource=tbl;
         buildCategories();
         applyFilters();
         return;
@@ -336,31 +328,24 @@ async function loadCatalogFromDB(){
 
 function applyStoreModeUI(){
   const mode=String(storeState.store_mode||'public').toLowerCase();
-  const banner=$('storeModeBanner');
-  $('modeBadge').textContent='MODE: '+mode.toUpperCase();
-  $('footerModeText').textContent=`Store Mode: ${mode.toUpperCase()} · Source: ${catalogSource}`;
-
+  const banner=$('customerNoticeBanner');
   const checkoutBlocked=(mode==='off'||mode==='maintenance'||storeState.allow_checkout===false);
   $('placeOrderBtn').disabled=checkoutBlocked;
-  $('checkoutStatusNote').textContent=checkoutBlocked
-    ? `Checkout is paused in ${mode} mode.`
-    : 'Orders are accepted directly into store queue.';
+  $('checkoutNote').textContent=checkoutBlocked
+    ? 'Ordering is temporarily paused right now.'
+    : 'Fast order confirmation with live tracking.';
 
   if(mode==='off'){
-    banner.className='mode-banner off';
-    banner.innerHTML=`<span><b>Store is OFF.</b> ${escapeHtml(storeState.notice_message||'Storefront and ordering are temporarily paused.')}</span>`;
+    banner.className='notice-banner off';
+    banner.textContent=storeState.notice_message || 'Our store is temporarily closed for orders right now. Please check back soon.';
     banner.classList.remove('hidden');
   }else if(mode==='maintenance'){
-    banner.className='mode-banner warn';
-    banner.innerHTML=`<span><b>Maintenance Mode:</b> ${escapeHtml(storeState.notice_message||'Store updates in progress. Checkout may be paused.')}</span>`;
-    banner.classList.remove('hidden');
-  }else if(mode==='private'){
-    banner.className='mode-banner info';
-    banner.innerHTML=`<span><b>Private Mode:</b> ${escapeHtml(storeState.notice_message||'Restricted store preview active.')}</span>`;
+    banner.className='notice-banner warn';
+    banner.textContent=storeState.notice_message || 'We are updating our store right now. New orders may be temporarily paused.';
     banner.classList.remove('hidden');
   }else if(storeState.notice_message){
-    banner.className='mode-banner info';
-    banner.innerHTML=`<span>${escapeHtml(storeState.notice_message)}</span>`;
+    banner.className='notice-banner info';
+    banner.textContent=storeState.notice_message;
     banner.classList.remove('hidden');
   }else{
     banner.classList.add('hidden');
@@ -411,18 +396,18 @@ function applyFilters(){
   else if(sort==='price-desc')list.sort((a,b)=>b.price-a.price);
 
   const isOff=String(storeState.store_mode||'public').toLowerCase()==='off';
-  $('resultCount').textContent=`Showing ${list.length} item${list.length===1?'':'s'} (${catalogSource} catalog)`;
+  $('resultCount').textContent=`Showing ${list.length} product${list.length===1?'':'s'}`;
 
   if(isOff){
     $('productGrid').innerHTML=`<div style="grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center">
-      <h3 style="margin:0 0 6px">Storefront Temporarily Off</h3>
+      <h3 style="margin:0 0 6px">Store Temporarily Closed</h3>
       <p style="margin:0;color:var(--muted)">${escapeHtml(storeState.notice_message||'Please check back shortly.')}</p>
     </div>`;
     return;
   }
 
   if(!list.length){
-    $('productGrid').innerHTML=`<div style="grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center">No products match your filter.</div>`;
+    $('productGrid').innerHTML=`<div style="grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center">No products found.</div>`;
     return;
   }
 
@@ -488,7 +473,7 @@ function changeQty(id,delta){
 
 function renderCart(){
   if(!cart.length){
-    $('cartItems').innerHTML='<p style="color:var(--muted);font-size:14px">Cart khali hai.</p>';
+    $('cartItems').innerHTML='<p style="color:var(--muted);font-size:14px">Your cart is empty.</p>';
     $('cartSubtotal').textContent='₹0';
     return;
   }
@@ -562,13 +547,13 @@ async function placeOrder(e){
   applyStoreModeUI();
   $('trackQuery').value=code;
   renderOrderMatches([record]);
-  notify(`Order ${code} placed${savedToCloud?' (Saved in DB)':''}!`);
+  notify(`Order ${code} placed${savedToCloud?'':' (Saved locally)'}!`);
 }
 
 function renderOrderMatches(list){
   const box=$('trackResults');
   if(!list.length){
-    box.innerHTML='<div class="order-box" style="color:var(--muted)">Is Order ID ya contact ke liye koi order nahi mila.</div>';
+    box.innerHTML='<div class="order-box" style="color:var(--muted)">No matching order found for this ID or contact.</div>';
     return;
   }
   box.innerHTML=list.map(o=>{
