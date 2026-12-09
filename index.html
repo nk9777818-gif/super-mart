@@ -271,6 +271,9 @@ let toastTimer=null;
 function escapeHtml(s){
   return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function escapeJsAttr(s){
+  return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+}
 function notify(msg){
   const t=$('toast');
   t.textContent=msg;
@@ -295,7 +298,7 @@ function buildCategories(){
 
   const chips=$('categoryChips');
   const allBtn=`<button class="cat-chip ${activeCategory==='all'?'active':''}" data-cat="all" onclick="selectCategory('all')">All Items</button>`;
-  const catBtns=cats.map(c=>`<button class="cat-chip ${activeCategory===c?'active':''}" data-cat="${escapeHtml(c)}" onclick="selectCategory('${escapeHtml(c).replace(/'/g,"\\'")}')">${escapeHtml(c)}</button>`).join('');
+  const catBtns=cats.map(c=>`<button class="cat-chip ${activeCategory===c?'active':''}" data-cat="${escapeHtml(c)}" onclick="selectCategory('${escapeJsAttr(c)}')">${escapeHtml(c)}</button>`).join('');
   chips.innerHTML=allBtn+catBtns;
 }
 
@@ -448,7 +451,7 @@ function applyFilters(){
             ${p.mrp>p.price?`<span class="p-mrp">₹${p.mrp}</span>`:''}
             ${disc>0?`<span class="p-save">${disc}% off</span>`:''}
           </div>
-          <button class="add-btn" style="margin-top:10px" ${p.stock<=0?'disabled':''} onclick="addToCart('${escapeHtml(p.id).replace(/'/g,"\\'")}')">
+          <button class="add-btn" style="margin-top:10px" ${p.stock<=0?'disabled':''} onclick="addToCart('${escapeJsAttr(p.id)}')">
             ${p.stock<=0?'Out of Stock':'Add to Cart'}
           </button>
         </div>
@@ -492,6 +495,7 @@ function renderCart(){
   let subtotal=0;
   $('cartItems').innerHTML=cart.map(item=>{
     subtotal+=item.price*item.qty;
+    const safeId=escapeJsAttr(item.id);
     return `
       <div class="cart-item">
         <div>
@@ -499,9 +503,9 @@ function renderCart(){
           <div style="font-size:12px;color:var(--muted)">₹${item.price} × ${item.qty}</div>
         </div>
         <div class="qty-controls">
-          <button class="qty-btn" onclick="changeQty('${escapeHtml(item.id).replace(/'/g,"\\'")} ',-1)">-</button>
+          <button class="qty-btn" onclick="changeQty('${safeId}',-1)">-</button>
           <span style="font-weight:800;min-width:18px;text-align:center">${item.qty}</span>
-          <button class="qty-btn" onclick="changeQty('${escapeHtml(item.id).replace(/'/g,"\\'")}',1)">+</button>
+          <button class="qty-btn" onclick="changeQty('${safeId}',1)">+</button>
         </div>
       </div>
     `;
