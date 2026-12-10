@@ -14,7 +14,7 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
 <link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
-<meta name="theme-color" content="#101B35">
+<meta name="theme-color" content="#071638">
 <meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SUPER MART">
@@ -33,7 +33,7 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
   "logo":"https://super-mart-cgw2.onrender.com/favicon.png?v=20261207",
   "image":"https://super-mart-cgw2.onrender.com/logo.png?v=20261207"
 }</script>
-<title>SUPER MART | Shop Smart • Live Better</title>
+<title>SUPER MART | Online Shopping</title>
 <meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
 <script>
@@ -44,7 +44,7 @@ gtag('js',new Date());gtag('config','G-LYTGMNSWYT');
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{--dark:#101B35;--nav:#101B35;--orange:#1677FF;--bg:#f2f5fa;--silver:#C7D0DF;--white:#fff;--muted:#667085;--red:#c62828}
+:root{--dark:#131921;--nav:#232f3e;--orange:#ff9900;--bg:#eaeded;--white:#fff;--muted:#667085;--red:#c62828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#17202a}
 body.modal-scroll-locked{overflow:hidden;overscroll-behavior:none}
@@ -398,7 +398,7 @@ button:hover{filter:brightness(.97)}
   </div>
 </div>
 
-<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle"></h1><p id="storeGateMessage"></p></div></div>
+<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
 <div id="adminLoginPage">
 <div class="admin-login-card">
@@ -474,7 +474,7 @@ button:hover{filter:brightness(.97)}
 <a href="#" onclick="openSupport();return false;">Contact Us</a>
 <a href="#" onclick="openModal('privacyModal');return false;">Privacy Policy</a>
 <a href="#" onclick="openModal('termsModal');return false;">Terms & Conditions</a>
-<a href="#" onclick="openModal('returnPolicyModal');return false;">Return &amp; Exchange Policy</a>
+<a href="#" onclick="openModal('returnPolicyModal');return false;">3-Day Size Exchange Policy</a>
 </div>
 </footer>
 
@@ -548,7 +548,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <h3>How do I place an order?</h3><p>Add products to your cart, sign in, enter your delivery address and choose Cash on Delivery.</p>
 <h3>How can I track my order?</h3><p>Open My Orders after signing in. The latest status and tracking note appear there when updated by the store team.</p>
 <h3>Can I cancel an order?</h3><p>Eligible Pending or Processing orders show a Cancel Order option in My Orders.</p>
-<h3>How do returns work?</h3><p>Read the Return &amp; Exchange Policy and create a support ticket with your order details.</p>
+<h3>How do returns work?</h3><p>Read the 3-Day Size Exchange Policy and create a support ticket with your order details.</p>
 <button onclick="closeModal('faqModal');openSupport()">Contact Customer Support</button>
 </div></div>
 
@@ -589,10 +589,10 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div></div>
 
 <div class="modal-backdrop" id="returnPolicyModal"><div class="modal wide">
-<div class="modal-head"><h2>Return &amp; Exchange Policy</h2><button class="close" onclick="closeModal('returnPolicyModal')">✕</button></div>
-<p>Exchange requests must be raised within 3 days of delivery, subject to policy. The item should be unused, with tags and original packaging. If you receive a wrong or damaged product, the exchange is free of charge.</p>
-<h3>How to request a return</h3><p>Contact SUPER MART support with your order ID, product details and reason for return. Our team will review the request and confirm whether the item is eligible.</p>
-<h3>Refunds</h3><p>Approved refunds will be processed after the returned product is received and inspected. For Cash on Delivery orders, refund method and timing will be confirmed by our support team.</p>
+<div class="modal-head"><h2>3-Day Size Exchange Policy</h2><button class="close" onclick="closeModal('returnPolicyModal')">✕</button></div>
+<p>Size exchange requests must be raised within 3 days of delivery. Items must be unused and in original condition. Wrong or damaged items qualify for a free exchange after review.</p>
+<h3>How to request a size exchange</h3><p>Contact SUPER MART support with your order ID, selected size and reason. Our team will review the request and confirm eligibility.</p>
+<h3>Refunds</h3><p>For eligible size-exchange requests, support will guide the exchange process. Refunds are not automatic and will be reviewed under the applicable policy.</p>
 <h3>Exceptions</h3><p>Items marked non-returnable, damaged due to misuse, incomplete, or returned without original packaging may not qualify, subject to applicable consumer law.</p>
 <p>For help, contact SUPER MART at nkmart.help@gmail.com.</p>
 </div></div>
@@ -848,8 +848,18 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{stor
 const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
-let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
-let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+let wishlist=[];
+let cart=[];
+let localDataUserId=null;
+function customerStorageKey(kind,userId=currentUser?.id||'guest'){return `supermart_${kind}_${userId}`;}
+function loadCustomerLocalData(userId){
+  const safeId=userId||'guest';
+  localDataUserId=safeId;
+  try{cart=JSON.parse(localStorage.getItem(customerStorageKey('cart',safeId))||'[]');if(!Array.isArray(cart))cart=[];}catch{cart=[];}
+  try{wishlist=JSON.parse(localStorage.getItem(customerStorageKey('wishlist',safeId))||'[]');if(!Array.isArray(wishlist))wishlist=[];}catch{wishlist=[];}
+  renderCart();
+  const count=$('wishCount');if(count)count.textContent=wishlist.length;
+}
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -913,12 +923,16 @@ async function getFreshUser(){
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
-if((currentUser?.id||null)!==(user?.id||null)){
+const nextId=user?.id||null;
+const currentId=currentUser?.id||null;
+if(currentId!==nextId){
 authGeneration++;
 ordersGeneration++;
 profileGeneration++;
 currentUser=user;
 currentProfile=null;
+// Always switch the in-memory cart/wishlist at the same time as the auth user.
+loadCustomerLocalData(nextId);
 }
 return user;
 }
@@ -1083,7 +1097,10 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+const owner=currentUser?.id||'guest';
+// Do not ever write one account's in-memory cart under another account's key.
+if(localDataUserId!==owner)loadCustomerLocalData(owner==='guest'?null:owner);
+localStorage.setItem(customerStorageKey('cart',owner),JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -1094,6 +1111,7 @@ $('productsSection').scrollIntoView({behavior:'smooth'});
 async function loadSession(){
 try{
 const user=await getFreshUser();
+loadCustomerLocalData(user?.id||null);
 if(user)await loadProfile(user.id);
 updateAccountButton();
 }catch(error){
@@ -1130,7 +1148,7 @@ function saveDeliveryPin(){
  localStorage.setItem('supermart_delivery_pin',pin);
  if(pin)notify('Delivery PIN saved on this device');
 }
-function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
+function saveWishlist(){const owner=currentUser?.id||'guest';if(localDataUserId!==owner)loadCustomerLocalData(owner==='guest'?null:owner);localStorage.setItem(customerStorageKey('wishlist',owner),JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
 async function toggleWishlist(id){
  const key=String(id); const i=wishlist.indexOf(key);
  if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
@@ -1141,7 +1159,7 @@ async function toggleWishlist(id){
 }
 async function openWishlist(){
  const user=await getFreshUser();
- if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
+ if(user){try{const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
  const items=products.filter(p=>wishlist.includes(String(p.id)));
  $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
  openModal('wishlistModal');
@@ -1353,9 +1371,12 @@ finally{btn.disabled=false;}
 
 async function signOut(){
 try{
-await db.auth.signOut();
+const {error}=await db.auth.signOut();
+if(error)throw error;
 currentUser=null;currentProfile=null;
 authGeneration++;profileGeneration++;ordersGeneration++;
+// Explicitly load the guest cart after logout; do not wait for the async auth event.
+loadCustomerLocalData(null);
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
 updateAccountButton();
 if(adminRoute){
@@ -2072,6 +2093,7 @@ authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
 }
 currentUser=newUser;
+if(oldId!==newId){loadCustomerLocalData(newId);}
 updateAccountButton();
 if(newUser){
 const userId=newUser.id;
@@ -2103,8 +2125,7 @@ async function applyPublicStoreMode(){
 async function init(){
 $('year').textContent=new Date().getFullYear();
 $('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
-saveWishlist();
-renderCart();
+// Load the correct owner-specific cart only after Supabase session is known.
 await loadSession();
 
 if(adminRoute){
@@ -2121,6 +2142,7 @@ showAdminLogin();
 }
 return;
 }
+await applyPublicStoreMode();
 await loadCategories();
 await loadProducts();
 }
