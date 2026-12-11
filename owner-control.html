@@ -1,382 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
-<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
-<meta name="theme-color" content="#071638">
-<title>SUPER MART | Owner Control</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUPER MART | Owner Control</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --dark:#06152f;
-  --nav:#0b2b57;
-  --accent:#168bff;
-  --accent-2:#38bdf8;
-  --bg:#f2f7ff;
-  --ink:#102744;
-  --muted:#647b98;
-  --line:#dce9f8;
-  --red:#c62828;
-  --green:#166534;
-  --amber:#92400e;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;transition:filter .18s}
-button:hover{filter:brightness(.97)}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#e8f2ff;color:#12345a}
-.danger{background:#fee2e2;color:var(--red)}
-.hidden{display:none!important}
-
-.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(105deg,var(--dark),#0b3670);color:#fff;padding:13px clamp(14px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 5px 20px #101b2d20}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
-.brand img{width:165px;max-height:48px;object-fit:contain;display:block}
-.badge{background:#ffffff1c;border:1px solid #ffffff33;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.top-actions button,.top-actions a{background:transparent;color:#fff;border:1px solid #53647a;border-radius:8px;padding:8px 12px;font-size:13px;text-decoration:none;font-weight:700}
-.top-actions button:hover,.top-actions a:hover{background:#fff;color:var(--ink)}
-
-.wrap{max-width:1240px;margin:0 auto;padding:24px clamp(14px,4vw,44px) 50px}
-.card{background:#fff;border:1px solid #e7ebf1;border-radius:15px;padding:20px;box-shadow:0 4px 16px #17233808;margin-bottom:18px}
-.login-card{max-width:440px;margin:36px auto}
-.field{margin:12px 0}
-.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
-.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #d8dee8;border-radius:9px;background:#fff;color:var(--ink)}
-.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #168bff55;border-color:var(--accent)}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.muted{color:var(--muted);font-size:13px}
-
-.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
-.mode-box{border:1px solid var(--line);background:#f8fbff;border-radius:12px;padding:14px}
-.mode-box.active-mode{border-color:var(--accent);background:#eef6ff;box-shadow:0 0 0 2px #168bff22}
-.status{display:inline-block;padding:4px 9px;border-radius:999px;background:#dcfce7;color:var(--green);font-size:12px;font-weight:700}
-.status.warn{background:#fef3c7;color:var(--amber)}
-.status.off{background:#fee2e2;color:var(--red)}
-
-.panel{background:#f8fbff;border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17202a;color:#fff;padding:12px 18px;border-radius:9px;z-index:100;display:none;max-width:92%;text-align:center}
-.toast.show{display:block}
-
-@media(max-width:760px){
-  .form-row{grid-template-columns:1fr}
-}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <a class="brand" href="/"><img src="/logo.png?v=20261207" alt="SUPER MART"></a>
-    <span class="badge">OWNER CONTROL</span>
-  </div>
-  <div class="top-actions">
-    <a href="/">Customer Store</a>
-    <a href="/admin.html">Admin Panel</a>
-    <a href="/manager.html">Manager Panel</a>
-    <button id="ownLogoutBtn" class="hidden" onclick="ownSignOut()">Log Out</button>
-  </div>
-</header>
-
-<main class="wrap">
-  <section id="ownLoginSection" class="card login-card">
-    <h1 style="margin:0 0 6px;font-size:24px">Owner Sign In</h1>
-    <p class="muted" style="margin:0 0 16px">Sirf authorized owner ya admin account (<code>role = 'owner'</code> ya <code>'admin'</code>) global store modes aur controls badal sakta hai.</p>
-    <form id="ownLoginForm">
-      <div class="field">
-        <label for="ownEmail">Owner Email</label>
-        <input id="ownEmail" type="email" autocomplete="email" required placeholder="owner@example.com">
-      </div>
-      <div class="field">
-        <label for="ownPassword">Password</label>
-        <input id="ownPassword" type="password" autocomplete="current-password" required placeholder="Enter password">
-      </div>
-      <button id="ownLoginSubmit" type="submit" style="width:100%">Sign In to Owner Control</button>
-    </form>
-  </section>
-
-  <section id="ownWorkspaceSection" class="hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-      <div>
-        <h1 style="margin:0;font-size:24px">Global Store Mode &amp; Owner Controls</h1>
-        <div id="ownSessionMeta" class="muted"></div>
-      </div>
-      <button class="secondary" onclick="refreshOwnAll()">Refresh State</button>
-    </div>
-
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
-          <h2 style="margin:0">Store Operational Mode</h2>
-          <div class="muted">Current active mode: <span id="currentModeBadge" class="status">public</span></div>
-        </div>
-      </div>
-
-      <div class="mode-grid">
-        <div id="modeCard_public" class="mode-box">
-          <b>Public</b>
-          <div class="muted" style="margin:6px 0 10px">Store sab customers ke liye open aur checkout active.</div>
-          <button onclick="setStoreMode('public')">Activate Public</button>
-        </div>
-        <div id="modeCard_private" class="mode-box">
-          <b>Private</b>
-          <div class="muted" style="margin:6px 0 10px">Invite/logged-in ya restricted preview mode.</div>
-          <button class="secondary" onclick="setStoreMode('private')">Activate Private</button>
-        </div>
-        <div id="modeCard_maintenance" class="mode-box">
-          <b>Maintenance</b>
-          <div class="muted" style="margin:6px 0 10px">Temporary maintenance message ke saath store hold.</div>
-          <button class="secondary" onclick="setStoreMode('maintenance')">Activate Maintenance</button>
-        </div>
-        <div id="modeCard_off" class="mode-box">
-          <b>Off</b>
-          <div class="muted" style="margin:6px 0 10px">Storefront aur orders temporarily band.</div>
-          <button class="danger" onclick="setStoreMode('off')">Activate Off</button>
-        </div>
-      </div>
-
-      <form id="storeNoticeForm" onsubmit="saveStoreSettings(event)">
-        <div class="form-row">
-          <div class="field">
-            <label for="storeModeSelect">Selected Mode</label>
-            <select id="storeModeSelect">
-              <option value="public">public</option>
-              <option value="private">private</option>
-              <option value="maintenance">maintenance</option>
-              <option value="off">off</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="allowCheckoutToggle">Customer Checkout</label>
-            <select id="allowCheckoutToggle">
-              <option value="true">Enabled</option>
-              <option value="false">Paused</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="storeBannerMessage">Store Notice / Maintenance Banner</label>
-          <textarea id="storeBannerMessage" rows="3" placeholder="Customers ko dikhne wala notice ya maintenance message..."></textarea>
-        </div>
-        <button type="submit">Save Store Configuration</button>
-      </form>
-      <div id="ownSaveHint" class="muted" style="margin-top:10px"></div>
-    </section>
-
-    <section class="card">
-      <h2 style="margin-top:0">Staff Role Summary</h2>
-      <div id="ownStaffSummary" class="muted">Loading profiles...</div>
-    </section>
-  </section>
+:root{--navy:#232f3e;--orange:#ff9900;--bg:#f3f5f8;--line:#e5e7eb}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial;color:#17202a}.top{background:var(--navy);color:white;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-size:22px;font-weight:900}.brand span{color:var(--orange)}main{max-width:1100px;margin:auto;padding:18px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 15px}.login{max-width:420px;margin:8vh auto}.field{display:grid;gap:6px;margin:12px 0}.field input,.field textarea{padding:11px;border:1px solid #cbd2d9;border-radius:7px;width:100%}button{background:var(--orange);border:0;border-radius:7px;padding:11px 15px;font-weight:700;cursor:pointer}.secondary{background:#e8edf3}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{font-size:27px;font-weight:800;margin-top:8px}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.modes button{background:#e8edf3}.modes button.active{background:var(--orange)}.muted{color:#667085;font-size:13px}.error{color:#b42318;white-space:pre-wrap}@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header class="top"><div class="brand">SUPER <span>MART</span> · OWNER</div><div><a href="/admin.html" style="color:#fff;margin-right:12px">Admin Panel</a><button id="logoutBtn" class="secondary" hidden onclick="logout()">Logout</button></div></header>
+<main>
+<section id="loginCard" class="card login"><h2>Owner Login</h2><p class="muted">Only the verified store owner can access this control center.</p>
+<form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button id="loginBtn">Login</button></form><div id="loginError" class="error"></div></section>
+<section id="ownerApp" hidden>
+<div class="card"><h2>Store Overview</h2><p class="muted">Live values read from your Supabase database.</p><div class="grid"><div><span class="muted">Total Orders</span><div class="stat" id="ordersCount">—</div></div><div><span class="muted">Active Clothes Products</span><div class="stat" id="productsCount">—</div></div><div><span class="muted">Low Stock (≤5)</span><div class="stat" id="lowStockCount">—</div></div></div><button class="secondary" style="margin-top:15px" onclick="refreshOwnerData()">Refresh</button></div>
+<div class="card"><h2>Website Mode</h2><p class="muted">Public lets customers shop. Private, Maintenance and Off hide the storefront. Maintenance message is shown to customers.</p><div class="modes"><button data-mode="public" onclick="chooseMode('public',this)">Public</button><button data-mode="private" onclick="chooseMode('private',this)">Private</button><button data-mode="maintenance" onclick="chooseMode('maintenance',this)">Maintenance</button><button data-mode="off" onclick="chooseMode('off',this)">Off</button></div><div class="field"><label>Customer-facing message</label><textarea id="modeMessage" rows="3" maxlength="500" placeholder="Store is temporarily unavailable. Please visit again soon."></textarea></div><button onclick="saveMode()">Save Website Mode</button><p id="modeStatus" class="muted"></p></div>
+<div class="card"><h3>Security note</h3><p class="muted">This page checks the database owner permission with is_store_owner(). It does not expose service-role credentials. Database backups, MFA enforcement, staff permissions and security alerts must be configured and tested separately.</p></div>
+</section>
 </main>
-
-<div id="toast" class="toast"></div>
-
 <script>
 const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
+const SUPABASE_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'super-mart-admin-auth'}});
+let chosenMode='public';
 const $=id=>document.getElementById(id);
-
-if(!window.supabase || typeof window.supabase.createClient!=='function'){
-  $('ownLoginSection').innerHTML='<div class="muted">Supabase SDK load nahi hua.</div>';
-  throw new Error('Supabase SDK missing');
+function errText(e){return e?.message||String(e||'Unknown error');}
+async function verifyOwner(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){showLogin('Please sign in.');return false;}
+ const {data,error:ownerError}=await db.rpc('is_store_owner');
+ if(ownerError||data!==true){await db.auth.signOut();showLogin('Owner permission denied: '+errText(ownerError));return false;}
+ $('loginCard').hidden=true;$('ownerApp').hidden=false;$('logoutBtn').hidden=false;
+ await refreshOwnerData();return true;
 }
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'super-mart-owner-auth'}});
-
-let ownUser=null;
-let ownProfile=null;
-let toastTimer=null;
-
-function escapeHtml(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function notify(msg){
-  const t=$('toast');
-  t.textContent=msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
-}
-
-function showOwnLogin(msg){
-  ownUser=null;
-  ownProfile=null;
-  $('ownLogoutBtn').classList.add('hidden');
-  $('ownWorkspaceSection').classList.add('hidden');
-  $('ownLoginSection').classList.remove('hidden');
-  if(msg)notify(msg);
-}
-
-async function verifyOwnSession(){
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  const user=data?.session?.user||null;
-  if(!user){showOwnLogin();return false;}
-
-  const {data:profile,error:profErr}=await db.from('profiles').select('id,email,name,role,is_active').eq('id',user.id).maybeSingle();
-  if(profErr)throw profErr;
-  const role=String(profile?.role||'').toLowerCase();
-  if(!['owner','admin'].includes(role) || profile?.is_active===false){
-    await db.auth.signOut();
-    showOwnLogin('Is account ko owner control access nahi mila hai.');
-    return false;
-  }
-
-  ownUser=user;
-  ownProfile=profile;
-  $('ownLogoutBtn').classList.remove('hidden');
-  $('ownLoginSection').classList.add('hidden');
-  $('ownWorkspaceSection').classList.remove('hidden');
-  $('ownSessionMeta').textContent=`Signed in as ${profile.name||user.email} · Role: ${role}`;
-  return true;
-}
-
-$('ownLoginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const btn=$('ownLoginSubmit');
-  btn.disabled=true;
-  try{
-    const email=$('ownEmail').value.trim().toLowerCase();
-    const password=$('ownPassword').value;
-    const {error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    const ok=await verifyOwnSession();
-    if(ok){
-      notify('Owner login successful');
-      await refreshOwnAll();
-    }
-  }catch(err){
-    notify(err.message||'Login failed');
-  }finally{
-    btn.disabled=false;
-  }
+function showLogin(msg=''){ $('loginCard').hidden=false;$('ownerApp').hidden=true;$('logoutBtn').hidden=true;$('loginError').textContent=msg; }
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim().toLowerCase(),password:$('password').value});
+ $('loginBtn').disabled=false;if(error){showLogin(errText(error));return;}await verifyOwner();
 });
-
-async function ownSignOut(){
-  await db.auth.signOut();
-  showOwnLogin('Signed out from Owner Control');
+async function refreshOwnerData(){
+ const [o,p,s]=await Promise.all([
+  db.from('orders').select('id',{count:'exact',head:true}),
+  db.from('products').select('id,stock,active').eq('category','Clothes'),
+  db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle()
+ ]);
+ if(o.error||p.error){$('modeStatus').textContent='Load failed: '+errText(o.error||p.error);return;}
+ $('ordersCount').textContent=o.count??'—';
+ $('productsCount').textContent=(p.data||[]).filter(x=>x.active!==false).length;
+ $('lowStockCount').textContent=(p.data||[]).filter(x=>x.active!==false&&Number(x.stock||0)<=5).length;
+ if(s.error){$('modeStatus').textContent='Store settings load failed: '+errText(s.error);return;}
+ chosenMode=s.data?.website_mode||'public';$('modeMessage').value=s.data?.maintenance_message||'';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===chosenMode));
+ $('modeStatus').textContent='Current mode: '+chosenMode;
 }
-
-function applyModeVisual(mode, checkoutEnabled=true){
-  const clean=['public','private','maintenance','off'].includes(String(mode||'').toLowerCase())
-    ? String(mode).toLowerCase()
-    : 'public';
-  $('storeModeSelect').value=clean;
-  $('allowCheckoutToggle').value=String(Boolean(checkoutEnabled));
-  const badge=$('currentModeBadge');
-  badge.textContent=clean;
-  badge.className='status'+(clean==='maintenance'||clean==='private'?' warn':clean==='off'?' off':'');
-  ['public','private','maintenance','off'].forEach(m=>{
-    $('modeCard_'+m)?.classList.toggle('active-mode',m===clean);
-  });
+function chooseMode(mode,button){chosenMode=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===button));}
+async function saveMode(){
+ const message=$('modeMessage').value.trim();
+ const {data,error}=await db.rpc('set_store_mode',{p_mode:chosenMode,p_message:message});
+ if(error){$('modeStatus').textContent='Save failed: '+errText(error);return;}
+ $('modeStatus').textContent='Saved. Current mode: '+chosenMode;
 }
-
-async function loadStoreSettings(){
-  // Try table `store_settings` first, then fallback to `app_settings` if present
-  let loaded=false;
-  const {data,error}=await db.from('store_settings').select('*').limit(1).maybeSingle();
-  if(!error && data){
-    applyModeVisual(data.store_mode||data.mode||'public', data.allow_checkout!==false);
-    $('storeBannerMessage').value=data.notice_message||data.message||'';
-    $('ownSaveHint').textContent='Synced with table: store_settings';
-    loaded=true;
-  }
-  if(!loaded){
-    const {data:alt,error:altErr}=await db.from('app_settings').select('*').limit(1).maybeSingle();
-    if(!altErr && alt){
-      applyModeVisual(alt.store_mode||alt.mode||'public', alt.allow_checkout!==false);
-      $('storeBannerMessage').value=alt.notice_message||alt.message||'';
-      $('ownSaveHint').textContent='Synced with table: app_settings';
-      loaded=true;
-    }
-  }
-  if(!loaded){
-    const localRaw=localStorage.getItem('super_mart_owner_mode_fallback');
-    if(localRaw){
-      try{
-        const parsed=JSON.parse(localRaw);
-        applyModeVisual(parsed.store_mode,parsed.allow_checkout);
-        $('storeBannerMessage').value=parsed.notice_message||'';
-      }catch(_){}
-    }
-    $('ownSaveHint').textContent='Note: store_settings / app_settings table nahi mila to local fallback aur role check kaam karega.';
-  }
-}
-
-async function setStoreMode(mode){
-  $('storeModeSelect').value=mode;
-  if(mode==='off'||mode==='maintenance'){
-    $('allowCheckoutToggle').value='false';
-  }else if(mode==='public'){
-    $('allowCheckoutToggle').value='true';
-  }
-  await persistStoreSettings();
-}
-
-async function saveStoreSettings(e){
-  e.preventDefault();
-  await persistStoreSettings();
-}
-
-async function persistStoreSettings(){
-  const payload={
-    id:1,
-    store_mode:$('storeModeSelect').value,
-    allow_checkout:$('allowCheckoutToggle').value==='true',
-    notice_message:$('storeBannerMessage').value.trim(),
-    updated_by:ownUser?.id||null,
-    updated_at:new Date().toISOString()
-  };
-  applyModeVisual(payload.store_mode,payload.allow_checkout);
-  localStorage.setItem('super_mart_owner_mode_fallback',JSON.stringify(payload));
-
-  let res=await db.from('store_settings').upsert(payload).select().maybeSingle();
-  if(res.error){
-    const altRes=await db.from('app_settings').upsert(payload).select().maybeSingle();
-    if(altRes.error){
-      notify('Saved locally (DB settings table check karein: '+res.error.message+')');
-      return;
-    }
-  }
-  notify('Store mode saved: '+payload.store_mode);
-  await loadStoreSettings();
-}
-
-async function loadStaffSummary(){
-  const {data,error}=await db.from('profiles').select('id,email,name,role,is_active').order('role',{ascending:true});
-  if(error){$('ownStaffSummary').textContent='Profiles error: '+error.message;return;}
-  if(!data?.length){$('ownStaffSummary').innerHTML='<div class="muted">No profiles found.</div>';return;}
-  $('ownStaffSummary').innerHTML=data.map(u=>`
-    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div>
-        <b>${escapeHtml(u.name||'User')}</b> <span class="muted">(${escapeHtml(u.email||u.id)})</span>
-      </div>
-      <span class="status">${escapeHtml(u.role||'customer')} · ${u.is_active===false?'Inactive':'Active'}</span>
-    </div>`).join('');
-}
-
-async function refreshOwnAll(){
-  if(!ownUser)return;
-  await Promise.all([loadStoreSettings(),loadStaffSummary()]);
-}
-
-db.auth.onAuthStateChange((event)=>{
-  if(event==='SIGNED_OUT')showOwnLogin();
-});
-
-(async function initOwn(){
-  try{
-    const ok=await verifyOwnSession();
-    if(ok)await refreshOwnAll();
-  }catch(err){
-    showOwnLogin(err.message||'Session check failed');
-  }
-})();
-</script>
-</body>
-</html>
+async function logout(){await db.auth.signOut();showLogin('Signed out.');}
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await verifyOwner();else showLogin();})();
+</script></body></html>

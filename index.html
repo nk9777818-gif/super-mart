@@ -10,9 +10,10 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 }
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261210">
-<link rel="icon" href="/favicon.ico?v=20261210" sizes="any">
-<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261210">
+<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
 <meta name="theme-color" content="#071638">
 <meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
 <meta property="og:type" content="website">
@@ -688,7 +689,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div>
 <div class="admin-cards">
 <div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Estimated Profit (Delivered)</small><strong id="statProfit">₹0</strong></div>
 <div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
@@ -848,7 +849,19 @@ const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
-let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+// Cart is isolated per signed-in customer. The old shared cart key is discarded to prevent cross-account leakage.
+localStorage.removeItem('nkmart_cart');
+function cartStorageKey(userId){return userId?'supermart_cart_user_'+userId:'supermart_cart_guest';}
+let cart=JSON.parse(localStorage.getItem(cartStorageKey(null))||'[]');
+function switchCartOwner(nextUser){
+  const oldId=currentUser?.id||null;
+  const nextId=nextUser?.id||null;
+  if(oldId===nextId)return;
+  localStorage.setItem(cartStorageKey(oldId),JSON.stringify(cart||[]));
+  cart=JSON.parse(localStorage.getItem(cartStorageKey(nextId))||'[]');
+  currentUser=nextUser||null;
+  if(typeof renderCart==='function')renderCart();
+}
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -913,11 +926,9 @@ const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
 if((currentUser?.id||null)!==(user?.id||null)){
-authGeneration++;
-ordersGeneration++;
-profileGeneration++;
-currentUser=user;
+authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
+switchCartOwner(user);
 }
 return user;
 }
@@ -1082,7 +1093,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+localStorage.setItem(cartStorageKey(currentUser?.id||null),JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -1822,18 +1833,16 @@ if(ordersResult.error||productsResult.error){
  return;
 }
 const orders=ordersResult.data||[];
-const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
-const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-const netProfit=activeOrders.reduce((sum,o)=>{
- const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
-  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
- },0);
- // Use the final order total so coupon discounts are reflected in realized profit.
+const deliveredOrders=orders.filter(o=>String(o.status||'').trim().toLowerCase()==='delivered');
+const totalSales=deliveredOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
+const profitDataComplete=deliveredOrders.every(o=>Array.isArray(o.order_items)&&o.order_items.length>0&&o.order_items.every(item=>Number.isFinite(Number(item.cost_price))&&Number(item.cost_price)>0));
+const netProfit=profitDataComplete?deliveredOrders.reduce((sum,o)=>{
+ const costTotal=o.order_items.reduce((itemSum,item)=>itemSum+(Number(item.cost_price)*Number(item.quantity||0)),0);
  return sum+Number(o.total||0)-costTotal;
-},0);
+},0):null;
 const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
 $('statSales').textContent=money(totalSales);
-$('statProfit').textContent=money(netProfit);
+$('statProfit').textContent=netProfit===null?'Unavailable':money(netProfit);
 $('statOrders').textContent=orders.length;
 $('statLowStock').textContent=lowStock;
 await loadAdminRecentOrders();
@@ -2069,6 +2078,7 @@ const newId=newUser?.id||null;
 if(oldId!==newId){
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
+switchCartOwner(newUser);
 }
 currentUser=newUser;
 updateAccountButton();

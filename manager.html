@@ -1,391 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
-<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
-<meta name="theme-color" content="#071638">
-<title>SUPER MART | Manager Panel</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{
-  --dark:#06152f;
-  --nav:#0b2b57;
-  --accent:#168bff;
-  --accent-2:#38bdf8;
-  --bg:#f2f7ff;
-  --ink:#102744;
-  --muted:#647b98;
-  --line:#dce9f8;
-  --red:#c62828;
-  --green:#166534;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;transition:filter .18s}
-button:hover{filter:brightness(.97)}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#e8f2ff;color:#12345a}
-.hidden{display:none!important}
-
-.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(105deg,var(--dark),#0b3670);color:#fff;padding:13px clamp(14px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 5px 20px #101b2d20}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
-.brand img{width:165px;max-height:48px;object-fit:contain;display:block}
-.badge{background:#ffffff1c;border:1px solid #ffffff33;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.top-actions button,.top-actions a{background:transparent;color:#fff;border:1px solid #53647a;border-radius:8px;padding:8px 12px;font-size:13px;text-decoration:none;font-weight:700}
-.top-actions button:hover,.top-actions a:hover{background:#fff;color:var(--ink)}
-
-.wrap{max-width:1240px;margin:0 auto;padding:24px clamp(14px,4vw,44px) 50px}
-.card{background:#fff;border:1px solid #e7ebf1;border-radius:15px;padding:20px;box-shadow:0 4px 16px #17233808;margin-bottom:18px}
-.login-card{max-width:440px;margin:36px auto}
-.field{margin:12px 0}
-.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
-.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #d8dee8;border-radius:9px;background:#fff;color:var(--ink)}
-.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #168bff55;border-color:var(--accent)}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.muted{color:var(--muted);font-size:13px}
-
-.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px;padding-bottom:4px}
-.tabs button{white-space:nowrap;background:#e8f2ff;color:#12345a}
-.tabs button.active{background:var(--dark);color:#fff}
-
-.panel{background:#f8fbff;border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
-.status{display:inline-block;padding:4px 9px;border-radius:999px;background:#dcfce7;color:var(--green);font-size:12px;font-weight:700}
-.support-chat{max-height:300px;overflow-y:auto;background:#f2f4f7;padding:12px;border-radius:10px;margin:10px 0}
-.msg{padding:10px 12px;border-radius:10px;margin:8px 0;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-.msg-customer{background:#fff;border:1px solid #ddd;margin-right:auto}
-.msg-staff{background:#dbeafe;margin-left:auto}
-
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17202a;color:#fff;padding:12px 18px;border-radius:9px;z-index:100;display:none;max-width:92%;text-align:center}
-.toast.show{display:block}
-
-@media(max-width:760px){
-  .form-row{grid-template-columns:1fr}
-}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <a class="brand" href="/"><img src="/logo.png?v=20261207" alt="SUPER MART"></a>
-    <span class="badge">MANAGER PANEL</span>
-  </div>
-  <div class="top-actions">
-    <a href="/">Customer Store</a>
-    <a href="/admin.html">Admin Panel</a>
-    <a href="/owner-control.html">Owner Control</a>
-    <button id="mgrLogoutBtn" class="hidden" onclick="mgrSignOut()">Log Out</button>
-  </div>
-</header>
-
-<main class="wrap">
-  <section id="mgrLoginSection" class="card login-card">
-    <h1 style="margin:0 0 6px;font-size:24px">Manager Sign In</h1>
-    <p class="muted" style="margin:0 0 16px">Sirf authorized manager ya admin account (<code>role = 'manager'</code> ya <code>'admin'</code>) workspace access kar sakta hai.</p>
-    <form id="mgrLoginForm">
-      <div class="field">
-        <label for="mgrEmail">Work Email</label>
-        <input id="mgrEmail" type="email" autocomplete="email" required placeholder="manager@example.com">
-      </div>
-      <div class="field">
-        <label for="mgrPassword">Password</label>
-        <input id="mgrPassword" type="password" autocomplete="current-password" required placeholder="Enter password">
-      </div>
-      <button id="mgrLoginSubmit" type="submit" style="width:100%">Sign In to Manager Panel</button>
-    </form>
-  </section>
-
-  <section id="mgrWorkspaceSection" class="hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-      <div>
-        <h1 style="margin:0;font-size:24px">Operations &amp; Fulfillment Workspace</h1>
-        <div id="mgrSessionMeta" class="muted"></div>
-      </div>
-      <button class="secondary" onclick="refreshMgrAll()">Refresh Data</button>
-    </div>
-
-    <div class="tabs">
-      <button id="tabMgrOrders" class="active" onclick="switchMgrTab('orders')">Order Fulfillment</button>
-      <button id="tabMgrStock" onclick="switchMgrTab('stock')">Stock &amp; Inventory</button>
-      <button id="tabMgrSupport" onclick="switchMgrTab('support')">Support Queue</button>
-    </div>
-
-    <div id="viewMgrOrders" class="card">
-      <h2 style="margin-top:0">Order Fulfillment &amp; Dispatch</h2>
-      <div id="mgrOrdersList" class="muted">Loading orders...</div>
-    </div>
-
-    <div id="viewMgrStock" class="card hidden">
-      <h2 style="margin-top:0">Stock &amp; Availability</h2>
-      <div id="mgrStockList" class="muted">Loading stock...</div>
-    </div>
-
-    <div id="viewMgrSupport" class="card hidden">
-      <h2 style="margin-top:0">Customer Support Queue</h2>
-      <div id="mgrTicketsList" class="muted">Loading tickets...</div>
-      <div id="mgrTicketDetail" class="panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 id="mgrTicketHeading" style="margin:0">Ticket</h3>
-          <select id="mgrTicketStatus" onchange="updateMgrTicketStatus()">
-            <option value="Pending">Pending</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Resolved">Resolved</option>
-          </select>
-        </div>
-        <div id="mgrTicketMessages" class="support-chat"></div>
-        <form onsubmit="sendMgrReply(event)" style="display:flex;gap:8px">
-          <input id="mgrReplyInput" placeholder="Write response..." required style="flex:1;padding:10px;border:1px solid #d8dee8;border-radius:9px">
-          <button type="submit">Send</button>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div id="toast" class="toast"></div>
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUPER MART | Manager Workspace</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>:root{--navy:#123b83;--blue:#1769d2;--cyan:#20b8d5;--bg:#f3f7fc;--line:#dce5f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial;color:#172b4d}.top{background:linear-gradient(110deg,var(--navy),var(--blue),var(--cyan));color:#fff;padding:17px 22px;font-size:22px;font-weight:900}.top span{color:#b9f2ff}main{max-width:1050px;margin:28px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:0 5px 18px #173d6b0c}.field{display:grid;gap:6px;margin:12px 0}.field input,select,textarea{padding:12px;border:1px solid #cbd7e6;border-radius:8px;width:100%}button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer;margin:4px}button:disabled{opacity:.5}.secondary{background:#e8eff8;color:#173b70}.muted{color:#64748b;font-size:13px}.error{color:#b42318}.success{color:#067647}.pill{display:inline-block;background:#e7f5ff;color:#07549b;padding:8px 12px;border-radius:30px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.metric{background:#f6faff;border:1px solid var(--line);padding:14px;border-radius:10px}.metric b{font-size:23px;display:block;margin-top:8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}.hidden{display:none}.actions{display:flex;flex-wrap:wrap;gap:6px}@media(max-width:600px){main{margin:14px auto}.card{padding:15px}.top{font-size:19px}}</style></head><body><header class="top">SUPER <span>MART</span> · MANAGER WORKSPACE</header><main>
+<section class="card" id="authCard"><h2>Manager Login</h2><p class="muted">Use the invitation email from the Store Owner.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button id="loginBtn">Login</button></form><button type="button" id="forgotPasswordBtn" class="secondary">Forgot password?</button><form id="setPasswordForm" class="hidden"><h3 id="passwordHeading">Set your password</h3><div class="field"><label>New password (minimum 8 characters)</label><input id="newPassword" type="password" minlength="8" required></div><button>Save Password</button></form><p id="authStatus" class="muted" aria-live="polite"></p></section>
+<section id="workspace" class="hidden"><div class="card"><div class="actions" style="justify-content:space-between"><div><h2 id="deptTitle">Department Workspace</h2><p id="managerEmail" class="muted"></p><span id="deptPill" class="pill"></span></div><button class="secondary" id="logoutBtn">Logout</button></div><p id="notice" class="muted"></p></div><div id="metrics" class="grid"></div><section class="card"><div class="actions" style="justify-content:space-between"><h3 id="dataTitle">Department data</h3><button id="refreshBtn" class="secondary">Refresh</button></div><div id="tools"></div><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><p id="dataStatus" class="muted"></p></section></section></main>
 <script>
-const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
-const $=id=>document.getElementById(id);
-
-if(!window.supabase || typeof window.supabase.createClient!=='function'){
-  $('mgrLoginSection').innerHTML='<div class="muted">Supabase SDK load nahi hua.</div>';
-  throw new Error('Supabase SDK missing');
+const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';const SUPABASE_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'super-mart-manager-auth',detectSessionInUrl:true,flowType:'pkce'}});const $=id=>document.getElementById(id);
+const names={product:'Product Manager',payment:'Payment Manager',delivery:'Delivery Manager',seller:'Seller Manager',order:'Order Manager',support:'Customer Support Manager',finance:'Finance Manager',marketing:'Marketing Manager'};let dept='';let rows=[];
+function status(t,cls='muted'){ $('authStatus').textContent=t;$('authStatus').className=cls; }function dataStatus(t,cls='muted'){ $('dataStatus').textContent=t;$('dataStatus').className=cls; }
+async function verify(){
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError){status('Session check failed: '+userError.message,'error');return false;}
+ if(!user){$('workspace').classList.add('hidden');$('authCard').classList.remove('hidden');return false;}
+ const {data:p,error}=await db.from('profiles').select('id,email,role,department,is_active').eq('id',user.id).maybeSingle();
+ if(error){$('workspace').classList.add('hidden');$('authCard').classList.remove('hidden');status('Profile access failed: '+error.message+' — check the profiles SELECT policy for authenticated managers.','error');return false;}
+ if(!p){$('workspace').classList.add('hidden');$('authCard').classList.remove('hidden');status('Login successful, but no profiles row exists for this user. Owner must create/link the manager profile.','error');return false;}
+ const role=String(p.role||'').trim().toLowerCase();
+ const department=String(p.department||'').trim().toLowerCase();
+ if(role!=='manager'){status('This account role is "'+(p.role||'blank')+'", not manager. Owner must update public.profiles.role.','error');return false;}
+ if(p.is_active!==true){status('Manager profile exists, but is_active is not true. Owner must activate this manager.','error');return false;}
+ if(!names[department]){status('Unknown department "'+(p.department||'blank')+'". Allowed values: '+Object.keys(names).join(', ')+'.','error');return false;}
+ dept=department;$('authCard').classList.add('hidden');$('workspace').classList.remove('hidden');$('deptTitle').textContent=names[dept];$('deptPill').textContent=names[dept];$('managerEmail').textContent=p.email||user.email||'';await loadDepartment();return true;
 }
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'super-mart-manager-auth'}});
-
-let mgrUser=null;
-let mgrProfile=null;
-let activeTicketId=null;
-let toastTimer=null;
-
-const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-function escapeHtml(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function notify(msg){
-  const t=$('toast');
-  t.textContent=msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
-}
-
-function showMgrLogin(msg){
-  mgrUser=null;
-  mgrProfile=null;
-  $('mgrLogoutBtn').classList.add('hidden');
-  $('mgrWorkspaceSection').classList.add('hidden');
-  $('mgrLoginSection').classList.remove('hidden');
-  if(msg)notify(msg);
-}
-
-async function verifyMgrSession(){
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  const user=data?.session?.user||null;
-  if(!user){showMgrLogin();return false;}
-
-  const {data:profile,error:profErr}=await db.from('profiles').select('id,email,name,role,department,is_active').eq('id',user.id).maybeSingle();
-  if(profErr)throw profErr;
-  const role=String(profile?.role||'').toLowerCase();
-  if(!['manager','admin'].includes(role) || profile?.is_active===false){
-    await db.auth.signOut();
-    showMgrLogin('Is account ko manager access nahi mila hai.');
-    return false;
-  }
-
-  mgrUser=user;
-  mgrProfile=profile;
-  $('mgrLogoutBtn').classList.remove('hidden');
-  $('mgrLoginSection').classList.add('hidden');
-  $('mgrWorkspaceSection').classList.remove('hidden');
-  $('mgrSessionMeta').textContent=`Signed in as ${profile.name||user.email} · Role: ${role} · Dept: ${profile.department||'Operations'}`;
-  return true;
-}
-
-$('mgrLoginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const btn=$('mgrLoginSubmit');
-  btn.disabled=true;
-  try{
-    const email=$('mgrEmail').value.trim().toLowerCase();
-    const password=$('mgrPassword').value;
-    const {error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    const ok=await verifyMgrSession();
-    if(ok){
-      notify('Manager login successful');
-      await refreshMgrAll();
-    }
-  }catch(err){
-    notify(err.message||'Login failed');
-  }finally{
-    btn.disabled=false;
-  }
-});
-
-async function mgrSignOut(){
-  await db.auth.signOut();
-  showMgrLogin('Signed out from Manager Panel');
-}
-
-function switchMgrTab(tab){
-  const map={orders:'MgrOrders',stock:'MgrStock',support:'MgrSupport'};
-  Object.entries(map).forEach(([k,suf])=>{
-    $('tab'+suf).classList.toggle('active',k===tab);
-    $('view'+suf).classList.toggle('hidden',k!==tab);
-  });
-}
-
-async function refreshMgrAll(){
-  if(!mgrUser)return;
-  await Promise.all([loadMgrOrders(),loadMgrStock(),loadMgrTickets()]);
-}
-
-async function loadMgrOrders(){
-  const {data,error}=await db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});
-  if(error){$('mgrOrdersList').textContent='Orders error: '+error.message;return;}
-  if(!data?.length){$('mgrOrdersList').innerHTML='<div class="muted">No orders found.</div>';return;}
-  $('mgrOrdersList').innerHTML=data.map(o=>{
-    const addr=o.shipping_address||o.address||{};
-    return `<div class="panel">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div><b>Order #${escapeHtml(o.id)}</b> · <span class="muted">${new Date(o.created_at).toLocaleString('en-IN')}</span></div>
-        <span class="status">${escapeHtml(o.status||'Pending')}</span>
-      </div>
-      <div class="muted" style="margin-top:6px">Deliver to: ${escapeHtml(addr.name||'—')} (${escapeHtml(addr.phone||'—')}) · ${escapeHtml([addr.address,addr.city,addr.state,addr.pin].filter(Boolean).join(', '))}</div>
-      <div style="margin-top:8px">${(o.order_items||[]).map(i=>`<div>${escapeHtml(i.product_name||i.name||'Product')} × ${Number(i.quantity||1)}</div>`).join('')}</div>
-      <div class="form-row" style="margin-top:10px">
-        <div class="field" style="margin:0">
-          <label>Fulfillment Status</label>
-          <select id="mOrdStatus_${Number(o.id)}">
-            ${['Pending','Processing','Shipped','Delivered','Cancelled'].map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field" style="margin:0">
-          <label>Dispatch / Tracking Note</label>
-          <input id="mOrdNote_${Number(o.id)}" value="${escapeHtml(o.tracking_note||'')}" placeholder="Courier / dispatch note...">
-        </div>
-      </div>
-      <button style="margin-top:10px" onclick="saveMgrOrder(${Number(o.id)})">Save Update</button>
-    </div>`;
-  }).join('');
-}
-
-async function saveMgrOrder(orderId){
-  const status=$('mOrdStatus_'+orderId)?.value;
-  const tracking_note=$('mOrdNote_'+orderId)?.value.trim()||null;
-  const {error}=await db.from('orders').update({status,tracking_note}).eq('id',orderId);
-  if(error){notify('Update failed: '+error.message);return;}
-  notify('Order #'+orderId+' updated');
-  await loadMgrOrders();
-}
-
-async function loadMgrStock(){
-  const {data,error}=await db.from('products').select('id,name,category,price,stock,active').order('stock',{ascending:true});
-  if(error){$('mgrStockList').textContent='Stock error: '+error.message;return;}
-  if(!data?.length){$('mgrStockList').innerHTML='<div class="muted">No products found.</div>';return;}
-  $('mgrStockList').innerHTML=data.map(p=>`
-    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div>
-        <b>#${Number(p.id)} — ${escapeHtml(p.name)}</b> <span class="status">${p.active?'Active':'Inactive'}</span>
-        <div class="muted">Category: ${escapeHtml(p.category||'Clothes')} · Price: ${money(p.price)}</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="mStock_${Number(p.id)}" type="number" min="0" value="${Number(p.stock||0)}" style="width:95px;padding:8px;border:1px solid #d8dee8;border-radius:8px">
-        <button onclick="saveMgrStock(${Number(p.id)})">Update Stock</button>
-      </div>
-    </div>`).join('');
-}
-
-async function saveMgrStock(prodId){
-  const stock=Number($('mStock_'+prodId)?.value);
-  if(!Number.isFinite(stock)||stock<0){notify('Valid stock quantity enter karein');return;}
-  const {error}=await db.from('products').update({stock}).eq('id',prodId);
-  if(error){notify('Stock update failed: '+error.message);return;}
-  notify('Stock updated');
-  await loadMgrStock();
-}
-
-async function loadMgrTickets(){
-  const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
-  if(error){$('mgrTicketsList').textContent='Tickets error: '+error.message;return;}
-  if(!data?.length){$('mgrTicketsList').innerHTML='<div class="muted">No support tickets.</div>';return;}
-  $('mgrTicketsList').innerHTML=data.map(t=>`
-    <div class="panel" style="cursor:pointer" onclick="openMgrTicket(${Number(t.id)})">
-      <b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b> <span class="status">${escapeHtml(t.status||'Pending')}</span>
-      <div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div>
-    </div>`).join('');
-}
-
-async function openMgrTicket(ticketId){
-  activeTicketId=ticketId;
-  const {data:t,error}=await db.from('support_tickets').select('*').eq('id',ticketId).maybeSingle();
-  if(error||!t){notify('Ticket load nahi hua');return;}
-  $('mgrTicketDetail').classList.remove('hidden');
-  $('mgrTicketHeading').textContent=`Ticket #${t.id} — ${t.subject}`;
-  $('mgrTicketStatus').value=t.status||'Pending';
-  await loadMgrTicketMessages(ticketId);
-}
-
-async function loadMgrTicketMessages(ticketId){
-  const {data,error}=await db.from('support_messages').select('*').eq('ticket_id',ticketId).order('created_at',{ascending:true});
-  if(error){$('mgrTicketMessages').textContent=error.message;return;}
-  $('mgrTicketMessages').innerHTML=(data||[]).map(m=>`
-    <div class="msg ${m.sender_role==='customer'?'msg-customer':'msg-staff'}">
-      <b>${escapeHtml(m.sender_role||'Staff')}</b>
-      <div>${escapeHtml(m.message)}</div>
-      <div class="muted" style="font-size:11px;margin-top:4px">${new Date(m.created_at).toLocaleString('en-IN')}</div>
-    </div>`).join('')||'<div class="muted">No messages yet.</div>';
-}
-
-async function updateMgrTicketStatus(){
-  if(!activeTicketId)return;
-  const status=$('mgrTicketStatus').value;
-  const {error}=await db.from('support_tickets').update({status}).eq('id',activeTicketId);
-  if(error){notify('Status update failed: '+error.message);return;}
-  notify('Ticket status updated');
-  await loadMgrTickets();
-}
-
-async function sendMgrReply(e){
-  e.preventDefault();
-  if(!activeTicketId||!mgrUser)return;
-  const message=$('mgrReplyInput').value.trim();
-  if(!message)return;
-  const senderRole=String(mgrProfile?.role||'manager').toLowerCase()==='admin'?'admin':'manager';
-  const {error}=await db.from('support_messages').insert({
-    ticket_id:activeTicketId,
-    user_id:mgrUser.id,
-    sender_role:senderRole,
-    message
-  });
-  if(error){notify('Reply failed: '+error.message);return;}
-  $('mgrReplyInput').value='';
-  await loadMgrTicketMessages(activeTicketId);
-  notify('Reply sent');
-}
-
-db.auth.onAuthStateChange((event)=>{
-  if(event==='SIGNED_OUT')showMgrLogin();
-});
-
-(async function initMgr(){
-  try{
-    const ok=await verifyMgrSession();
-    if(ok)await refreshMgrAll();
-  }catch(err){
-    showMgrLogin(err.message||'Session check failed');
-  }
+function table(headers,data){$('thead').innerHTML='<tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>';$('tbody').innerHTML=data.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="8">No records found.</td></tr>';}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function metric(label,value){return '<div class="metric"><span class="muted">'+label+'</span><b>'+esc(value)+'</b></div>';}
+async function loadDepartment(){ $('metrics').innerHTML='';$('tools').innerHTML='';$('notice').textContent='';dataStatus('Loading…');
+ if(dept==='product'){let q=await db.from('products').select('id,name,category,price,stock,active').order('created_at',{ascending:false}).limit(100);if(q.error)return dataStatus(q.error.message,'error');rows=q.data||[];$('metrics').innerHTML=metric('Products',rows.length)+metric('Active',rows.filter(x=>x.active).length)+metric('Low stock',rows.filter(x=>x.stock<=5).length);$('dataTitle').textContent='Product catalogue';$('tools').innerHTML='<p class="muted">Catalog records shown. Product creation/edit form is not included in this portal version.</p>';table(['ID','Product','Category','Price','Stock','Active'],rows.map(x=>[x.id,x.name,x.category,x.price,x.stock,x.active?'Yes':'No']));}
+ else if(['order','delivery','payment','finance'].includes(dept)){let q=await db.from('orders').select('id,customer_name,phone,total,payment_method,status,tracking_note,created_at').order('created_at',{ascending:false}).limit(100);if(q.error)return dataStatus(q.error.message,'error');rows=q.data||[];$('metrics').innerHTML=metric('Orders visible',rows.length)+metric('Order value',rows.reduce((s,x)=>s+Number(x.total||0),0).toFixed(2));$('dataTitle').textContent=dept==='delivery'?'Delivery queue':dept==='payment'?'Payment overview':dept==='finance'?'Finance overview':'Order queue';if(dept==='delivery')$('tools').innerHTML='<form id="updateForm" class="grid"><div class="field"><label>Order ID</label><input id="rowId" type="number" required></div><div class="field"><label>Status</label><select id="newStatus"><option>Order Placed</option><option>Processing</option><option>Shipped</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div><div class="field"><label>Tracking note</label><input id="tracking" placeholder="Tracking update"></div><div class="field"><label>&nbsp;</label><button>Save delivery update</button></div></form>';
+ if(dept==='order')$('tools').innerHTML='<form id="updateForm" class="grid"><div class="field"><label>Order ID</label><input id="rowId" type="number" required></div><div class="field"><label>Status</label><select id="newStatus"><option>Processing</option><option>Shipped</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div><div class="field"><label>&nbsp;</label><button>Update order</button></div></form>';
+ if(dept==='payment'||dept==='finance')$('notice').textContent='Read-only view: supplied database schema has no payment transaction, refund, settlement, expense or profit-cost ledger. Amounts below are order totals, not verified profit.';
+ table(['Order ID','Customer','Phone','Total','Payment','Status','Tracking'],rows.map(x=>[x.id,x.customer_name,x.phone,x.total,x.payment_method,x.status,x.tracking_note]));$('updateForm')?.addEventListener('submit',updateOrder);
+ }
+ else if(dept==='support'){let q=await db.from('support_tickets').select('id,user_id,subject,category,status,created_at').order('created_at',{ascending:false}).limit(100);if(q.error)return dataStatus(q.error.message,'error');rows=q.data||[];$('metrics').innerHTML=metric('Tickets',rows.length)+metric('Pending',rows.filter(x=>x.status==='Pending').length);$('dataTitle').textContent='Customer support tickets';table(['Ticket ID','Customer ID','Subject','Category','Status'],rows.map(x=>[x.id,x.user_id,x.subject,x.category,x.status]));$('notice').textContent='Ticket viewing enabled. Reply UI requires confirming the existing support_messages policy and message workflow before enabling writes.';}
+ else if(dept==='marketing'){let q=await db.from('coupons').select('id,code,discount,active,created_at').order('created_at',{ascending:false});if(q.error)return dataStatus(q.error.message,'error');rows=q.data||[];$('metrics').innerHTML=metric('Coupons',rows.length)+metric('Active',rows.filter(x=>x.active).length);$('dataTitle').textContent='Coupons';table(['ID','Code','Discount','Active'],rows.map(x=>[x.id,x.code,x.discount,x.active?'Yes':'No']));$('notice').textContent='Coupon listing enabled. Create/edit controls can be enabled after checking the live coupon constraints.';}
+ else { $('metrics').innerHTML=metric('Department','Seller operations');$('dataTitle').textContent='Seller workspace';$('notice').textContent='Seller management is pending because the supplied database schema does not contain seller accounts, seller profiles, seller products ownership, or seller approval tables.';table(['Capability'],[['Requires seller schema and ownership rules']]);}
+ dataStatus('Loaded '+rows.length+' records.');}
+async function updateOrder(e){e.preventDefault();const id=Number($('rowId').value);const patch={status:$('newStatus').value,updated_at:new Date().toISOString()};if(dept==='delivery')patch.tracking_note=$('tracking').value.trim();const {error}=await db.from('orders').update(patch).eq('id',id);if(error)return dataStatus(error.message,'error');dataStatus('Order updated.');await loadDepartment();}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;const {error}=await db.auth.signInWithPassword({email:$('email').value.trim().toLowerCase(),password:$('password').value});$('loginBtn').disabled=false;if(error)return status(error.message,'error');await verify();});
+$('forgotPasswordBtn').addEventListener('click',async()=>{const email=$('email').value.trim().toLowerCase();if(!email){status('Pehle Email field mein manager email likho.','error');$('email').focus();return;}const redirectTo=location.origin+location.pathname+'?flow=recovery';const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});if(error){status('Reset email send nahi hua: '+error.message,'error');return;}status('Password reset email sent. Email ka latest link isi browser mein kholo.','success');});
+$('setPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.auth.updateUser({password:$('newPassword').value});if(error)return status(error.message,'error');status('Password saved. Checking manager account…','success');await verify();});
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload();};$('refreshBtn').onclick=loadDepartment;
+function authParam(name){const search=new URLSearchParams(location.search);const hashText=location.hash.startsWith('#')?location.hash.slice(1):location.hash;const hash=new URLSearchParams(hashText);return search.get(name)||hash.get(name)||'';}
+function showPasswordForm(kind){$('workspace').classList.add('hidden');$('authCard').classList.remove('hidden');$('loginForm').classList.add('hidden');$('setPasswordForm').classList.remove('hidden');$('passwordHeading').textContent=kind==='recovery'?'Reset your password':'Set your password';status(kind==='recovery'?'Password reset link verified. Choose a new password.':'Invitation session detected. Choose a password to finish setup.','success');}
+db.auth.onAuthStateChange((event, session)=>{if(event==='PASSWORD_RECOVERY'){showPasswordForm('recovery');}});
+(async()=>{
+ const {data:{session},error}=await db.auth.getSession();
+ if(error){status('Could not read login session: '+error.message,'error');return;}
+ const authType=String(authParam('type')).toLowerCase();
+ const flow=String(authParam('flow')).toLowerCase();
+ const hasAuthCode=!!authParam('code');
+ const inviteCallback=authType==='invite';
+ const recoveryCallback=authType==='recovery';
+ if(session&&(recoveryCallback||flow==='recovery')){showPasswordForm('recovery');return;}
+ if(session&&(inviteCallback||(hasAuthCode&&!authType))){showPasswordForm('invite');return;}
+ if(session)await verify();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
