@@ -683,7 +683,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div>
 <div class="admin-cards">
 <div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Estimated Profit (Delivered)</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
 <div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
@@ -846,19 +846,7 @@ const adminRoute=adminPath==='/admin'||adminPath==='/admin.html';
 
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
-// Cart is isolated per signed-in customer. The old shared cart key is discarded to prevent cross-account leakage.
-localStorage.removeItem('nkmart_cart');
-function cartStorageKey(userId){return userId?'supermart_cart_user_'+userId:'supermart_cart_guest';}
-let cart=JSON.parse(localStorage.getItem(cartStorageKey(null))||'[]');
-function switchCartOwner(nextUser){
-  const oldId=currentUser?.id||null;
-  const nextId=nextUser?.id||null;
-  if(oldId===nextId)return;
-  localStorage.setItem(cartStorageKey(oldId),JSON.stringify(cart||[]));
-  cart=JSON.parse(localStorage.getItem(cartStorageKey(nextId))||'[]');
-  currentUser=nextUser||null;
-  if(typeof renderCart==='function')renderCart();
-}
+let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -923,9 +911,11 @@ const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
 if((currentUser?.id||null)!==(user?.id||null)){
-authGeneration++;ordersGeneration++;profileGeneration++;
+authGeneration++;
+ordersGeneration++;
+profileGeneration++;
+currentUser=user;
 currentProfile=null;
-switchCartOwner(user);
 }
 return user;
 }
@@ -1090,7 +1080,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem(cartStorageKey(currentUser?.id||null),JSON.stringify(cart));
+localStorage.setItem('nkmart_cart',JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -1891,16 +1881,18 @@ if(ordersResult.error||productsResult.error){
  return;
 }
 const orders=ordersResult.data||[];
-const deliveredOrders=orders.filter(o=>String(o.status||'').trim().toLowerCase()==='delivered');
-const totalSales=deliveredOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-const profitDataComplete=deliveredOrders.every(o=>Array.isArray(o.order_items)&&o.order_items.length>0&&o.order_items.every(item=>Number.isFinite(Number(item.cost_price))&&Number(item.cost_price)>0));
-const netProfit=profitDataComplete?deliveredOrders.reduce((sum,o)=>{
- const costTotal=o.order_items.reduce((itemSum,item)=>itemSum+(Number(item.cost_price)*Number(item.quantity||0)),0);
+const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
+const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
+const netProfit=activeOrders.reduce((sum,o)=>{
+ const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
+  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
+ },0);
+ // Use the final order total so coupon discounts are reflected in realized profit.
  return sum+Number(o.total||0)-costTotal;
-},0):null;
+},0);
 const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
 $('statSales').textContent=money(totalSales);
-$('statProfit').textContent=netProfit===null?'Unavailable':money(netProfit);
+$('statProfit').textContent=money(netProfit);
 $('statOrders').textContent=orders.length;
 $('statLowStock').textContent=lowStock;
 await loadAdminRecentOrders();
@@ -1921,7 +1913,7 @@ $('adminRecentOrders').innerHTML=`<table class="admin-table">
 /* ADMIN PRODUCTS */
 async function loadAdminProducts(){
 if(!await requireAdmin())return;
-const {data,error}=await db.from('products').select('*').eq('category','Clothes').order('created_at',{ascending:false});
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('category','Clothes').order('created_at',{ascending:false});
 if(error){$('adminProductList').textContent=error.message;return;}
 $('adminProductList').innerHTML=`<table class="admin-table">
 <thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
@@ -1937,8 +1929,12 @@ $('productForm').reset();$('editProductId').value='';$('saveProductBtn').textCon
 }
 async function editProduct(id){
 if(!await requireAdmin())return;
-const {data,error}=await db.from('products').select('*').eq('id',id).single();
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('id',id).single();
 if(error||!data){notify(error?.message||'Product not found');return;}
+const {data:costRows,error:costError}=await db.rpc('admin_get_product_costs');
+if(costError){notify('Product cost load nahi hua: '+costError.message);return;}
+const costRow=(costRows||[]).find(row=>String(row.product_id)===String(id));
+$('pCostPrice').value=costRow?.cost_price??0;
 $('editProductId').value=data.id;
 $('pName').value=data.name||'';
 $('pCategory').value=data.category||'';
@@ -2136,7 +2132,6 @@ const newId=newUser?.id||null;
 if(oldId!==newId){
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
-switchCartOwner(newUser);
 }
 currentUser=newUser;
 updateAccountButton();
