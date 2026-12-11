@@ -863,6 +863,25 @@ let pendingSignupEmail=null;
 let authGeneration=0,ordersGeneration=0,profileGeneration=0;
 let customerSelectedTicket=null,adminSelectedTicket=null;
 
+// Keep the in-memory cart synchronized with the authenticated account.
+// Every auth transition (including getSession races) must pass through this function.
+function setAuthenticatedUser(user){
+  const oldId=currentUser?.id||null;
+  const newId=user?.id||null;
+  if(oldId!==newId){
+    authGeneration++;
+    ordersGeneration++;
+    profileGeneration++;
+    currentProfile=null;
+    cart=readCartForUser(newId);
+    appliedCoupon=null;
+    renderCart();
+  }
+  currentUser=user||null;
+  return currentUser;
+}
+
+
 if(adminRoute)document.body.classList.add('admin-route');
 
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -920,13 +939,7 @@ async function getFreshUser(){
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
-if((currentUser?.id||null)!==(user?.id||null)){
-authGeneration++;
-ordersGeneration++;
-profileGeneration++;
-currentUser=user;
-currentProfile=null;
-}
+setAuthenticatedUser(user);
 return user;
 }
 
@@ -1031,7 +1044,7 @@ if(!user)throw new Error('Login session nahi mila.');
 await loadProfile(user.id);
 if(currentProfile?.role!=='admin'){
 await db.auth.signOut();
-currentUser=null;
+setAuthenticatedUser(null);
 currentProfile=null;
 throw new Error('Access denied. Ye account Admin nahi hai.');
 }
@@ -1105,7 +1118,7 @@ if(user)await loadProfile(user.id);
 updateAccountButton();
 }catch(error){
 console.error(error);
-currentUser=null;
+setAuthenticatedUser(null);
 currentProfile=null;
 updateAccountButton();
 }
@@ -1419,7 +1432,7 @@ finally{btn.disabled=false;}
 async function signOut(){
 try{
 await db.auth.signOut();
-currentUser=null;currentProfile=null;
+setAuthenticatedUser(null);currentProfile=null;
 authGeneration++;profileGeneration++;ordersGeneration++;
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
 updateAccountButton();
@@ -2137,17 +2150,7 @@ $('passwordRecoveryForm').addEventListener('submit',async e=>{
 db.auth.onAuthStateChange((event,session)=>{
 if(event==='PASSWORD_RECOVERY'){openModal('passwordRecoveryModal');}
 const newUser=session?.user||null;
-const oldId=currentUser?.id||null;
-const newId=newUser?.id||null;
-if(oldId!==newId){
-authGeneration++;ordersGeneration++;profileGeneration++;
-currentProfile=null;
-// Switch cart immediately whenever the authenticated account changes.
-cart=readCartForUser(newId);
-appliedCoupon=null;
-renderCart();
-}
-currentUser=newUser;
+setAuthenticatedUser(newUser);
 updateAccountButton();
 if(newUser){
 const userId=newUser.id;
