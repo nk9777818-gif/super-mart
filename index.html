@@ -849,7 +849,17 @@ const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
-let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+// Cart storage is isolated per signed-in account. The old shared cart is discarded
+// because it cannot be safely attributed to a specific customer.
+localStorage.removeItem('nkmart_cart');
+function cartStorageKey(userId=currentUser?.id){return 'supermart_cart_v2_'+(userId||'guest');}
+function readCartForUser(userId){
+  try{
+    const saved=JSON.parse(localStorage.getItem(cartStorageKey(userId))||'[]');
+    return Array.isArray(saved)?saved:[];
+  }catch(_){return [];}
+}
+let cart=readCartForUser(null);
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -1083,7 +1093,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+localStorage.setItem(cartStorageKey(),JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -2074,6 +2084,10 @@ const newId=newUser?.id||null;
 if(oldId!==newId){
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
+// Switch cart immediately whenever the authenticated account changes.
+cart=readCartForUser(newId);
+appliedCoupon=null;
+renderCart();
 }
 currentUser=newUser;
 updateAccountButton();
