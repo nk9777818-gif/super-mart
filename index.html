@@ -333,6 +333,18 @@ button:hover{filter:brightness(.97)}
 .product.selected .pic,.product.is-selected .pic,.product:focus-within .pic{background:#fff!important}
 .product.selected .pic img,.product.is-selected .pic img,.product:focus-within .pic img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
 
+
+/* Clear, readable header brand: vector cart + wordmark (no tiny transparent PNG). */
+.brand-logo{display:flex;align-items:center;gap:9px;min-width:150px;text-decoration:none;line-height:1;flex:0 0 auto}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#168bff,#0756b5);border:1px solid #7dd3fc;box-shadow:0 4px 14px #0003}
+.brand-mark svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.brand-mark svg circle{fill:#38bdf8;stroke:#fff;stroke-width:2}
+.brand-word{display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+.brand-word strong{font-size:clamp(17px,2vw,22px);font-weight:950;letter-spacing:-.8px;color:#fff}
+.brand-word em{font-style:normal;color:#38bdf8}
+.brand-word small{font-size:8px;letter-spacing:1.4px;font-weight:800;color:#c6e6ff}
+@media(max-width:700px){.brand-logo{min-width:0;gap:7px}.brand-mark{width:38px;height:38px;border-radius:10px}.brand-mark svg{width:27px;height:27px}.brand-word strong{font-size:17px}.brand-word small{font-size:7px;letter-spacing:1px}.top{gap:9px}}
+
 </style>
 </head>
 <body>
@@ -351,7 +363,10 @@ button:hover{filter:brightness(.97)}
 </div>
 
 <header class="top">
-<a class="brand-logo" href="/" aria-label="SUPER MART home"><img src="/logo.png?v=20261207" alt="SUPER MART shopping cart logo" width="1200" height="365"></a>
+<a class="brand-logo" href="/" aria-label="SUPER MART home">
+  <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><path d="M7 10h7l6 30h29l8-22H18"/><path d="M22 25h30M25 33h24"/><circle cx="26" cy="49" r="4"/><circle cx="47" cy="49" r="4"/></svg></span>
+  <span class="brand-word"><strong>SUPER <em>MART</em></strong><small>SHOP SMART · LIVE BETTER</small></span>
+</a>
 <div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">
@@ -838,17 +853,38 @@ updateAccountButton();
 }
 }
 async function loadProducts(){
-$('productGrid').innerHTML='<div class="empty">Connecting to SUPER MART...</div>';
-try{
-const {data,error}=await withTimeout(db.from('products').select('id, name, category, price, old_price, description, image_url, emoji, stock, active, created_at, subcategory, brand, discount_price, images, rating, specifications').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false}), 'Products request');
-if(error)throw error;
-products=data||[];
-console.info('SUPER MART Supabase connection successful. Products:',products.length);
-renderProducts();
-}catch(error){
-console.error('SUPER MART Supabase connection failed:',error);
-$('productGrid').innerHTML='<div class="empty">Supabase se connection nahi ho paya: '+escapeHtml(error.message||'Unknown error')+'. Project URL, publishable key aur Products table ki public SELECT policy check karein.</div>';
-}
+ const grid=$('productGrid');
+ if(!grid)return;
+ grid.innerHTML='<div class="empty">Connecting to SUPER MART...<br><small>Products load ho rahe hain.</small></div>';
+ try{
+   let data=null, error=null;
+   // Use the table's actual available columns instead of assuming every optional
+   // product column exists. Keep active products only for the public catalogue.
+   try{
+     const result=await withTimeout(
+       db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),
+       'Products request',15000
+     );
+     data=result.data; error=result.error;
+   }catch(firstError){
+     console.warn('SUPER MART primary product query failed; trying schema-safe fallback:',firstError);
+     const fallback=await withTimeout(db.from('products').select('*'),'Products fallback request',15000);
+     data=fallback.data; error=fallback.error;
+   }
+   if(error)throw error;
+   products=(Array.isArray(data)?data:[]).filter(p=>p && p.active!==false && String(p.active).toLowerCase()!=='false');
+   console.info('SUPER MART products loaded:',products.length);
+   renderProducts();
+   if(!products.length){
+     grid.innerHTML='<div class="empty">Abhi koi active product available nahi hai. Admin Panel mein product ka Active status check karein.</div>';
+   }
+ }catch(error){
+   console.error('SUPER MART product fetch failed:',error);
+   const message=error?.message||'Unknown error';
+   const code=error?.code?(' · Code: '+error.code):'';
+   const hint=error?.hint?('<br><small>Hint: '+escapeHtml(error.hint)+'</small>'):'';
+   grid.innerHTML='<div class="empty"><b>Products load nahi ho paaye.</b><br><small>'+escapeHtml(message+code)+'</small>'+hint+'<br><button type="button" onclick="loadProducts()" style="margin-top:12px">Retry Products</button></div>';
+ }
 }
 async function loadCategories(){
  categories=[{name:'Clothes'}];
@@ -892,7 +928,7 @@ function renderProducts(){
 const q=$('searchInput').value.trim().toLowerCase();
 const cat=$('categoryFilter').value;
 const sort=$('sortFilter').value;
-let list=products.filter(p=>p.category==='Clothes'&&(cat==='all'||cat==='Clothes')&&(!q||[p.name,p.category,p.description].join(' ').toLowerCase().includes(q)));
+let list=products.filter(p=>(p.active!==false)&&(!q||[p.name,p.category,p.description,p.subcategory,p.brand].join(' ').toLowerCase().includes(q)));
 if(sort==='low')list.sort((a,b)=>a.price-b.price);
 if(sort==='high')list.sort((a,b)=>b.price-a.price);
 if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
@@ -1847,6 +1883,15 @@ const productTask=(async()=>{await loadCategories();await loadProducts();})();
 const backgroundTasks=Promise.allSettled([loadSession(),applyPublicStoreMode()]);
 await Promise.allSettled([productTask,backgroundTasks]);
 }
+
+// If a browser stalls a network request without settling the SDK promise, expose a retry.
+window.setTimeout(()=>{
+ const grid=$('productGrid');
+ if(grid && /^(Loading products|Connecting to SUPER MART)/i.test(grid.textContent.trim())){
+   grid.innerHTML='<div class="empty"><b>Product loading slow ho raha hai.</b><br><small>Internet ya Supabase response delay ho raha hai.</small><br><button type="button" onclick="loadProducts()" style="margin-top:12px">Retry Products</button></div>';
+ }
+},20000);
+
 init().catch(error=>{
  console.error('SUPER MART storefront initialization failed:',error);
  const grid=$('productGrid');
