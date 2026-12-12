@@ -1828,12 +1828,11 @@ async function applyPublicStoreMode(){
   gate.style.display='grid';
   return false;
  }catch(error){
-  console.error('SUPER MART store mode check failed:',error);
-  hideStore();
-  $('storeGateTitle').textContent='Connection issue';
-  $('storeGateMessage').textContent='SUPER MART se secure connection nahi ho pa raha. Internet connection check karke thodi der baad dobara try karein.';
-  gate.style.display='grid';
-  return false;
+  // Store-mode settings must never block the public catalogue if this optional
+  // settings read is unavailable (for example, due to an RLS policy).
+  console.error('SUPER MART store mode check failed; allowing public storefront:',error);
+  gate.style.display='none';
+  return true;
  }
 }
 
