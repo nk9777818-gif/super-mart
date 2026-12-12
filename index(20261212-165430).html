@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// Send the legacy admin route to the standalone Amazon-style admin panel.
+if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+  window.location.replace('/admin.html' + window.location.search + window.location.hash);
+}
+</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
+<meta name="theme-color" content="#071638">
+<meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SUPER MART">
+<meta property="og:title" content="SUPER MART | Online Shopping">
+<meta property="og:description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery and free delivery in Noida.">
+<meta property="og:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SUPER MART | Online Shopping">
+<meta name="twitter:description" content="Shop smart at SUPER MART. Clothing essentials with Cash on Delivery.">
+<meta name="twitter:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<script type="application/ld+json">{
+  "@context":"https://schema.org",
+  "@type":"OnlineStore",
+  "name":"SUPER MART",
+  "url":"https://super-mart-cgw2.onrender.com/",
+  "logo":"https://super-mart-cgw2.onrender.com/favicon.png?v=20261207",
+  "image":"https://super-mart-cgw2.onrender.com/logo.png?v=20261207"
+}</script>
+<title>SUPER MART | Online Shopping</title>
+<meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-LYTGMNSWYT');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{--dark:#131921;--nav:#232f3e;--orange:#ff9900;--bg:#eaeded;--white:#fff;--muted:#667085;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#17202a}
+body.modal-scroll-locked{overflow:hidden;overscroll-behavior:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;background:var(--orange);color:#111;font-weight:700}
+button:disabled{opacity:.55;cursor:not-allowed}
+.top{background:var(--dark);color:white;padding:13px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;white-space:nowrap}
+.logo span{color:var(--orange)}
+.brand-logo{display:flex;align-items:center;flex:0 0 auto;line-height:0}
+.brand-logo img{display:block;width:clamp(165px,19vw,245px);height:auto;max-height:62px;object-fit:contain}
+@media(max-width:700px){.brand-logo img{width:170px;max-height:48px}}
+.search{display:flex;flex:1;min-width:210px}
+.search input{width:100%;padding:12px;border:0;border-radius:7px 0 0 7px}
+.search button{border-radius:0 7px 7px 0}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top-actions button{background:transparent;color:white;border:1px solid #667085}
+.nav{background:var(--nav);color:white;padding:10px 4%;display:flex;gap:18px;overflow:auto;white-space:nowrap}
+.nav a{color:white;text-decoration:none;cursor:pointer}
+.hero{margin:16px auto;max-width:1400px;padding:28px 5%;background:linear-gradient(110deg,#172536,#354b61);color:white;border-radius:10px}
+.hero h1{margin:0 0 8px;font-size:clamp(25px,4vw,42px)}
+.hero p{color:#e6e9ed}
+.wrap{max-width:1400px;margin:0 auto;padding:0 16px 35px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters select{padding:9px;border:1px solid #ccd1d8;border-radius:7px;background:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.product{background:white;border-radius:9px;padding:13px;box-shadow:0 1px 4px #00000012;display:flex;flex-direction:column;min-width:0}
+.product .pic{height:155px;background:#f6f7f8;border-radius:7px;display:grid;place-items:center;overflow:hidden;font-size:65px}
+.product img{width:100%;height:100%;object-fit:contain}
+.product h3{font-size:16px;margin:11px 0 6px}
+.muted{color:var(--muted);font-size:13px}
+.price{font-size:19px;font-weight:800;margin:8px 0}
+.old{color:#777;text-decoration:line-through;font-size:13px;margin-left:6px}
+.product .actions{display:flex;gap:7px;margin-top:auto}
+.product .actions button{flex:1;padding:9px 5px}
+.secondary{background:#e8edf2;color:#17202a}
+.danger{background:#c62828;color:white}
+.panel{background:white;border-radius:10px;padding:17px;margin:16px 0}
+.empty{text-align:center;padding:35px;background:white;border-radius:10px;color:#667085}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:14px}
+.modal-backdrop.show{display:flex}
+.modal{background:white;width:min(560px,100%);max-height:calc(100dvh - 28px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-radius:12px;padding:19px}
+.modal.wide{width:min(1100px,100%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h2{margin:0}
+.close{background:#edf0f3;padding:7px 11px}
+.field{margin:11px 0}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd2d9;border-radius:7px;background:white}
+.field textarea{min-height:75px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{padding:10px;background:#fff6df;border-radius:7px;font-size:13px;margin:10px 0}
+.total-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
+.hidden{display:none!important}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:var(--nav);color:white}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;background:white;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e7e9ec;vertical-align:top}
+th{background:#f2f4f6}
+.status{padding:4px 8px;border-radius:20px;background:#e8f5e9;color:#176b31;font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17202a;color:white;padding:12px 18px;border-radius:8px;z-index:150;display:none;max-width:92%;text-align:center}
+.toast.show{display:block}
+.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
+.qty{display:flex;gap:7px;align-items:center}
+.qty button{padding:5px 9px}
+.footer{background:var(--dark);color:#ddd;text-align:center;padding:24px;margin-top:25px}
+.delivery-pill{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap}
+.delivery-pill input{width:88px;padding:7px;border-radius:5px;border:1px solid #667085}
+.wish-btn{background:#fff0f0!important;color:#b42318!important;min-width:42px}
+.mobile-bottom{display:none}
+@media(max-width:700px){.top{gap:9px;padding:10px}.logo{font-size:20px}.top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.top-actions button{font-size:11px;padding:8px 4px}.delivery-pill{order:3}.mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#131921;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0003}.mobile-bottom button{background:transparent;color:#fff;padding:6px 9px;font-size:11px}.footer{padding-bottom:85px}#aiChatButton{bottom:78px}}
+.footer a{color:var(--orange);margin:8px;text-decoration:none}
+
+/* AI SUPPORT */
+#aiChatButton{position:fixed;right:18px;bottom:82px;z-index:100;border-radius:50px;padding:14px 19px;background:#ff9900;color:#111;box-shadow:0 3px 12px #0004}
+#aiChatBox{display:none;position:fixed;right:15px;bottom:145px;width:min(360px,calc(100% - 30px));height:470px;max-height:75vh;background:white;border-radius:13px;box-shadow:0 5px 25px #0004;z-index:101;overflow:hidden}
+#aiChatBox.open{display:flex;flex-direction:column}
+.aiChatHeader{background:#131921;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.aiChatHeader button{background:transparent;color:white}
+#aiChatMessages{flex:1;overflow-y:auto;padding:12px;background:#f4f6f8}
+.aiMessage{padding:10px 12px;margin:8px 0;border-radius:10px;max-width:85%;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.aiUser{background:#ffe2ad;margin-left:auto}
+.aiBot{background:white;border:1px solid #e5e7eb;margin-right:auto}
+.aiChatInput{display:flex;gap:7px;padding:10px;border-top:1px solid #ddd}
+.aiChatInput input{flex:1;min-width:0;padding:11px;border:1px solid #ccc;border-radius:7px}
+
+/* SUPPORT TICKETS */
+.support-ticket{background:#fff;border:1px solid #e4e7ec;padding:12px;border-radius:9px;margin:9px 0;cursor:pointer}
+.support-ticket:hover{background:#fff8e8}
+.support-chat{height:300px;overflow-y:auto;background:#f2f4f7;padding:12px;border-radius:9px;margin:12px 0}
+.support-msg{padding:10px 12px;border-radius:10px;margin:8px 0;max-width:85%;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
+.support-customer{background:#ffe2ad;margin-left:auto}
+.support-admin{background:white;border:1px solid #ddd;margin-right:auto}
+.support-meta{font-size:11px;color:#667085;margin-top:5px}
+.support-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff0c2;color:#805400;font-size:11px}
+.support-status.resolved{background:#dcfce7;color:#166534}
+.support-status.inprogress{background:#dbeafe;color:#1d4ed8}
+.support-admin-grid{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,1.5fr);gap:14px}
+.support-list{max-height:500px;overflow:auto}
+.support-compose{display:flex;gap:8px;align-items:flex-end}
+.support-compose textarea{flex:1;min-height:45px;max-height:120px;padding:10px;border:1px solid #ccd1d8;border-radius:7px}
+.support-compose button{height:45px}
+.support-chat-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.support-chat-head select{padding:8px;border:1px solid #ccd1d8;border-radius:7px}
+
+@media(max-width:760px){
+.admin-layout{grid-template-columns:1fr}
+.admin-sidebar{padding:10px}
+.admin-brand{display:none}
+.admin-menu{flex-direction:row;overflow-x:auto;padding-bottom:5px}
+.admin-menu button{white-space:nowrap}
+.admin-main{padding:12px}
+.admin-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.support-admin-grid{grid-template-columns:1fr}
+.support-list{max-height:220px}
+}
+@media(max-width:600px){
+.top{gap:10px}.top-actions{width:100%}.top-actions button{flex:1}
+.hero{margin:10px}.form-row{grid-template-columns:1fr}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.product{padding:9px}.product .pic{height:125px}
+.product .actions{flex-direction:column}
+.wrap{padding:0 10px 25px}
+.cart-line{grid-template-columns:1fr auto}
+.cart-line .line-total{grid-column:1/-1;text-align:right}
+.admin-login-card{padding:22px}
+}
+
+.store-gate{display:none;min-height:70vh;place-items:center;padding:24px;background:#f3f6fa}
+.store-gate-card{width:min(560px,100%);background:#fff;border-radius:14px;padding:30px;text-align:center;box-shadow:0 8px 30px #00000012}
+.store-gate-card h1{color:#232f3e}.store-gate-card p{color:#667085;line-height:1.6}
+
+.service-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 25px}
+.service-strip>div{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:14px;background:#fff;border:1px solid #e7ebf1;border-radius:12px}
+.service-strip span{grid-row:1/3;font-size:23px}
+.service-strip b{font-size:13px;color:#1c293b}
+.service-strip small{font-size:11px;color:#7b8797;margin-top:3px}
+@media(max-width:700px){.service-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 20px}.service-strip>div{padding:10px;grid-template-columns:29px 1fr;column-gap:7px}.service-strip span{font-size:19px}.service-strip b{font-size:11px}.service-strip small{font-size:10px}}
+/* ===== SUPER MART premium storefront refresh (visual layer only) ===== */
+:root{
+ --dark:#101b2d;--nav:#1c2d45;--orange:#f4b323;--bg:#f4f6fa;
+ --ink:#172338;--muted:#66758a;--line:#e6eaf0;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f6fa}
+.top{position:sticky;top:0;z-index:15;padding:13px clamp(14px,4vw,58px);gap:16px;background:linear-gradient(105deg,#101b2d,#172941);box-shadow:0 5px 20px #101b2d20}
+.logo{font-size:25px;letter-spacing:-.8px;text-shadow:0 2px 12px #f4b32322}
+.logo span,.admin-brand span,.admin-login-logo span{color:#ffc247}
+.search{background:#fff;border-radius:9px;overflow:hidden;box-shadow:0 2px 10px #00000018}
+.search input{padding:13px 15px;outline:none;min-width:0}
+.search input:focus{box-shadow:inset 0 0 0 2px #f4b323}
+.search button{border-radius:0;background:#f4b323;padding-inline:20px}
+.top-actions{gap:7px}
+.top-actions button{border-color:#53647a;border-radius:8px;transition:.2s}
+.top-actions button:hover{background:#fff;color:#172338}
+.nav{padding:11px clamp(14px,4vw,58px);gap:25px;background:#1c2d45;box-shadow:0 2px 7px #0000000d}
+.nav a{font-size:13px;font-weight:650;color:#eaf0f7;transition:color .2s}
+.nav a:hover{color:#ffc247}
+.hero{position:relative;isolation:isolate;overflow:hidden;max-width:1320px;margin:24px auto 18px;padding:clamp(28px,5vw,62px);min-height:245px;border-radius:22px;background:radial-gradient(circle at 82% 18%,#f4b32335,transparent 27%),linear-gradient(115deg,#101b2d 0%,#1c3553 62%,#34516e 100%);box-shadow:0 18px 45px #182b441c}
+.hero:after{content:"SM";position:absolute;z-index:-1;right:7%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:clamp(110px,21vw,245px);font-weight:950;letter-spacing:-.12em;color:#ffffff0c;line-height:1}
+.hero h1{max-width:650px;font-size:clamp(29px,4.5vw,52px);line-height:1.08;letter-spacing:-1.6px;margin:0 0 13px}
+.hero p{max-width:520px;font-size:15px;line-height:1.7;color:#d7e1ed;margin:0 0 22px}
+.hero button{background:#ffc247;color:#172338;border-radius:9px;padding:13px 22px;box-shadow:0 7px 18px #0002;transition:transform .2s,box-shadow .2s}
+.hero button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.wrap{max-width:1320px;padding:0 22px 45px}
+.section-head{margin:27px 0 16px}
+.section-head h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.6px;margin:0}
+.filters select{border:1px solid #dce2ea;border-radius:9px;padding:10px 13px;color:#344054}
+.grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:17px}
+.product{position:relative;border:1px solid #e8ecf2;border-radius:15px;padding:13px;background:#fff;box-shadow:0 4px 16px #17233809;transition:transform .22s,box-shadow .22s,border-color .22s}
+.product:hover{transform:translateY(-4px);box-shadow:0 13px 30px #17233816;border-color:#d8dee8}
+.product .pic{height:205px;background:linear-gradient(145deg,#f7f8fa,#eef2f6);border-radius:11px;cursor:pointer}
+.product img{transition:transform .35s}
+.product:hover .pic img{transform:scale(1.045)}
+.product h3{font-size:15px;line-height:1.4;min-height:42px;margin:10px 0 4px;color:#1c293b}
+.product .price{font-size:20px;color:#172338;margin:9px 0}
+.product .old{font-weight:500;color:#98a2b3}
+.product .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.product .actions button{border-radius:8px;padding:10px 6px;font-size:12px}
+.product .actions button:first-child{background:#eaf0f7;color:#172338}
+.product .actions button:nth-child(2){background:#f4b323;color:#172338}
+.product .actions button:nth-child(3){background:#f3f5f8;color:#344054}
+.product .actions button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.product .actions .wish-btn{min-width:0;background:#fff1f1!important;color:#c0394b!important}
+.panel,.empty{border:1px solid #e7ebf1;border-radius:14px;box-shadow:0 4px 16px #17233808}
+.modal-backdrop{backdrop-filter:blur(5px);background:#0b1424a8}
+.modal{border:1px solid #e8ecf2;border-radius:17px;box-shadow:0 25px 80px #08111f40;padding:22px}
+.modal-head{padding-bottom:12px;border-bottom:1px solid #edf0f4}
+.modal-head h2{font-size:21px;letter-spacing:-.4px}
+.field input,.field textarea,.field select{border-color:#d8dee8;border-radius:9px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #f4b32366;border-color:#e6a719}
+button{border-radius:9px;transition:filter .18s,transform .18s}
+button:hover{filter:brightness(.97)}
+.footer{background:linear-gradient(110deg,#101b2d,#1c2d45);padding:32px 20px;color:#d7e1ed}
+.footer a{color:#ffc247}
+.mobile-bottom{border-top:1px solid #ffffff1c}
+#aiChatButton{background:#f4b323;color:#172338;box-shadow:0 8px 24px #17233835}
+#aiChatBox{border:1px solid #e6eaf0;box-shadow:0 20px 55px #101b2d30;border-radius:16px}
+@media(max-width:700px){
+ .top{position:relative;padding:12px;gap:10px}
+ .top .search{order:3;flex-basis:100%}
+ .top-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav{gap:20px;padding:10px 14px}
+ .hero{margin:12px 10px 16px;padding:28px 22px;min-height:220px;border-radius:16px}
+ .hero:after{right:2%;top:66%;font-size:120px}
+ .hero h1{max-width:90%;font-size:31px}
+ .hero p{max-width:90%;font-size:13px}
+ .wrap{padding:0 12px 35px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:9px;border-radius:12px}
+ .product .pic{height:145px}
+ .product .actions{grid-template-columns:1fr 1fr;gap:5px}
+ .product .actions button{font-size:11px;padding:9px 4px}
+ .section-head{align-items:flex-start}
+ .filters{width:100%}
+ .filters select{flex:1;min-width:0}
+ .modal{padding:16px}
+}
+@media(min-width:701px) and (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Product photo colour safety: never tint or blend customer-uploaded images. */
+/* Prevent mobile browser tap/selection highlight from making product photos look blue. */
+.product, .product .pic, .product .pic img{
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+}
+.product .pic, .product .pic img{
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  outline: none !important;
+}
+.product .pic:active, .product .pic:focus, .product .pic:focus-visible,
+.product .pic img:active, .product .pic img:focus, .product .pic img:focus-visible{
+  background: #fff !important;
+  filter: none !important;
+  opacity: 1 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.product .pic{background:#fff !important}
+.product .pic img{filter:none !important;opacity:1 !important;mix-blend-mode:normal !important;backdrop-filter:none !important}
+/* SUPER MART blue zoom-in intro */
+#smIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#073b83 0%,#061a3c 42%,#020817 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#smIntro.smIntro-hide{opacity:0;visibility:hidden;pointer-events:none}
+#smIntro:before,#smIntro:after{content:"";position:absolute;width:min(90vw,650px);height:min(90vw,650px);border:1px solid #168bff55;border-radius:50%;box-shadow:0 0 55px #087bff33,inset 0 0 55px #087bff22;animation:smOrbit 5s linear infinite}
+#smIntro:after{width:min(70vw,480px);height:min(70vw,480px);border-color:#00d9ff66;animation-direction:reverse;animation-duration:7s}
+.smIntro-content{position:relative;z-index:1;width:min(92vw,560px);padding:30px 20px;text-align:center;animation:smZoom .95s cubic-bezier(.2,.8,.2,1) both}
+.smIntro-mark{width:112px;height:112px;margin:0 auto 18px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#0b65d8,#061b43);border:1px solid #35c9ff;box-shadow:0 0 28px #008cff99, inset 0 0 20px #1bbcff55}
+.smIntro-mark svg{width:72px;height:72px;filter:drop-shadow(0 0 10px #00c8ff)}
+.smIntro-name{font-size:clamp(34px,8vw,58px);font-weight:950;letter-spacing:-2px;line-height:1;text-shadow:0 0 24px #087bff99}
+.smIntro-name span{color:#12bfff}
+.smIntro-tag{margin-top:12px;color:#c5e8ff;font-size:11px;letter-spacing:4px;font-weight:700}
+.smIntro-track{width:min(270px,75vw);height:5px;margin:28px auto 0;border-radius:9px;background:#ffffff24;overflow:hidden}
+.smIntro-track i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#087bff,#00e5ff);box-shadow:0 0 14px #00bfff;animation:smLoad 1.8s ease-in-out forwards}
+@keyframes smZoom{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes smOrbit{to{transform:rotate(360deg)}}
+@keyframes smLoad{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#smIntro:before,#smIntro:after,.smIntro-content,.smIntro-track i{animation:none!important}.smIntro-content{opacity:1;transform:none}}
+
+
+/* ===== SUPER MART BLUE THEME ===== */
+:root{
+ --dark:#06152f;--nav:#0b2b57;--orange:#168bff;--bg:#f2f7ff;
+ --ink:#102744;--muted:#647b98;--line:#dce9f8;--white:#fff;
+}
+.top{background:linear-gradient(105deg,#06152f,#0b3670)}
+.logo span,.admin-brand span,.admin-login-logo span{color:#38bdf8}
+.search input:focus{box-shadow:inset 0 0 0 2px #168bff}
+.search button,.hero button{background:linear-gradient(100deg,#168bff,#38bdf8);color:#fff}
+.nav{background:#0b2b57}
+.nav a:hover,.footer a{color:#62c5ff}
+.hero{background:radial-gradient(circle at 82% 18%,#38bdf833,transparent 27%),linear-gradient(115deg,#06152f 0%,#0b3670 62%,#1764a5 100%)}
+.product .actions button:nth-child(2){background:#168bff;color:#fff}
+.product .actions button:first-child{background:#e8f2ff;color:#12345a}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #168bff55;border-color:#168bff}
+.tabs button.active{background:#0b3670;color:#fff}
+.footer{background:linear-gradient(110deg,#06152f,#0b3670)}
+#aiChatButton{background:#168bff;color:#fff}
+/* Keep selected/tapped product photo visually unchanged. */
+.product.selected .pic,.product.is-selected .pic,.product:focus-within .pic{background:#fff!important}
+.product.selected .pic img,.product.is-selected .pic img,.product:focus-within .pic img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+
+</style>
+</head>
+<body>
+<div id="smIntro" aria-label="SUPER MART loading" role="status">
+  <div class="smIntro-content">
+    <div class="smIntro-mark" aria-hidden="true"><img src="/favicon.png?v=20261207" alt="" width="76" height="76" style="width:76px;height:76px;object-fit:contain;border-radius:16px"><svg style="display:none" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h7l6 30h29l8-22H18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 25h30M25 33h24M31 19l3 21M43 19l-2 21" stroke="#6fe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="49" r="4" fill="white"/><circle cx="47" cy="49" r="4" fill="white"/></svg></div>
+    <div class="smIntro-name">SUPER <span>MART</span></div>
+    <div class="smIntro-tag">SHOP SMART · LIVE BETTER</div>
+    <div class="smIntro-track"><i></i></div>
+  </div>
+</div>
+
+<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
+
+
+</div>
+
+<header class="top">
+<a class="brand-logo" href="/" aria-label="SUPER MART home"><img src="/logo.png?v=20261207" alt="SUPER MART shopping cart logo" width="1200" height="365"></a>
+<div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
+<div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
+<div class="top-actions">
+<button id="accountButton" onclick="openAuth()">Account / Login</button>
+<button onclick="openWishlist()">♡ Wishlist (<span id="wishCount">0</span>)</button>
+<button onclick="openProfile()">My Profile</button>
+<button onclick="openSettings()">Settings</button>
+<button id="logoutButton" onclick="signOut()">Log Out</button>
+<button onclick="openOrders()">My Orders</button>
+<button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+</div>
+</header>
+<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openProfile()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
+
+<nav class="nav">
+<a onclick="setCategory('Clothes')">Clothes</a>
+<a onclick="openAuth()">Sign in</a>
+<a onclick="openOrders()">Your Orders</a>
+<a onclick="openCart()">Cart</a>
+<a onclick="openSupport()">Contact Us</a>
+</nav>
+
+<section class="hero">
+<h1>Style that speaks. Shopping made simple.</h1>
+<p>Explore the SUPER MART clothing collection and find everyday essentials with a smooth, easy shopping experience.</p>
+<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Collection&nbsp; →</button>
+</section>
+
+<main class="wrap">
+<div class="service-strip" aria-label="Shopping information">
+  <div><span>🛍️</span><b>Curated Collection</b><small>Everyday clothing picks</small></div>
+  <div><span>🔒</span><b>Secure Account</b><small>Sign in with your account</small></div>
+  <div><span>💵</span><b>Cash on Delivery</b><small>Pay when your order arrives</small></div>
+  <div><span>🎧</span><b>Customer Support</b><small>We're here to help</small></div>
+</div>
+<div class="section-head" id="productsSection">
+<h2>Clothes Collection</h2>
+<div class="filters">
+<select id="categoryFilter" onchange="renderProducts()"><option value="Clothes">Clothes</option></select>
+<select id="sortFilter" onchange="renderProducts()">
+<option value="default">Sort: Featured</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+<option value="name">Name</option>
+</select>
+</div>
+</div>
+<div id="productGrid" class="grid"><div class="empty">Loading products...</div></div>
+</main>
+
+<footer class="footer">
+<div>© <span id="year"></span> SUPER MART · Online Shopping</div>
+<div style="margin-top:12px">
+<a href="#" onclick="openSupport();return false;">Contact Us</a>
+<a href="#" onclick="openModal('privacyModal');return false;">Privacy Policy</a>
+<a href="#" onclick="openModal('termsModal');return false;">Terms & Conditions</a>
+<a href="#" onclick="openModal('returnPolicyModal');return false;">7-Day Return &amp; Refund Policy</a>
+</div>
+</footer>
+
+<button id="aiChatButton" onclick="toggleAIChat()">💬 AI Support</button>
+<div id="aiChatBox">
+<div class="aiChatHeader"><div><b>SUPER MART Support</b><div style="font-size:12px;color:#ddd">Customer Help Assistant</div></div><button onclick="toggleAIChat()">✕</button></div>
+<div id="aiChatMessages"><div class="aiMessage aiBot">Namaste! Welcome to SUPER MART 👋
+Aap apna sawal yahan pooch sakte hain.</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:white">
+<button class="secondary" style="font-size:11px;padding:7px" onclick="quickAIMessage('How can I track my order?')">Order Tracking</button>
+<button class="secondary" style="font-size:11px;padding:7px" onclick="quickAIMessage('What is the delivery time?')">Delivery</button>
+<button class="secondary" style="font-size:11px;padding:7px" onclick="quickAIMessage('How can I return a product?')">Returns</button>
+</div>
+<form class="aiChatInput" onsubmit="sendAIMessage(event)">
+<input id="aiChatInput" placeholder="Type your message..." maxlength="1000" required>
+<button type="submit">Send</button>
+</form>
+</div>
+
+<div class="modal-backdrop" id="privacyModal"><div class="modal wide">
+<div class="modal-head"><h2>SUPER MART Privacy Policy</h2><button class="close" onclick="closeModal('privacyModal')">✕</button></div>
+<h3>1. Introduction</h3><p>Welcome to SUPER MART. We respect your privacy and aim to protect your personal information.</p>
+<h3>2. Information We Collect</h3><p>We may collect your name, email address, phone number, delivery address, account details and order information.</p>
+<h3>3. How We Use Your Information</h3><ul><li>To create and manage customer accounts.</li><li>To process and deliver orders.</li><li>To provide customer support.</li><li>To improve our website and services.</li></ul>
+<h3>4. Payment Information</h3><p>Currently, SUPER MART offers Cash on Delivery.</p>
+<h3>5. Cookies and Storage</h3><p>Our website may use browser storage to remember your shopping cart and preferences.</p>
+<h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services and Render for hosting.</p>
+<h3>7. Data Security</h3><p>We take reasonable steps to protect customer information.</p>
+<h3>8. Your Rights</h3><p>You may contact us to request correction or deletion of your personal information.</p>
+<p>Email: nkmart.help@gmail.com</p>
+</div></div>
+
+<div class="modal-backdrop" id="termsModal"><div class="modal wide">
+<div class="modal-head"><h2>SUPER MART Terms & Conditions</h2><button class="close" onclick="closeModal('termsModal')">✕</button></div>
+<h3>1. Acceptance of Terms</h3><p>By using SUPER MART, you agree to these Terms and Conditions.</p>
+<h3>2. Products and Prices</h3><p>Product descriptions, prices and availability may change.</p>
+<h3>3. Orders</h3><p>Orders are subject to product availability and confirmation.</p>
+<h3>4. Payment</h3><p>Cash on Delivery is currently available.</p>
+<h3>5. Delivery</h3><p>Delivery times may vary by location.</p>
+<h3>6. Cancellation and Returns</h3><p>Cancellation, return and refund requests will be handled according to the applicable policy.</p>
+<h3>7. Contact Us</h3><p>nkmart.help@gmail.com</p>
+</div></div>
+
+<div class="modal-backdrop" id="authModal"><div class="modal">
+<div class="modal-head"><h2 id="authTitle">Sign In</h2><button class="close" onclick="closeModal('authModal')">✕</button></div>
+<div class="tabs">
+<button id="loginTab" class="active" onclick="setAuthMode('login')">Login</button>
+<button id="signupTab" onclick="setAuthMode('signup')">Create Account</button>
+</div>
+<form id="authForm">
+<div class="field" id="nameField"><label>Full name</label><input id="authName" autocomplete="name"></div>
+<div class="field"><label>Email</label><input id="authEmail" type="email" required></div>
+<div class="field" id="passwordField"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+<div class="field hidden" id="signupOtpField"><label>Email verification code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
+<button id="authSubmit" type="submit" style="width:100%">Login</button>
+<div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
+</form>
+
+</div></div>
+
+<div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal">
+<div class="modal-head"><h2>Set a New Password</h2></div>
+<form id="passwordRecoveryForm"><div class="field"><label>New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required></div><div class="field"><label>Confirm new password</label><input id="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" required></div><button type="submit" style="width:100%">Update Password</button></form>
+</div></div>
+<div class="modal-backdrop" id="wishlistModal"><div class="modal wide">
+<div class="modal-head"><h2>My Wishlist</h2><button class="close" onclick="closeModal('wishlistModal')">✕</button></div>
+<div id="wishlistContent"></div>
+</div></div>
+<div class="modal-backdrop" id="faqModal"><div class="modal wide">
+<div class="modal-head"><h2>Help Centre · FAQs</h2><button class="close" onclick="closeModal('faqModal')">✕</button></div>
+<h3>How do I place an order?</h3><p>Add products to your cart, sign in, enter your delivery address and choose Cash on Delivery.</p>
+<h3>How can I track my order?</h3><p>Open My Orders after signing in. The latest status and tracking note appear there when updated by the store team.</p>
+<h3>Can I cancel an order?</h3><p>Eligible Pending or Processing orders show a Cancel Order option in My Orders.</p>
+<h3>How do returns work?</h3><p>Read the 7-Day Return &amp; Refund Policy and create a support ticket with your order details.</p>
+<button onclick="closeModal('faqModal');openSupport()">Contact Customer Support</button>
+</div></div>
+
+<div class="modal-backdrop" id="cartModal"><div class="modal">
+<div class="modal-head"><h2>Your Cart</h2><button class="close" onclick="closeModal('cartModal')">✕</button></div>
+<div id="cartItems"></div>
+<div class="total-row"><b>Total</b><b id="cartTotal">₹0</b></div>
+<button onclick="startCheckout()" style="width:100%;margin-top:12px">Proceed to Checkout</button>
+</div></div>
+
+<div class="modal-backdrop" id="checkoutModal"><div class="modal">
+<div class="modal-head"><h2>Checkout</h2><button class="close" onclick="closeModal('checkoutModal')">✕</button></div>
+<div class="notice">Currently available payment method: Cash on Delivery.</div>
+<form id="checkoutForm">
+<div class="field"><label>Full name</label><input id="customerName" required></div>
+<div class="field"><label>Phone number</label><input id="customerPhone" required inputmode="tel" pattern="[0-9+ -]{8,16}"></div>
+<div class="field"><label>Full address</label><textarea id="customerAddress" required></textarea></div>
+<div class="form-row">
+<div class="field"><label>City</label><input id="customerCity" required></div>
+<div class="field"><label>State</label><input id="customerState" required autocomplete="address-level1" placeholder="Enter state"></div>
+<div class="field"><label>PIN code</label><input id="customerPin" required inputmode="numeric" pattern="[0-9]{6}"></div>
+</div>
+<div class="field"><label>Coupon Code</label><div style="display:flex;gap:8px">
+<input id="couponInput" placeholder="Enter coupon code" oninput="appliedCoupon=null;updateCheckoutSummary();document.getElementById('couponMessage').textContent=''">
+<button type="button" id="applyCouponBtn" onclick="applyCoupon()">Apply</button>
+</div><small id="couponMessage"></small></div>
+<div class="total-row"><span>Subtotal</span><span id="checkoutSubtotal">₹0</span></div>
+<div class="total-row"><span>Discount</span><span id="checkoutDiscount">₹0</span></div>
+<div class="total-row"><b>Pay on delivery</b><b id="checkoutTotal">₹0</b></div>
+<button id="placeOrderBtn" type="submit" style="width:100%;margin-top:12px">Place Order (Cash on Delivery)</button>
+</form>
+</div></div>
+
+<div class="modal-backdrop" id="orderSuccessModal"><div class="modal">
+<div class="modal-head"><h2>Order placed successfully!</h2><button class="close" onclick="closeModal('orderSuccessModal')">✕</button></div>
+<p id="orderSuccessMessage">Thank you for shopping with SUPER MART.</p>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="closeModal('orderSuccessModal');openOrders()">View My Orders</button>
+</div></div>
+
+<div class="modal-backdrop" id="returnPolicyModal"><div class="modal wide">
+<div class="modal-head"><h2>7-Day Return &amp; Refund Policy</h2><button class="close" onclick="closeModal('returnPolicyModal')">✕</button></div>
+<p>Eligible products may be requested for return within 7 days of delivery. The item should be unused, in its original packaging, and include its accessories and proof of purchase.</p>
+<h3>How to request a return</h3><p>Contact SUPER MART support with your order ID, product details and reason for return. Our team will review the request and confirm whether the item is eligible.</p>
+<h3>Refunds</h3><p>Approved refunds will be processed after the returned product is received and inspected. For Cash on Delivery orders, refund method and timing will be confirmed by our support team.</p>
+<h3>Exceptions</h3><p>Items marked non-returnable, damaged due to misuse, incomplete, or returned without original packaging may not qualify, subject to applicable consumer law.</p>
+<p>For help, contact SUPER MART at nkmart.help@gmail.com.</p>
+</div></div>
+
+<div class="modal-backdrop" id="ordersModal"><div class="modal wide">
+<div class="modal-head"><h2>My Orders</h2><button class="close" onclick="closeModal('ordersModal')">✕</button></div>
+<div id="ordersContent"></div>
+</div></div>
+
+<div class="modal-backdrop" id="profileModal"><div class="modal">
+<div class="modal-head"><h2>My Profile</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
+<div id="profileContent"></div>
+</div></div>
+
+<div class="modal-backdrop" id="settingsModal"><div class="modal">
+<div class="modal-head"><h2>Settings</h2><button class="close" onclick="closeModal('settingsModal')">✕</button></div>
+<div class="field"><label for="languageSetting">Language</label><select id="languageSetting"><option value="en">English</option><option value="hi">Hindi</option></select></div>
+<p class="muted">Your preference is saved on this device.</p>
+<button onclick="saveSettings()">Save Settings</button>
+</div></div>
+
+<div class="modal-backdrop" id="detailModal"><div class="modal">
+<div class="modal-head"><h2>Product Details</h2><button class="close" onclick="closeModal('detailModal')">✕</button></div>
+<div id="detailContent"></div>
+</div></div>
+
+<!-- CUSTOMER SUPPORT TICKETS -->
+<div class="modal-backdrop" id="supportModal"><div class="modal wide">
+<div class="modal-head"><h2>🎧 SUPER MART Customer Support</h2><button class="close" onclick="closeModal('supportModal')">✕</button></div>
+
+<div id="supportCreateBox">
+<h3>Create New Ticket</h3>
+<form id="supportCreateForm" onsubmit="createSupportTicket(event)">
+<div class="field"><label>Subject</label><input id="supportSubject" required maxlength="120" placeholder="Your issue"></div>
+<div class="field"><label>Category</label>
+<select id="supportCategory">
+<option>Order Issue</option><option>Payment Issue</option><option>Product Issue</option><option>Delivery Issue</option><option>Return / Refund</option><option>Other</option>
+</select></div>
+<div class="field"><label>Message</label><textarea id="supportFirstMessage" required maxlength="3000" placeholder="Explain your problem"></textarea></div>
+<button type="submit" id="createTicketBtn">Create Ticket</button>
+</form>
+</div>
+
+<hr>
+<div id="customerTicketArea">
+<h3>My Support Tickets</h3>
+<div id="customerTicketList">Loading...</div>
+</div>
+
+<div id="customerChatBox" class="hidden">
+<button class="secondary" onclick="backToTickets()">← Back to Tickets</button>
+<h3 id="customerChatTitle">Conversation</h3>
+<div id="customerMessages" class="support-chat"></div>
+<form class="support-compose" onsubmit="sendCustomerSupportMessage(event)">
+<textarea id="customerReply" required maxlength="3000" placeholder="Write your reply..."></textarea>
+<button type="submit" id="customerReplyBtn">Send</button>
+</form>
+</div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
+
+const $=id=>document.getElementById(id);
+function withTimeout(promise,label,ms=12000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out after '+ms+'ms')),ms);})]).finally(()=>clearTimeout(timer));
+}
+
+// Fail clearly if the Supabase SDK or public project configuration is unavailable.
+if(!window.supabase || typeof window.supabase.createClient!=='function'){
+  $('productGrid').innerHTML='<div class="empty">Supabase SDK load nahi hua. Internet connection check karke page reload karein.</div>';
+  throw new Error('Supabase JavaScript SDK is unavailable');
+}
+if(!/^https:\/\/[^/]+\.supabase\.co$/.test(SUPABASE_URL)||!SUPABASE_ANON_KEY){
+  $('productGrid').innerHTML='<div class="empty">Supabase configuration missing hai. Website administrator se contact karein.</div>';
+  throw new Error('Invalid Supabase project configuration');
+}
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'super-mart-customer-auth'}});
+const adminRoute=false;
+
+let products=[],categories=[];
+let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
+// Cart storage is isolated per signed-in account. The old shared cart is discarded
+// because it cannot be safely attributed to a specific customer.
+localStorage.removeItem('nkmart_cart');
+function cartStorageKey(userId=currentUser?.id){return 'supermart_cart_v2_'+(userId||'guest');}
+function readCartForUser(userId){
+  try{
+    const saved=JSON.parse(localStorage.getItem(cartStorageKey(userId))||'[]');
+    return Array.isArray(saved)?saved:[];
+  }catch(_){return [];}
+}
+let cart=readCartForUser(null);
+let currentUser=null,currentProfile=null;
+let authMode='login',toastTimer,appliedCoupon=null;
+let pendingSignupEmail=null;
+let authGeneration=0,ordersGeneration=0,profileGeneration=0;
+let customerSelectedTicket=null,adminSelectedTicket=null;
+
+// Keep the in-memory cart synchronized with the authenticated account.
+// Every auth transition (including getSession races) must pass through this function.
+function setAuthenticatedUser(user){
+  const oldId=currentUser?.id||null;
+  const newId=user?.id||null;
+  if(oldId!==newId){
+    authGeneration++;
+    ordersGeneration++;
+    profileGeneration++;
+    currentProfile=null;
+    cart=readCartForUser(newId);
+    appliedCoupon=null;
+    renderCart();
+  }
+  currentUser=user||null;
+  return currentUser;
+}
+
+
+
+
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+
+function notify(message){
+const t=$('toast');
+t.textContent=message;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+// Keep the storefront fixed while a modal is open; allow scrolling only inside the modal.
+let modalScrollY = 0;
+function lockPageScroll(){
+  if(document.body.classList.contains('modal-scroll-locked'))return;
+  modalScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.classList.add('modal-scroll-locked');
+  document.body.style.position='fixed';
+  document.body.style.top=`-${modalScrollY}px`;
+  document.body.style.left='0';
+  document.body.style.right='0';
+  document.body.style.width='100%';
+}
+function unlockPageScroll(){
+  if(document.querySelector('.modal-backdrop.show'))return;
+  document.body.classList.remove('modal-scroll-locked');
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.left='';
+  document.body.style.right='';
+  document.body.style.width='';
+  window.scrollTo(0,modalScrollY);
+}
+function openModal(id){
+  const el=$(id);
+  if(!el)return;
+  if(!document.querySelector('.modal-backdrop.show'))lockPageScroll();
+  el.classList.add('show');
+}
+function closeModal(id){
+  const el=$(id);
+  if(!el)return;
+  el.classList.remove('show');
+  unlockPageScroll();
+}
+
+function escapeHtml(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+// Allow only web image URLs before inserting database-provided URLs into image attributes.
+function safeImageUrl(value){
+ try{const u=new URL(String(value||''),window.location.origin);return (u.protocol==='https:'||u.protocol==='http:')?u.href:'';}catch(_){return '';}
+}
+
+/* AUTH SESSION */
+async function getFreshUser(){
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+const user=data?.session?.user||null;
+setAuthenticatedUser(user);
+return user;
+}
+
+async function loadProfile(userId){
+const requestedId=userId||currentUser?.id;
+if(!requestedId){currentProfile=null;return null}
+const requestGeneration=++profileGeneration;
+const {data,error}=await db.from('profiles').select('*').eq('id',requestedId).maybeSingle();
+if(error)console.warn('Profile load:',error.message);
+if(requestGeneration!==profileGeneration||currentUser?.id!==requestedId)return null;
+currentProfile=data||null;
+return currentProfile;
+}
+
+function updateAccountButton(){
+const b=$('accountButton');
+if(b)b.textContent=currentUser?(currentProfile?.name||currentUser.email||'My Account'):'Account / Login';
+}
+
+async function openProfile(){
+const user=await getFreshUser();
+if(!user){notify('Please login to view your profile');openAuth();return;}
+if(!currentProfile||currentProfile.id!==user.id)await loadProfile(user.id);
+const profile=currentProfile||{};
+$('profileContent').innerHTML=`
+<div class="panel"><b>${escapeHtml(profile.name||user.user_metadata?.name||'Customer')}</b><div class="muted">${escapeHtml(user.email||'')}</div><div class="muted">Member since ${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+<button onclick="openOrders()">📦 My Orders</button><button onclick="showProfileAddresses()">📍 My Addresses</button>
+<button onclick="openWishlist();closeModal('profileModal')">♡ Wishlist</button><button onclick="showProfilePreferences()">⚙ Preferences</button>
+<button onclick="showProfileSecurity()">🔐 Login & Security</button><button onclick="openSupport();closeModal('profileModal')">🎧 My Support</button>
+<button class="secondary" onclick="showProfileReviews()">★ My Reviews</button><button class="secondary" onclick="signOut()">Logout</button>
+</div><div id="profileSection" style="margin-top:14px"></div>
+<p class="muted">Orders and support use your existing account. Address, wishlist and preferences save to your Supabase account.</p>`;
+openModal('profileModal');
+}
+
+async function showProfileAddresses(){
+const box=$('profileSection'); if(!box)return;
+box.innerHTML='<p>Loading addresses…</p>';
+const user=await getFreshUser(); if(!user)return;
+const {data,error}=await db.from('user_addresses').select('*').eq('user_id',user.id).order('is_default',{ascending:false}).order('created_at',{ascending:false});
+if(error){box.innerHTML='<p class="muted">Address load failed: '+escapeHtml(error.message)+'</p>';return;}
+box.innerHTML=`<h3>My Addresses</h3>${(data||[]).map(a=>`<div class="panel"><b>${escapeHtml(a.full_name)}</b> ${a.is_default?'<span class="status">Default</span>':''}<p>${escapeHtml(a.phone)}<br>${escapeHtml([a.address_line,a.city,a.state,a.pincode,a.landmark].filter(Boolean).join(', '))}</p><div class="actions">${!a.is_default?`<button class="secondary" onclick="setDefaultAddress(${a.id})">Make Default</button>`:''}<button class="danger" onclick="deleteProfileAddress(${a.id})">Delete</button></div></div>`).join('')||'<p class="muted">No saved addresses yet.</p>'}
+<h4>Add Address</h4><form onsubmit="addProfileAddress(event)"><div class="field"><label>Full name</label><input id="paName" required maxlength="100"></div><div class="field"><label>Mobile number</label><input id="paPhone" required maxlength="20"></div><div class="field"><label>Address</label><textarea id="paLine" required maxlength="300"></textarea></div><div class="field"><label>City</label><input id="paCity" required></div><div class="field"><label>State</label><input id="paState" required></div><div class="field"><label>PIN code</label><input id="paPin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></div><div class="field"><label>Landmark (optional)</label><input id="paLandmark"></div><label><input type="checkbox" id="paDefault"> Set as default</label><button type="submit">Save Address</button></form>`;
+}
+async function addProfileAddress(e){
+ e.preventDefault(); const user=await getFreshUser(); if(!user)return;
+ const payload={user_id:user.id,full_name:$('paName').value.trim(),phone:$('paPhone').value.trim(),address_line:$('paLine').value.trim(),city:$('paCity').value.trim(),state:$('paState').value.trim(),pincode:$('paPin').value.trim(),landmark:$('paLandmark').value.trim()||null,is_default:$('paDefault').checked};
+ try{if(payload.is_default)await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').insert(payload);if(error)throw error;notify('Address saved to your account');showProfileAddresses();}catch(err){notify('Address save failed: '+err.message);}
+}
+async function setDefaultAddress(id){const user=await getFreshUser();if(!user)return;try{await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').update({is_default:true}).eq('id',id).eq('user_id',user.id);if(error)throw error;showProfileAddresses();}catch(e){notify(e.message);}}
+async function deleteProfileAddress(id){const user=await getFreshUser();if(!user)return;if(!confirm('Delete this saved address?'))return;const {error}=await db.from('user_addresses').delete().eq('id',id).eq('user_id',user.id);if(error)notify(error.message);else{notify('Address deleted');showProfileAddresses();}}
+async function showProfilePreferences(){
+ const box=$('profileSection'),user=await getFreshUser();if(!box||!user)return;box.innerHTML='<p>Loading preferences…</p>';
+ const {data,error}=await db.from('user_preferences').select('*').eq('user_id',user.id).maybeSingle();if(error){box.innerHTML='<p>'+escapeHtml(error.message)+'</p>';return;}
+ const v=data||{};box.innerHTML=`<h3>My Preferences</h3><div class="field"><label>Language</label><select id="prefLanguage"><option value="en" ${v.language==='en'?'selected':''}>English</option><option value="hi" ${v.language==='hi'?'selected':''}>Hindi</option></select></div><label><input type="checkbox" id="prefEmail" ${v.email_notifications!==false?'checked':''}> Email notifications</label><br><label><input type="checkbox" id="prefOrders" ${v.order_notifications!==false?'checked':''}> Order notifications</label><br><label><input type="checkbox" id="prefPromo" ${v.promotional_notifications?'checked':''}> Promotional notifications</label><p><button onclick="saveProfilePreferences()">Save Preferences</button></p><p class="muted">These settings are stored in your account. Actual SMS/push delivery is not enabled yet.</p>`;
+}
+async function saveProfilePreferences(){const user=await getFreshUser();if(!user)return;const payload={user_id:user.id,language:$('prefLanguage').value,email_notifications:$('prefEmail').checked,order_notifications:$('prefOrders').checked,promotional_notifications:$('prefPromo').checked,updated_at:new Date().toISOString()};const {error}=await db.from('user_preferences').upsert(payload,{onConflict:'user_id'});if(error)notify('Save failed: '+error.message);else notify('Preferences saved to Supabase');}
+function showProfileSecurity(){const box=$('profileSection');if(!box)return;box.innerHTML=`<h3>Login & Security</h3><div class="field"><label>New password</label><input type="password" id="profileNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div><button onclick="changeProfilePassword()">Update Password</button><p class="muted">Email/mobile change and account deletion are not enabled here yet.</p>`;}
+async function changeProfilePassword(){const password=$('profileNewPassword').value;if(password.length<8){notify('Password must be at least 8 characters');return;}const {error}=await db.auth.updateUser({password});if(error)notify(error.message);else{ $('profileNewPassword').value='';notify('Password updated');}}
+function showProfileReviews(){const box=$('profileSection');if(box)box.innerHTML='<h3>My Reviews & Ratings</h3><p class="muted">Review submission and purchase verification are not connected yet. This section will be enabled after that validation is added.</p>';}
+
+async function openSettings(){await openProfile();await showProfilePreferences();}
+function saveSettings(){showProfilePreferences();}
+
+/* AI SUPPORT */
+function toggleAIChat(){
+$('aiChatBox').classList.toggle('open');
+if($('aiChatBox').classList.contains('open'))$('aiChatInput').focus();
+}
+function addAIMessage(message,type){
+const div=document.createElement('div');
+div.className='aiMessage '+(type==='user'?'aiUser':'aiBot');
+div.textContent=message;
+$('aiChatMessages').appendChild(div);
+$('aiChatMessages').scrollTop=$('aiChatMessages').scrollHeight;
+}
+function quickAIMessage(message){
+$('aiChatInput').value=message;
+$('aiChatInput').form.requestSubmit();
+}
+function getNKReply(message){
+const m=message.toLowerCase();
+if(/hello|hi|hey|namaste|नमस्ते/.test(m))return 'Hello! Welcome to SUPER MART 😊 Aapko kis cheez mein help chahiye?';
+if(/order|track|tracking|ऑर्डर/.test(m))return currentUser?'Apna order status dekhne ke liye My Orders section kholiye.':'Order tracking ke liye pehle login karein, phir My Orders kholein.';
+if(/deliver|shipping|kab tak|डिलीवरी/.test(m))return 'Delivery time aapke location aur product availability par depend karta hai.';
+if(/return|refund|cancel|वापस|रिफंड|कैंसल/.test(m))return 'Return, refund ya cancellation ke liye Customer Support Ticket banayein.';
+if(/payment|cash|cod|पैमेंट/.test(m))return 'Abhi SUPER MART par Cash on Delivery available hai.';
+if(/product|price|stock|item|प्रोडक्ट/.test(m))return 'Product ka naam search box mein likhein.';
+if(/contact|support|help|agent/.test(m))return 'Contact Us par click karke Customer Support Ticket banayein.';
+if(/thank|thanks/.test(m))return 'You are welcome! 😊 SUPER MART par shopping ke liye thank you.';
+return 'Maaf kijiye, main is sawal ko abhi samajh nahi paaya. Aap Order Tracking, Delivery, Return, Payment ya Products ke baare mein pooch sakte hain.';
+}
+function sendAIMessage(event){
+event.preventDefault();
+const input=$('aiChatInput');
+const message=input.value.trim();
+if(!message)return;
+addAIMessage(message,'user');
+input.value='';
+setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
+}
+
+/* CART */
+function saveCart(){
+localStorage.setItem(cartStorageKey(),JSON.stringify(cart));
+renderCart();
+}
+function setCategory(value){
+$('categoryFilter').value=value;
+renderProducts();
+$('productsSection').scrollIntoView({behavior:'smooth'});
+}
+async function loadSession(){
+try{
+const user=await getFreshUser();
+if(user)await loadProfile(user.id);
+updateAccountButton();
+}catch(error){
+console.error(error);
+setAuthenticatedUser(null);
+currentProfile=null;
+updateAccountButton();
+}
+}
+async function loadProducts(){
+$('productGrid').innerHTML='<div class="empty">Connecting to SUPER MART...</div>';
+try{
+const {data,error}=await withTimeout(db.from('products').select('id, name, category, price, old_price, description, image_url, emoji, stock, active, created_at, subcategory, brand, discount_price, images, rating, specifications').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false}), 'Products request');
+if(error)throw error;
+products=data||[];
+console.info('SUPER MART Supabase connection successful. Products:',products.length);
+renderProducts();
+}catch(error){
+console.error('SUPER MART Supabase connection failed:',error);
+$('productGrid').innerHTML='<div class="empty">Supabase se connection nahi ho paya: '+escapeHtml(error.message||'Unknown error')+'. Project URL, publishable key aur Products table ki public SELECT policy check karein.</div>';
+}
+}
+async function loadCategories(){
+ categories=[{name:'Clothes'}];
+ const sel=$('categoryFilter');
+ sel.innerHTML='<option value="Clothes">Clothes</option>';
+ sel.value='Clothes';
+ $('categoryOptions').innerHTML='<option value="Clothes"></option>';
+}
+
+function saveDeliveryPin(){
+ const pin=$('deliveryPin').value.trim();
+ if(pin && !/^[0-9]{6}$/.test(pin)){notify('Enter a valid 6-digit PIN code');return;}
+ localStorage.setItem('supermart_delivery_pin',pin);
+ if(pin)notify('Delivery PIN saved on this device');
+}
+function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
+async function toggleWishlist(id){
+ const key=String(id); const i=wishlist.indexOf(key);
+ if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
+ else{wishlist.push(key);notify('Added to wishlist');}
+ saveWishlist();renderProducts();
+ const user=await getFreshUser();
+ if(user){try{if(i>=0){const {error}=await db.from('wishlists').delete().eq('user_id',user.id).eq('product_id',id);if(error)throw error;}else{const {error}=await db.from('wishlists').upsert({user_id:user.id,product_id:id},{onConflict:'user_id,product_id'});if(error)throw error;}}catch(e){notify('Wishlist cloud sync failed: '+e.message);}}
+}
+async function openWishlist(){
+ const user=await getFreshUser();
+ if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
+ const items=products.filter(p=>wishlist.includes(String(p.id)));
+ $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
+ openModal('wishlistModal');
+}
+function openFAQ(){openModal('faqModal');}
+async function sendPasswordReset(){
+ const email=$('authEmail').value.trim().toLowerCase();
+ if(!email){notify('Pehle apna registered email enter karein');$('authEmail').focus();return;}
+ try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;notify('Password reset email bhej diya gaya. Inbox check karein.');}
+ catch(err){notify(err.message||'Password reset email nahi bhej paye.');}
+}
+
+function renderProducts(){
+const q=$('searchInput').value.trim().toLowerCase();
+const cat=$('categoryFilter').value;
+const sort=$('sortFilter').value;
+let list=products.filter(p=>p.category==='Clothes'&&(cat==='all'||cat==='Clothes')&&(!q||[p.name,p.category,p.description].join(' ').toLowerCase().includes(q)));
+if(sort==='low')list.sort((a,b)=>a.price-b.price);
+if(sort==='high')list.sort((a,b)=>b.price-a.price);
+if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+
+$('productGrid').innerHTML=list.length?list.map(p=>`
+<article class="product">
+<div class="pic" onclick="showProduct(${p.id})">
+${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
+</div>
+<div class="muted">${escapeHtml(p.category||'General')}</div>
+<h3>${escapeHtml(p.name)}</h3>
+<div class="price">${money(p.price)} ${p.old_price?`<span class="old">${money(p.old_price)}</span>`:''}</div>
+<div class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}${Number(p.stock)>0?'In stock':'Out of stock'}</div>
+<div class="actions">
+<button ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${p.id})">Add to Cart</button>
+<button type="button" ${Number(p.stock)<=0?'disabled':''} onclick="buyNow(${p.id})">Buy Now</button>
+<button class="secondary" onclick="showProduct(${p.id})">Details</button><button class="wish-btn" aria-label="Toggle wishlist" onclick="toggleWishlist(${p.id})">${wishlist.includes(String(p.id))?'♥':'♡'}</button>
+</div></article>`).join(''):'<div class="empty">No products found.</div>';
+}
+function addToCart(id){
+    const p=products.find(x=>x.id===id);
+    if(!p)return;
+
+    const stock=Number(p.stock)||0;
+
+    if(stock<=0){
+        notify('Out of stock');
+        return;
+    }
+
+    const item=cart.find(x=>x.id===id);
+
+    if(item){
+        if(item.qty>=stock){
+            notify('Available stock: '+stock);
+            return;
+        }
+        item.qty++;
+    }else{
+        cart.push({
+            id:p.id,
+            name:p.name,
+            price:Number(p.price),
+            qty:1,
+            emoji:p.emoji||'🛍️'
+        });
+    }
+
+    saveCart();
+    notify('Added to cart');
+}
+  
+function changeQty(id,delta){
+    const item=cart.find(x=>x.id===id);
+    if(!item)return;
+
+    const product=products.find(p=>p.id===id);
+    if(!product)return;
+
+    const newQty=item.qty+delta;
+
+    if(newQty>Number(product.stock)){
+        notify('Available stock: '+product.stock);
+        return;
+    }
+
+    if(newQty<=0){
+        cart=cart.filter(x=>x.id!==id);
+    }else{
+        item.qty=newQty;
+    }
+
+    saveCart();
+}
+function renderCart(){
+$('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);
+$('cartItems').innerHTML=cart.length?cart.map(x=>`
+<div class="cart-line">
+<div><b>${escapeHtml(x.name)}</b><div class="muted">${money(x.price)} each</div></div>
+<div class="qty"><button class="secondary" onclick="changeQty(${x.id},-1)">−</button>${x.qty}<button class="secondary" onclick="changeQty(${x.id},1)">+</button></div>
+<b class="line-total">${money(x.price*x.qty)}</b>
+</div>`).join(''):'<div class="empty">Your cart is empty.</div>';
+$('cartTotal').textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+function openCart(){renderCart();openModal('cartModal')}
+function showProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+$('detailContent').innerHTML=`
+<div style="text-align:center;font-size:75px">
+${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" style="max-width:100%;height:190px;object-fit:contain">`:escapeHtml(p.emoji||'🛍️')}
+</div>
+<h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
+<h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
+<p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+<button type="button" onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>
+<button type="button" onclick="buyNow(${p.id})" ${Number(p.stock)<=0?'disabled':''}>Buy Now</button>
+</div>`;
+openModal('detailModal');
+}
+async function buyNow(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ if(Number(p.stock)<=0){notify('Out of stock');return;}
+ cart=[{id:p.id,name:p.name,price:Number(p.price),qty:1,emoji:p.emoji||'🛍️'}];
+ saveCart();
+ closeModal('detailModal');
+ closeModal('cartModal');
+ await startCheckout();
+}
+/* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
+function openAuth(){setAuthMode('login');openModal('authModal')}
+function setAuthMode(mode){
+authMode=mode;
+pendingSignupEmail=null;
+$('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
+$('authSubmit').textContent=mode==='login'?'Login':'Create Account';
+$('nameField').classList.toggle('hidden',mode==='login');
+$('passwordField').classList.remove('hidden');
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
+$('authName').required=mode==='signup';
+$('authExtraActions').innerHTML=mode==='login'?' <button type="button" class="secondary" onclick="sendPasswordReset()">Forgot password?</button>':'We will send a 6-digit code to verify your email.';
+$('loginTab').classList.toggle('active',mode==='login');
+$('signupTab').classList.toggle('active',mode==='signup');
+}
+async function resendSignupOtp(){
+if(!pendingSignupEmail)return;
+const b=$('resendSignupOtpBtn');if(b)b.disabled=true;
+try{
+const {error}=await db.auth.resend({type:'signup',email:pendingSignupEmail});
+if(error)throw error;
+notify('Verification code sent again. Check your email.');
+}catch(err){notify(err.message||'Could not resend code');}
+finally{if(b)b.disabled=false;}
+}
+$('authForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const btn=$('authSubmit');
+btn.disabled=true;
+try{
+if(pendingSignupEmail){
+const token=$('signupOtp').value.trim();
+if(!/^[0-9]{6}$/.test(token))throw new Error('Enter the 6-digit email code.');
+const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:'signup'});
+if(error)throw error;
+pendingSignupEmail=null;
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
+notify('Email verified. Your account is ready.');
+const user=data?.user||await getFreshUser();
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')window.location.assign('/admin.html');}
+return;
+}
+const email=$('authEmail').value.trim().toLowerCase();
+const password=$('authPassword').value;
+const name=$('authName').value.trim();
+if(authMode==='signup'){
+const {data,error}=await db.auth.signUp({email,password,options:{data:{name,full_name:name}}});
+if(error)throw error;
+if(data.user&&!data.session){
+pendingSignupEmail=email;
+$('authEmail').value=email;
+$('authEmail').readOnly=true;
+$('passwordField').classList.add('hidden');
+$('authPassword').required=false;
+$('nameField').classList.add('hidden');
+$('signupOtpField').classList.remove('hidden');
+$('signupOtp').required=true;
+$('signupOtp').value='';
+$('authSubmit').textContent='Verify Email';
+$('authExtraActions').innerHTML='Code sent to your email. <button type="button" id="resendSignupOtpBtn" class="secondary" onclick="resendSignupOtp()">Resend code</button>';
+notify('6-digit verification code sent. Enter it to activate your account.');
+return;
+}
+notify('Account created and signed in.');
+}else{
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+notify('Login successful');
+}
+const user=await getFreshUser();
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')window.location.assign('/admin.html');}
+}catch(err){notify(err.message||'Authentication failed');}
+finally{btn.disabled=false;}
+});
+
+async function signOut(){
+try{
+await db.auth.signOut();
+setAuthenticatedUser(null);currentProfile=null;
+authGeneration++;profileGeneration++;ordersGeneration++;
+closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
+updateAccountButton();
+if(adminRoute){
+showAdminLogin('You have been logged out.');
+$('adminPassword').value='';
+}
+notify('Signed out');
+}catch(error){notify(error.message||'Sign out failed');}
+}
+
+/* CHECKOUT */
+async function startCheckout(){
+const user=await getFreshUser();
+if(!cart.length){notify('Your cart is empty');return;}
+if(!user){
+closeModal('cartModal');openAuth();
+notify('Please sign in before checkout');return;
+}
+await loadProfile(user.id);
+appliedCoupon=null;
+$('couponInput').value='';
+$('couponMessage').textContent='';
+$('customerName').value=currentProfile?.name||user.user_metadata?.name||'';
+const savedAddress=JSON.parse(localStorage.getItem('supermart_address_'+user.id)||'null');
+if(savedAddress){$('customerPhone').value=savedAddress.phone||'';$('customerAddress').value=savedAddress.address||'';$('customerCity').value=savedAddress.city||'';$('customerState').value=savedAddress.state||'';$('customerPin').value=savedAddress.pin||'';}
+updateCheckoutSummary();
+closeModal('cartModal');
+openModal('checkoutModal');
+}
+function updateCheckoutSummary(){
+const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+const discount=appliedCoupon?Math.min(Number(appliedCoupon.discount),subtotal):0;
+$('checkoutSubtotal').textContent=money(subtotal);
+$('checkoutDiscount').textContent=money(discount);
+$('checkoutTotal').textContent=money(subtotal-discount);
+}
+async function applyCoupon(){
+const code=$('couponInput').value.trim().toUpperCase();
+const msg=$('couponMessage');
+if(!code){msg.textContent='Enter coupon code';return;}
+const btn=$('applyCouponBtn');
+btn.disabled=true;btn.textContent='Checking...';
+try{
+const {data,error}=await db.from('coupons').select('code,discount,active').ilike('code',code).eq('active',true).maybeSingle();
+if(error)throw error;
+if(!data)throw new Error('Invalid or inactive coupon');
+if(Number(data.discount)<=0)throw new Error('Invalid discount');
+appliedCoupon=data;
+msg.textContent='Coupon applied! You save '+money(data.discount);
+msg.style.color='green';
+updateCheckoutSummary();
+}catch(err){
+appliedCoupon=null;msg.textContent=err.message;msg.style.color='red';updateCheckoutSummary();
+}finally{btn.disabled=false;btn.textContent='Apply';}
+}
+$('checkoutForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const btn=$('placeOrderBtn');
+btn.disabled=true;btn.textContent='Placing order...';
+try{
+const user=await getFreshUser();
+if(!user||!cart.length)throw new Error('Please sign in and add products first');
+// Recheck every cart item against the live, active Supabase products.
+const cartIds=[...new Set(cart.map(x=>Number(x.id)).filter(Number.isSafeInteger))];
+if(!cartIds.length)throw new Error('Cart product ID invalid hai. Cart clear karke product dobara add karein.');
+const {data:liveProducts,error:checkError}=await db.from('products')
+  .select('id,name,price,stock,active')
+  .in('id',cartIds).eq('active',true);
+if(checkError)throw checkError;
+const liveById=new Map((liveProducts||[]).map(p=>[Number(p.id),p]));
+const unavailable=cart.filter(x=>!liveById.has(Number(x.id)));
+if(unavailable.length){
+  cart=cart.filter(x=>liveById.has(Number(x.id)));
+  saveCart();
+  throw new Error('Cart mein purana/inactive product tha: '+unavailable.map(x=>x.name||('ID '+x.id)).join(', ')+'. Hataya gaya hai; active product dobara add karein.');
+}
+for(const item of cart){
+  const live=liveById.get(Number(item.id));
+  if(Number(item.qty)<1||Number(item.qty)>Number(live.stock)){
+    throw new Error(live.name+' ka available stock '+Number(live.stock)+' hai. Cart quantity update karein.');
+  }
+  item.id=Number(live.id);
+  item.name=live.name;
+  item.price=Number(live.price);
+}
+const items=cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)}));
+const address={
+name:$('customerName').value.trim(),
+phone:$('customerPhone').value.trim(),
+address:$('customerAddress').value.trim(),
+city:$('customerCity').value.trim(),
+state:$('customerState').value.trim(),
+pin:$('customerPin').value.trim()
+};
+localStorage.setItem('supermart_address_'+user.id,JSON.stringify(address));
+const {data,error}=await db.rpc('place_order',{
+p_items:items,p_address:address,
+p_payment_method:'Cash on Delivery',
+p_coupon_code:appliedCoupon?.code||null
+});
+if(error)throw error;
+cart=[];appliedCoupon=null;saveCart();
+const newOrderId=data?.order_id??data?.id??'—';
+closeModal('checkoutModal');$('checkoutForm').reset();
+$('orderSuccessMessage').textContent='Your SUPER MART order ID is #'+newOrderId+'. Thank you for your order.';
+openModal('orderSuccessModal');
+await loadProducts();
+}catch(err){notify('Order failed: '+(err.message||'Please try again'));}
+finally{btn.disabled=false;btn.textContent='Place Order (Cash on Delivery)';}
+});
+
+/* CUSTOMER ORDERS */
+async function openOrders(){
+try{
+const user=await getFreshUser();
+if(!user){openAuth();notify('Please login to view your orders');return;}
+const requestId=++ordersGeneration;
+$('ordersContent').innerHTML='<div class="empty">Loading your orders...</div>';
+openModal('ordersModal');
+const {data,error}=await db.from('orders').select('*,order_items(*)').eq('user_id',user.id).order('created_at',{ascending:false});
+if(requestId!==ordersGeneration||currentUser?.id!==user.id)return;
+if(error)throw error;
+if(!data||!data.length){$('ordersContent').innerHTML='<div class="empty">Is account par abhi koi order nahi hai.</div>';return;}
+$('ordersContent').innerHTML=data.map(order=>{
+const items=order.order_items||[];
+return `<div class="panel">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<div><b>Order #${escapeHtml(order.id)}</b><div class="muted">${new Date(order.created_at).toLocaleString('en-IN')}</div></div>
+<span class="status">${escapeHtml(order.status||'Pending')}</span>
+</div>
+<div style="margin-top:12px">${items.map(item=>`<div class="total-row"><span>${escapeHtml(item.product_name||item.name||'Product')} × ${Number(item.quantity||1)}</span><b>${money(item.price*Number(item.quantity||1))}</b></div>`).join('')}</div>
+<div class="total-row"><b>Total</b><b>${money(order.total_amount||order.total||0)}</b></div>
+${order.tracking_note?`<p class="muted">Tracking update: ${escapeHtml(order.tracking_note)}</p>`:''}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${['Pending','Processing'].includes(order.status)?`<button class="danger" onclick="cancelMyOrder(${Number(order.id)})">Cancel Order</button>`:''}</div>
+</div>`;
+}).join('');
+}catch(error){
+$('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${escapeHtml(error.message||'Please try again.')}</div>`;
+}
+}
+
+function printDocument(title,body){
+ const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script>
+</body></html>`);w.document.close();
+}
+async function printCustomerInvoice(orderId){
+ const user=await getFreshUser();if(!user){notify('Please login');return;}
+ const {data:order,error}=await db.from('orders').select('*').eq('id',orderId).eq('user_id',user.id).maybeSingle();
+ if(error||!order){notify('Invoice could not be loaded');return;}
+ const {data:items,error:itemError}=await db.from('order_items').select('*').eq('order_id',orderId);
+ if(itemError){notify('Invoice items could not be loaded');return;}
+ const a=order.address&&typeof order.address==='object'?order.address:{};
+ const rows=(items||[]).map(i=>`<tr><td>${escapeHtml(i.product_name||i.name||'Product')}</td><td>${Number(i.quantity||1)}</td><td>${money(i.price)}</td><td>${money(Number(i.price||0)*Number(i.quantity||1))}</td></tr>`).join('');
+ printDocument('SUPER MART Invoice',`<div class="head"><div><h1>SUPER MART</h1><small>Customer Invoice · Cash on Delivery</small></div><div><b>Invoice #${escapeHtml(order.id)}</b><br>${new Date(order.created_at).toLocaleString('en-IN')}</div></div><h3>Bill To</h3><p>${escapeHtml(order.customer_name||a.name||'Customer')}<br>${escapeHtml(order.phone||a.phone||'')}<br>${escapeHtml([a.address,a.city,a.state,a.pin||a.pincode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total: ${money(order.total_amount||order.total||0)}</div><p>Thank you for shopping with SUPER MART.</p>`);
+}
+
+async function cancelMyOrder(orderId){
+try{
+const user=await getFreshUser();
+if(!user){notify('Please login first');return;}
+if(!confirm('Kya aap ye order cancel karna chahte hain?'))return;
+const {data:ownedOrder,error:checkError}=await db.from('orders').select('id').eq('id',orderId).eq('user_id',user.id).maybeSingle();
+if(checkError)throw checkError;
+if(!ownedOrder)throw new Error('Ye order is account ka nahi hai.');
+const {data,error}=await db.rpc('cancel_my_order',{p_order_id:orderId});
+if(error)throw error;
+if(!data?.success)throw new Error(data?.message||'Order cancellation failed');
+notify('Order cancelled successfully');await openOrders();
+}catch(error){notify(error.message||'Unable to cancel order');}
+}
+
+/* CUSTOMER SUPPORT TICKETS */
+async function openSupport(){
+try{
+const user=await getFreshUser();
+if(!user){
+closeModal('supportModal');
+openAuth();
+notify('Support ticket banane ke liye login karein');
+return;
+}
+customerSelectedTicket=null;
+$('supportCreateBox').classList.remove('hidden');
+$('customerTicketArea').classList.remove('hidden');
+$('customerChatBox').classList.add('hidden');
+$('supportCreateForm').reset();
+openModal('supportModal');
+await loadCustomerTickets();
+}catch(error){notify(error.message||'Support open nahi hua');}
+}
+
+function supportStatusClass(status){
+if(status==='Resolved')return 'resolved';
+if(status==='In Progress')return 'inprogress';
+return '';
+}
+
+async function loadCustomerTickets(){
+ const box=$('customerTicketList');
+ if(!box)return;
+ try{
+  const user=await getFreshUser();
+  if(!user){box.textContent='Please login to view support tickets.';return;}
+  box.innerHTML='<div class="muted">Loading tickets...</div>';
+  const {data,error}=await withTimeout(db.from('support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false}), 'Customer support tickets request');
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';return;}
+  box.innerHTML=data.map(t=>`<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b><span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span></div><div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div></div>`).join('');
+ }catch(error){
+  console.error('Customer support tickets load failed:',error);
+  box.textContent='Tickets load nahi hue. '+(error?.message||'Please try again.');
+ }
+}
+
+async function createSupportTicket(event){
+event.preventDefault();
+const user=await getFreshUser();
+if(!user){notify('Please login first');return;}
+const subject=$('supportSubject').value.trim();
+const category=$('supportCategory').value;
+const message=$('supportFirstMessage').value.trim();
+if(!subject||!message)return;
+const btn=$('createTicketBtn');
+btn.disabled=true;btn.textContent='Creating...';
+try{
+const {data:ticket,error}=await db.from('support_tickets').insert({
+user_id:user.id,subject,category,status:'Pending'
+}).select().single();
+if(error)throw error;
+const {error:messageError}=await db.from('support_messages').insert({
+ticket_id:ticket.id,user_id:user.id,sender_role:'customer',message
+});
+if(messageError)throw messageError;
+$('supportCreateForm').reset();
+notify('Support ticket created!');
+await loadCustomerTickets();
+await openCustomerTicket(ticket.id);
+}catch(error){
+notify('Ticket create failed: '+error.message);
+}finally{
+btn.disabled=false;btn.textContent='Create Ticket';
+}
+}
+
+async function openCustomerTicket(ticketId){
+const user=await getFreshUser();
+if(!user)return;
+const {data:ticket,error}=await db.from('support_tickets').select('*').eq('id',ticketId).eq('user_id',user.id).maybeSingle();
+if(error||!ticket){notify('Ticket nahi mila');return;}
+customerSelectedTicket=ticket.id;
+$('supportCreateBox').classList.add('hidden');
+$('customerTicketArea').classList.add('hidden');
+$('customerChatBox').classList.remove('hidden');
+$('customerChatTitle').textContent='#'+ticket.id+' — '+ticket.subject+' ('+ticket.status+')';
+await loadCustomerMessages(ticket.id);
+}
+
+async function loadCustomerMessages(ticketId){
+const user=await getFreshUser();
+if(!user||customerSelectedTicket!==ticketId)return;
+const {data:ticket}=await db.from('support_tickets').select('id').eq('id',ticketId).eq('user_id',user.id).maybeSingle();
+if(!ticket)return;
+const {data,error}=await db.from('support_messages').select('*').eq('ticket_id',ticketId).order('created_at',{ascending:true});
+if(error){$('customerMessages').textContent=error.message;return;}
+$('customerMessages').innerHTML=(data||[]).map(m=>`
+<div class="support-msg ${m.sender_role==='admin'?'support-admin':'support-customer'}">
+<b>${m.sender_role==='admin'?'SUPER MART Support':'You'}</b>
+<div>${escapeHtml(m.message)}</div>
+<div class="support-meta">${new Date(m.created_at).toLocaleString('en-IN')}</div>
+</div>`).join('')||'<div class="muted">No messages yet.</div>';
+$('customerMessages').scrollTop=$('customerMessages').scrollHeight;
+}
+
+async function sendCustomerSupportMessage(event){
+event.preventDefault();
+const user=await getFreshUser();
+const ticketId=customerSelectedTicket;
+const message=$('customerReply').value.trim();
+if(!user||!ticketId||!message)return;
+const btn=$('customerReplyBtn');
+btn.disabled=true;
+try{
+const {data:ticket,error:ticketError}=await db.from('support_tickets').select('id').eq('id',ticketId).eq('user_id',user.id).maybeSingle();
+if(ticketError)throw ticketError;
+if(!ticket)throw new Error('Ticket access denied');
+const {error}=await db.from('support_messages').insert({
+ticket_id:ticketId,user_id:user.id,sender_role:'customer',message
+});
+if(error)throw error;
+$('customerReply').value='';
+await loadCustomerMessages(ticketId);
+notify('Message sent');
+}catch(error){notify(error.message||'Message send nahi hua');}
+finally{btn.disabled=false;}
+}
+
+function backToTickets(){
+customerSelectedTicket=null;
+$('customerChatBox').classList.add('hidden');
+$('supportCreateBox').classList.remove('hidden');
+$('customerTicketArea').classList.remove('hidden');
+loadCustomerTickets();
+}
+
+/* ADMIN SECURITY */
+async function requireAdmin(){
+const user=await getFreshUser();
+if(!user){
+notify('Admin login required');
+if(adminRoute)showAdminLogin('Please login as admin.');
+else openAuth();
+return false;
+}
+if(!currentProfile||currentProfile.id!==user.id)await loadProfile(user.id);
+if(currentUser?.id!==user.id||currentProfile?.role!=='admin'){
+notify('Access denied: Admin only');
+return false;
+}
+return true;
+}
+async function openAdmin(){
+if(!adminRoute){window.location.assign('/admin.html');return;}
+if(!await requireAdmin())return;
+if(adminRoute)$('adminLoginPage').classList.add('hidden');
+openModal('adminModal');
+await loadAdminDashboard();
+}
+function activateAdminMenu(button){
+document.querySelectorAll('.admin-menu button').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+}
+function showAdminTab(tab,button){
+document.querySelectorAll('#adminModal .admin-main section').forEach(section=>section.classList.add('hidden'));
+$(tab).classList.remove('hidden');
+if(button)activateAdminMenu(button);
+if(tab==='adminOverview')loadAdminDashboard();
+if(tab==='adminOrders')loadAdminOrders();
+if(tab==='adminCustomers')loadAdminCustomers();
+if(tab==='adminProducts')loadAdminProducts();
+if(tab==='adminCategories')loadAdminCategories();
+if(tab==='adminCoupons')loadAdminCoupons();
+if(tab==='adminReports')loadAdminReports();
+if(tab==='adminSupport')loadAdminSupportTickets();
+}
+async function adminRefresh(){
+if(!await requireAdmin())return;
+const active=document.querySelector('#adminModal .admin-main section:not(.hidden)');
+if(active?.id==='adminSupport')await loadAdminSupportTickets();
+else await loadAdminDashboard();
+notify('Dashboard refreshed');
+}
+
+/* ADMIN SUPPORT */
+async function loadAdminSupportTickets(){
+if(!await requireAdmin())return;
+$('adminSupportTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
+const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
+if(error){
+$('adminSupportTicketList').textContent='Tickets load nahi hue: '+error.message;
+return;
+}
+if(!data?.length){
+$('adminSupportTicketList').innerHTML='<div class="empty">No support tickets yet.</div>';
+return;
+}
+$('adminSupportTicketList').innerHTML=data.map(t=>`
+<div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
+<div style="display:flex;justify-content:space-between;gap:7px">
+<b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
+<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
+</div>
+<div class="muted">${escapeHtml(t.category||'General')}</div>
+<div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
+</div>`).join('');
+if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
+adminSelectedTicket=null;
+resetAdminSupportChat();
+}
+}
+
+function resetAdminSupportChat(){
+$('adminSupportChatTitle').textContent='Select a ticket';
+$('adminSupportMessages').textContent='Choose a customer ticket to view messages.';
+$('adminSupportStatus').disabled=true;
+$('adminSupportReply').disabled=true;
+$('adminSupportSendBtn').disabled=true;
+}
+
+async function openAdminSupportTicket(ticketId){
+if(!await requireAdmin())return;
+const {data:ticket,error}=await db.from('support_tickets').select('*').eq('id',ticketId).maybeSingle();
+if(error||!ticket){notify('Ticket not found');return;}
+adminSelectedTicket=ticket.id;
+$('adminSupportChatTitle').textContent='#'+ticket.id+' — '+ticket.subject;
+$('adminSupportStatus').value=ticket.status||'Pending';
+$('adminSupportStatus').disabled=false;
+$('adminSupportReply').disabled=false;
+$('adminSupportSendBtn').disabled=false;
+await loadAdminSupportMessages(ticket.id);
+}
+
+async function loadAdminSupportMessages(ticketId){
+if(!await requireAdmin())return;
+if(Number(adminSelectedTicket)!==Number(ticketId))return;
+const {data,error}=await db.from('support_messages').select('*').eq('ticket_id',ticketId).order('created_at',{ascending:true});
+if(error){$('adminSupportMessages').textContent=error.message;return;}
+$('adminSupportMessages').innerHTML=(data||[]).map(m=>`
+<div class="support-msg ${m.sender_role==='admin'?'support-admin':'support-customer'}">
+<b>${m.sender_role==='admin'?'SUPER MART Admin':'Customer'}</b>
+<div>${escapeHtml(m.message)}</div>
+<div class="support-meta">${new Date(m.created_at).toLocaleString('en-IN')}</div>
+</div>`).join('')||'<div class="muted">No messages yet.</div>';
+$('adminSupportMessages').scrollTop=$('adminSupportMessages').scrollHeight;
+}
+
+async function sendAdminSupportMessage(event){
+event.preventDefault();
+if(!await requireAdmin())return;
+const ticketId=adminSelectedTicket;
+const message=$('adminSupportReply').value.trim();
+if(!ticketId||!message)return;
+const btn=$('adminSupportSendBtn');
+btn.disabled=true;
+try{
+const {error}=await db.from('support_messages').insert({
+ticket_id:ticketId,user_id:currentUser.id,sender_role:'admin',message
+});
+if(error)throw error;
+$('adminSupportReply').value='';
+await loadAdminSupportMessages(ticketId);
+notify('Reply sent to customer');
+}catch(error){notify('Reply failed: '+error.message);}
+finally{btn.disabled=false;}
+}
+
+async function updateSupportStatus(){
+if(!await requireAdmin())return;
+const ticketId=adminSelectedTicket;
+if(!ticketId)return;
+const status=$('adminSupportStatus').value;
+const {error}=await db.from('support_tickets').update({
+status,updated_at:new Date().toISOString()
+}).eq('id',ticketId);
+if(error){notify('Status update failed: '+error.message);return;}
+$('adminSupportChatTitle').textContent=$('adminSupportChatTitle').textContent.split(' (')[0]+' ('+status+')';
+notify('Ticket status updated');
+await loadAdminSupportTickets();
+}
+
+/* ADMIN DASHBOARD */
+async function loadAdminDashboard(){
+if(!await requireAdmin())return;
+const [ordersResult,productsResult]=await Promise.all([
+ db.from('orders').select('id,total,status,order_items(quantity,price,subtotal,cost_price)'),
+ db.from('products').select('id,stock').eq('category','Clothes')
+]);
+if(ordersResult.error||productsResult.error){
+ notify('Dashboard data load nahi hua: '+(ordersResult.error?.message||productsResult.error?.message||'Unknown error'));
+ return;
+}
+const orders=ordersResult.data||[];
+const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
+const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
+const netProfit=activeOrders.reduce((sum,o)=>{
+ const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
+  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
+ },0);
+ // Use the final order total so coupon discounts are reflected in realized profit.
+ return sum+Number(o.total||0)-costTotal;
+},0);
+const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
+$('statSales').textContent=money(totalSales);
+$('statProfit').textContent=money(netProfit);
+$('statOrders').textContent=orders.length;
+$('statLowStock').textContent=lowStock;
+await loadAdminRecentOrders();
+}
+async function loadAdminRecentOrders(){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('orders').select('id,customer_name,total,status,created_at').order('created_at',{ascending:false}).limit(5);
+if(error){$('adminRecentOrders').textContent=error.message;return;}
+$('adminRecentOrders').innerHTML=`<table class="admin-table">
+<thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+<tbody>${(data||[]).map(o=>`<tr>
+<td>#${escapeHtml(o.id)}<br><small>${new Date(o.created_at).toLocaleDateString('en-IN')}</small></td>
+<td>${escapeHtml(o.customer_name||'Customer')}</td><td>${money(o.total)}</td>
+<td><span class="admin-status">${escapeHtml(o.status||'Pending')}</span></td>
+</tr>`).join('')}</tbody></table>`;
+}
+
+/* ADMIN PRODUCTS */
+async function loadAdminProducts(){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('category','Clothes').order('created_at',{ascending:false});
+if(error){$('adminProductList').textContent=error.message;return;}
+$('adminProductList').innerHTML=`<table class="admin-table">
+<thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+<tbody>${(data||[]).map(p=>`<tr>
+<td>${escapeHtml(p.name)}</td><td>${money(p.price)}</td><td>${Number(p.stock||0)}</td>
+<td><div class="admin-action">
+<button class="secondary" onclick="editProduct(${p.id})">Edit</button>
+<button class="danger" onclick="deleteProduct(${p.id})">Delete</button>
+</div></td></tr>`).join('')}</tbody></table>`;
+}
+function resetProductForm(){
+$('productForm').reset();$('editProductId').value='';$('saveProductBtn').textContent='Add Product';$('pStock').value=10;
+}
+async function editProduct(id){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('id',id).single();
+if(error||!data){notify(error?.message||'Product not found');return;}
+const {data:costRows,error:costError}=await db.rpc('admin_get_product_costs');
+if(costError){notify('Product cost load nahi hua: '+costError.message);return;}
+const costRow=(costRows||[]).find(row=>String(row.product_id)===String(id));
+$('pCostPrice').value=costRow?.cost_price??0;
+$('editProductId').value=data.id;
+$('pName').value=data.name||'';
+$('pCategory').value=data.category||'';
+$('pPrice').value=data.price||0;
+$('pOldPrice').value=data.old_price||'';
+$('pStock').value=data.stock||0;
+$('pEmoji').value=data.emoji||'';
+$('pImage').value=data.image_url||'';
+$('pDescription').value=data.description||'';
+$('saveProductBtn').textContent='Update Product';
+$('adminProducts').scrollIntoView({behavior:'smooth'});
+}
+$('productForm')?.addEventListener('submit',async event=>{
+event.preventDefault();
+if(!await requireAdmin())return;
+const id=$('editProductId').value;
+const product={
+name:$('pName').value.trim(),category:'Clothes',
+price:Number($('pPrice').value),old_price:Number($('pOldPrice').value)||null,
+stock:Number($('pStock').value),cost_price:Number($('pCostPrice').value),emoji:$('pEmoji').value.trim()||'🛍️',
+image_url:$('pImage').value.trim()||null,
+description:$('pDescription').value.trim(),active:true
+};
+try{
+const result=id?await db.from('products').update(product).eq('id',id):await db.from('products').insert(product);
+if(result.error)throw result.error;
+notify(id?'Product updated':'Product added');
+resetProductForm();
+await loadProducts();await loadAdminProducts();await loadAdminDashboard();
+}catch(error){notify(error.message||'Product save failed');}
+});
+async function deleteProduct(id){
+if(!await requireAdmin())return;
+if(!confirm('Delete this product?'))return;
+const {error}=await db.from('products').delete().eq('id',id);
+if(error){notify(error.message);return;}
+notify('Product deleted');
+await loadProducts();await loadAdminProducts();await loadAdminDashboard();
+}
+
+/* ADMIN CATEGORIES */
+async function loadAdminCategories(){
+if(!await requireAdmin())return;
+categories=[{name:'Clothes'}];
+$('adminCategoryList').innerHTML='<div class="admin-table"><b>Clothes</b><p class="muted">Other categories are hidden and preserved for future use.</p></div>';
+$('categoryOptions').innerHTML='<option value="Clothes">';
+$('categoryFilter').innerHTML='<option value="Clothes">Clothes</option>';
+}
+async function addCategory(){notify('Only Clothes category is enabled right now.');}
+async function deleteCategory(){notify('Clothes category is locked.');}
+
+/* ADMIN ORDERS */
+const ORDER_STATUSES=['Pending','Processing','Shipped','Out for Delivery','Delivered','Cancelled'];
+let adminOrdersCache=[];
+
+async function loadAdminOrders(){
+if(!await requireAdmin())return;
+$('adminOrderList').innerHTML='<div class="empty">Loading orders...</div>';
+const {data,error}=await db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});
+if(error){$('adminOrderList').textContent='Orders load nahi hue: '+error.message;return;}
+adminOrdersCache=data||[];
+renderAdminOrders();
+}
+
+function renderAdminOrders(){
+const query=($('adminOrderSearch')?.value||'').trim().toLowerCase();
+const statusFilter=$('adminOrderStatusFilter')?.value||'all';
+const filtered=adminOrdersCache.filter(o=>{
+ const address=(o.address&&typeof o.address==='object')?o.address:{};
+ const searchText=[
+  o.id,o.customer_name,o.phone,address.name,address.phone,
+  address.address,address.city,address.pin,address.pincode,o.user_id
+ ].join(' ').toLowerCase();
+ const status=String(o.status||'Pending');
+ return (!query||searchText.includes(query))&&(statusFilter==='all'||status===statusFilter);
+});
+if(!filtered.length){
+ $('adminOrderList').innerHTML='<div class="empty">No matching orders found.</div>';
+ return;
+}
+$('adminOrderList').innerHTML=`<table class="admin-table">
+<thead><tr><th>Order Details</th><th>Customer & Address</th><th>Items</th><th>Total</th><th>Status</th><th>Tracking Note</th><th>Action</th></tr></thead>
+<tbody>${filtered.map(o=>{
+ const address=(o.address&&typeof o.address==='object')?o.address:{};
+ const fullAddress=[address.address,address.city,address.pin||address.pincode].filter(Boolean).join(', ');
+ return `<tr>
+ <td><b>#${escapeHtml(o.id)}</b><br><small>${new Date(o.created_at).toLocaleString('en-IN')}</small></td>
+ <td><b>${escapeHtml(o.customer_name||address.name||'Customer')}</b><br>${escapeHtml(o.phone||address.phone||'')}<br>${escapeHtml(fullAddress||'Address not available')}</td>
+ <td>${(o.order_items||[]).map(item=>`${escapeHtml(item.product_name||item.name||'Product')} × ${Number(item.quantity||1)}`).join('<br>')}</td>
+ <td>${money(o.total)}</td>
+ <td><select class="admin-status-select" id="status-${Number(o.id)}">${ORDER_STATUSES.map(st=>`<option value="${st}" ${String(o.status||'Pending')===st?'selected':''}>${st}</option>`).join('')}</select></td>
+ <td><input class="admin-note" id="note-${Number(o.id)}" value="${escapeHtml(o.tracking_note||'')}" placeholder="Tracking update"></td>
+ <td><button onclick="updateOrderStatus(${Number(o.id)})">Save</button></td>
+ </tr>`;
+ }).join('')}</tbody></table>`;
+}
+async function updateOrderStatus(id){
+if(!await requireAdmin())return;
+const status=$('status-'+id).value;
+const trackingNote=$('note-'+id).value.trim();
+const {error}=await db.from('orders').update({status,tracking_note:trackingNote,updated_at:new Date().toISOString()}).eq('id',id);
+if(error){notify('Update failed: '+error.message);return;}
+notify('Order status and tracking updated');
+await loadAdminOrders();await loadAdminRecentOrders();await loadAdminReports();
+}
+
+/* ADMIN CUSTOMERS */
+async function loadAdminCustomers(){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('profiles').select('*').order('created_at',{ascending:false});
+if(error){$('adminCustomerList').textContent=error.message;return;}
+$('adminCustomerList').innerHTML=`<table class="admin-table">
+<thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+<tbody>${(data||[]).map(c=>`<tr><td>${escapeHtml(c.name||'Customer')}</td><td>${escapeHtml(c.email||'')}</td><td>${escapeHtml(c.role||'customer')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ADMIN COUPONS */
+async function loadAdminCoupons(){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('coupons').select('*').order('code');
+if(error){$('adminCouponList').textContent=error.message;return;}
+$('adminCouponList').innerHTML=`<table class="admin-table">
+<thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>${(data||[]).map(c=>`<tr><td>${escapeHtml(c.code)}</td><td>${money(c.discount)}</td><td>${c.active?'Active':'Inactive'}</td><td><button class="danger" onclick="deleteCoupon(${c.id})">Delete</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function addCoupon(){
+if(!await requireAdmin())return;
+const code=$('couponCodeAdmin').value.trim().toUpperCase();
+const discount=Number($('couponDiscountAdmin').value);
+if(!code||discount<=0)return notify('Enter valid coupon details');
+const {error}=await db.from('coupons').insert({code,discount,active:true});
+if(error){notify(error.message);return;}
+$('couponCodeAdmin').value='';$('couponDiscountAdmin').value='';
+notify('Coupon added');await loadAdminCoupons();
+}
+async function deleteCoupon(id){
+if(!await requireAdmin())return;
+if(!confirm('Delete this coupon?'))return;
+const {error}=await db.from('coupons').delete().eq('id',id);
+if(error){notify(error.message);return;}
+notify('Coupon deleted');await loadAdminCoupons();
+}
+
+/* SALES REPORTS */
+async function loadAdminReports(){
+if(!await requireAdmin())return;
+const {data,error}=await db.from('orders').select('id,total,status,created_at').order('created_at',{ascending:false});
+if(error){$('adminReportContent').textContent=error.message;return;}
+const orders=data||[];
+const total=orders.length;
+const revenue=orders.filter(o=>String(o.status||'').toLowerCase()!=='cancelled').reduce((s,o)=>s+Number(o.total||0),0);
+const counts={};
+ORDER_STATUSES.forEach(s=>counts[s]=0);
+orders.forEach(o=>{const status=o.status||'Pending';counts[status]=(counts[status]||0)+1;});
+$('adminReportContent').innerHTML=`
+<div class="admin-cards">
+<div class="admin-card"><small>Total Orders</small><strong>${total}</strong></div>
+<div class="admin-card"><small>Sales Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
+<div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
+<div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
+</div>
+<div class="admin-content"><h3>Order Status Report</h3>
+${ORDER_STATUSES.map(status=>{
+const count=counts[status]||0;
+const percent=total?Math.round(count/total*100):0;
+return `<div style="margin:14px 0">
+<div style="display:flex;justify-content:space-between;gap:8px"><b>${status}</b><span>${count} orders (${percent}%)</span></div>
+<div class="admin-bar"><span style="width:${percent}%"></span></div>
+</div>`;
+}).join('')}</div>
+<div class="admin-content"><h3>Recent Sales</h3><div class="table-wrap">
+<table class="admin-table"><thead><tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody>${orders.slice(0,20).map(o=>`<tr><td>#${escapeHtml(o.id)}</td><td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td><td>${money(o.total)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')}</tbody></table>
+</div></div>`;
+}
+
+$('passwordRecoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const password=$('newPassword').value;
+ const confirm=$('confirmNewPassword').value;
+ if(password.length<6){notify('Password must be at least 6 characters');return;}
+ if(password!==confirm){notify('Passwords do not match');return;}
+ const button=e.submitter; if(button){button.disabled=true;button.textContent='Updating...';}
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;closeModal('passwordRecoveryModal');$('passwordRecoveryForm').reset();notify('Password updated successfully. You can now sign in.');}
+ catch(err){notify(err.message||'Password update failed');}
+ finally{if(button){button.disabled=false;button.textContent='Update Password';}}
+});
+
+/* AUTH STATE CHANGE */
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY'){openModal('passwordRecoveryModal');}
+const newUser=session?.user||null;
+setAuthenticatedUser(newUser);
+updateAccountButton();
+if(newUser){
+const userId=newUser.id;
+const generation=authGeneration;
+setTimeout(async()=>{
+if(generation!==authGeneration||currentUser?.id!==userId)return;
+try{await loadProfile(userId);updateAccountButton();}
+catch(error){console.warn('Profile refresh:',error);}
+},0);
+}else{
+currentProfile=null;
+}
+});
+
+
+async function applyPublicStoreMode(){
+ const gate=$('storeModeGate');
+ const hideStore=()=>document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+ try{
+  const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
+  if(error)throw error;
+  const mode=String(data?.website_mode||'public').toLowerCase();
+  if(mode==='public'){gate.style.display='none';return true;}
+  hideStore();
+  $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':mode==='off'?'Store is currently offline':'Store temporarily unavailable';
+  $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+  gate.style.display='grid';
+  return false;
+ }catch(error){
+  // Store-mode settings must never block the public catalogue if this optional
+  // settings read is unavailable (for example, due to an RLS policy).
+  console.error('SUPER MART store mode check failed; allowing public storefront:',error);
+  gate.style.display='none';
+  return true;
+ }
+}
+
+/* INITIAL LOAD */
+async function init(){
+$('year').textContent=new Date().getFullYear();
+$('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
+saveWishlist();
+renderCart();
+// Start catalogue loading immediately. Auth/profile/settings requests must not block products.
+const productTask=(async()=>{await loadCategories();await loadProducts();})();
+const backgroundTasks=Promise.allSettled([loadSession(),applyPublicStoreMode()]);
+await Promise.allSettled([productTask,backgroundTasks]);
+}
+init().catch(error=>{
+ console.error('SUPER MART storefront initialization failed:',error);
+ const grid=$('productGrid');
+ if(grid)grid.innerHTML='<div class="empty">Website load nahi ho paayi: '+escapeHtml(error?.message||'Unknown error')+'. Page refresh karein.</div>';
+});
+</script>
+<script>
+// Play the short brand intro on storefront visits only; never block the admin portal.
+(function(){
+  const intro=document.getElementById('smIntro');
+  if(!intro)return;
+  if(window.location.pathname.replace(/\/+$/,'')==='/admin'||window.location.pathname.replace(/\/+$/,'')==='/admin.html'){intro.remove();return;}
+  window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
+})();
+</script>
+</body>
+</html>
