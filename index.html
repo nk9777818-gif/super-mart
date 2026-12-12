@@ -134,42 +134,6 @@ th{background:#f2f4f6}
 .aiChatInput{display:flex;gap:7px;padding:10px;border-top:1px solid #ddd}
 .aiChatInput input{flex:1;min-width:0;padding:11px;border:1px solid #ccc;border-radius:7px}
 
-/* ADMIN */
-#adminModal .modal{background:#f4f6fa;padding:0;overflow-x:hidden}
-#adminModal .modal-head{background:#131921;color:white;padding:18px 22px;margin:0}
-#adminModal .modal-head h2{font-size:20px}
-#adminModal .close{background:#344054;color:white}
-.admin-layout{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:600px}
-.admin-sidebar{background:#1d2939;padding:17px 10px;color:white}
-.admin-brand{font-size:19px;font-weight:900;padding:10px;margin-bottom:15px}
-.admin-brand span{color:#ff9900}
-.admin-menu{display:flex;flex-direction:column;gap:6px}
-.admin-menu button{background:transparent;color:#d0d5dd;text-align:left;border-radius:7px;padding:12px;font-size:13px}
-.admin-menu button.active,.admin-menu button:hover{background:#344054;color:white}
-.admin-main{min-width:0;padding:20px}
-.admin-welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.admin-welcome h2{margin:0 0 5px}
-.admin-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.admin-card{background:white;border:1px solid #e4e7ec;border-radius:11px;padding:16px;min-width:0}
-.admin-card small{color:#667085}
-.admin-card strong{display:block;font-size:25px;margin-top:9px;overflow-wrap:anywhere}
-.admin-card .admin-icon{font-size:22px;margin-bottom:9px}
-.admin-content{background:white;border:1px solid #e4e7ec;border-radius:11px;padding:17px;margin-bottom:15px;min-width:0}
-.admin-content h3{margin:0 0 15px}
-.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.admin-toolbar input,.admin-toolbar select{padding:10px;border:1px solid #d0d5dd;border-radius:7px;max-width:100%}
-.admin-action{display:flex;flex-wrap:wrap;gap:6px}
-.admin-action button{font-size:12px;padding:8px 10px}
-.admin-table{min-width:750px}
-.admin-status{padding:5px 9px;border-radius:20px;background:#eaf2ff;color:#175cd3;font-size:12px;white-space:nowrap}
-.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.admin-shortcuts button{background:#f2f4f7;color:#17202a;padding:15px 8px;min-height:65px}
-.admin-shortcuts button:hover{background:#e4e7ec}
-.admin-bar{height:10px;border-radius:20px;background:#eaecf0;overflow:hidden;margin-top:8px}
-.admin-bar span{display:block;height:100%;background:#ff9900;border-radius:20px}
-.admin-note{width:180px;min-width:130px;padding:7px;border:1px solid #ddd;border-radius:6px}
-.admin-status-select{padding:8px;border:1px solid #ddd;border-radius:6px;max-width:145px}
-
 /* SUPPORT TICKETS */
 .support-ticket{background:#fff;border:1px solid #e4e7ec;padding:12px;border-radius:9px;margin:9px 0;cursor:pointer}
 .support-ticket:hover{background:#fff8e8}
@@ -188,23 +152,6 @@ th{background:#f2f4f6}
 .support-compose button{height:45px}
 .support-chat-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .support-chat-head select{padding:8px;border:1px solid #ccd1d8;border-radius:7px}
-#adminLoginPage{display:none;min-height:100vh;background:linear-gradient(135deg,#101828,#344054);align-items:center;justify-content:center;padding:20px}
-#adminLoginPage.show{display:flex}
-.admin-login-card{width:min(420px,100%);background:white;border-radius:16px;padding:28px;box-shadow:0 15px 45px #0005}
-.admin-login-logo{text-align:center;font-size:30px;font-weight:900;margin-bottom:8px}
-.admin-login-logo span{color:#ff9900}
-.admin-login-subtitle{text-align:center;color:#667085;margin-bottom:24px;font-size:14px}
-.admin-login-card h2{text-align:center;margin:10px 0}
-.admin-login-card .field{margin:15px 0}
-.admin-login-card input{width:100%;padding:13px;border:1px solid #d0d5dd;border-radius:8px}
-.admin-login-card button[type=submit]{width:100%;padding:13px;margin-top:8px}
-#adminLoginMessage{font-size:13px;color:#c62828;min-height:20px;margin-top:12px;text-align:center}
-.admin-login-back{text-align:center;margin-top:18px}
-.admin-login-back a{color:#475467;text-decoration:none;font-size:13px}
-.admin-route .top,.admin-route .nav,.admin-route .hero,.admin-route .wrap,.admin-route .footer,.admin-route #aiChatButton,.admin-route #aiChatBox{display:none!important}
-.admin-route #adminLoginPage{display:flex}
-.admin-route #adminLoginPage.hidden{display:none!important}
-.admin-route #adminModal.show{display:flex}
 
 @media(max-width:760px){
 .admin-layout{grid-template-columns:1fr}
@@ -400,20 +347,7 @@ button:hover{filter:brightness(.97)}
 
 <div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
-<div id="adminLoginPage">
-<div class="admin-login-card">
-<div class="admin-login-logo"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(230px,85%);height:auto;object-fit:contain"></div>
-<div class="admin-login-subtitle">SECURE ADMINISTRATION PORTAL</div>
-<h2>Admin Login</h2>
-<p class="muted" style="text-align:center">Sign in to manage your store</p>
-<form id="adminLoginForm">
-<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="admin" autocomplete="username" required></div>
-<div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required></div>
-<button id="adminLoginButton" type="submit">Login to Dashboard</button>
-<div id="adminLoginMessage" role="alert"></div>
-</form>
-<div class="admin-login-back"><a href="/">← Back to SUPER MART Store</a></div>
-</div>
+
 </div>
 
 <header class="top">
@@ -653,185 +587,11 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div>
 </div></div>
 
-<!-- ADMIN DASHBOARD -->
-<div class="modal-backdrop" id="adminModal">
-<div class="modal wide">
-<div class="modal-head">
-<h2>SUPER MART | Admin Control Center</h2>
-<div style="display:flex;gap:7px">
-<button class="close" onclick="adminRefresh()">↻</button>
-<button class="close" onclick="signOut()">Logout</button>
-<button class="close" onclick="closeModal('adminModal')">✕</button>
-</div>
-</div>
-
-<div class="admin-layout">
-<aside class="admin-sidebar">
-<div class="admin-brand">SUPER <span>MART</span></div>
-<div class="admin-menu">
-<button class="active" onclick="showAdminTab('adminOverview',this)">▦ Overview</button>
-<button onclick="showAdminTab('adminOrders',this)">▤ Orders</button>
-<button onclick="showAdminTab('adminProducts',this)">▣ Products</button>
-
-<button onclick="showAdminTab('adminCustomers',this)">♙ Customers</button>
-<button onclick="showAdminTab('adminCoupons',this)">％ Coupons</button>
-<button onclick="showAdminTab('adminReports',this)">▥ Reports</button>
-<button onclick="showAdminTab('adminSupport',this)">🎧 Customer Support</button>
-<button onclick="showAdminTab('adminSettings',this)">⚙ Settings</button>
-</div>
-</aside>
-
-<main class="admin-main">
-<section id="adminOverview">
-<div class="admin-welcome">
-<div><h2>Dashboard Overview</h2><div class="muted">Welcome to SUPER MART administration</div></div>
-<button onclick="adminRefresh()">↻ Refresh Data</button>
-</div>
-<div class="admin-cards">
-<div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
-<div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
-</div>
-<div class="admin-content">
-<h3>Quick Actions</h3>
-<div class="admin-shortcuts">
-<button onclick="showAdminTab('adminProducts',this)">＋ Add / Manage Products</button>
-<button onclick="showAdminTab('adminOrders',this)">Manage Orders</button>
-<button onclick="showAdminTab('adminCustomers',this)">View Customers</button>
-
-<button onclick="showAdminTab('adminCoupons',this)">Manage Coupons</button>
-<button onclick="showAdminTab('adminReports',this)">Sales Reports</button>
-</div>
-</div>
-<div class="admin-content">
-<div class="admin-toolbar"><h3>Recent Orders</h3><button onclick="showAdminTab('adminOrders',document.querySelectorAll('.admin-menu button')[1])">View All</button></div>
-<div id="adminRecentOrders" class="table-wrap"></div>
-</div>
-</section>
-
-<section id="adminProducts" class="hidden">
-<div class="admin-content">
-<h3>Product Management</h3>
-<form id="productForm">
-<input type="hidden" id="editProductId">
-<div class="form-row">
-<div class="field"><label>Product name</label><input id="pName" required></div>
-<div class="field"><label>Category</label><input id="pCategory" value="Clothes" readonly><datalist id="categoryOptions"><option value="Clothes"></option></datalist></div>
-</div>
-<div class="form-row">
-<div class="field"><label>Price (₹)</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>Old price (₹)</label><input id="pOldPrice" type="number" min="0" step="0.01"></div>
-</div>
-<div class="form-row">
-<div class="field"><label>Stock</label><input id="pStock" type="number" min="0" value="10" required></div>
-<div class="field"><label>Cost Price (₹)</label><input id="pCostPrice" type="number" min="0" step="0.01" value="0" required></div>
-</div>
-<div class="field"><label>Emoji</label><input id="pEmoji" placeholder="🛍️"></div>
-<div class="field"><label>Image URL</label><input id="pImage" type="url"></div>
-<div class="field"><label>Description</label><textarea id="pDescription"></textarea></div>
-<button type="submit" id="saveProductBtn">Add Product</button>
-<button type="button" class="secondary" onclick="resetProductForm()">Clear</button>
-</form>
-</div>
-<div class="admin-content"><h3>All Products</h3><div id="adminProductList" class="table-wrap"></div></div>
-</section>
-
-<section id="adminCategories" class="hidden"><div class="admin-content"><h3>Current Store Category</h3><p>Clothes</p><p class="muted">Other categories are hidden and preserved for a future business upgrade.</p></div></section>
-
-<section id="adminOrders" class="hidden">
-<div class="admin-content">
-<div class="admin-toolbar">
-<h3>Order Management</h3>
-<button onclick="loadAdminOrders()">↻ Refresh</button>
-</div>
-<div class="admin-toolbar">
-<input id="adminOrderSearch" type="search" placeholder="Search order ID, name, phone, city, PIN..." oninput="renderAdminOrders()" style="flex:1;min-width:220px">
-<select id="adminOrderStatusFilter" onchange="renderAdminOrders()">
-<option value="all">All statuses</option>
-<option>Pending</option><option>Processing</option><option>Shipped</option>
-<option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option>
-</select>
-</div>
-<div id="adminOrderList" class="table-wrap"></div>
-</div>
-</section>
-
-<section id="adminCustomers" class="hidden">
-<div class="admin-content"><h3>Customer Management</h3><div id="adminCustomerList" class="table-wrap"></div></div>
-</section>
-
-<section id="adminCoupons" class="hidden">
-<div class="admin-content">
-<h3>Coupon Management</h3>
-<div class="notice">Discount amount is in rupees.</div>
-<div class="form-row">
-<div class="field"><label>Coupon code</label><input id="couponCodeAdmin"></div>
-<div class="field"><label>Discount (₹)</label><input id="couponDiscountAdmin" type="number" min="1"></div>
-</div>
-<button onclick="addCoupon()">＋ Add Coupon</button>
-<div id="adminCouponList" class="table-wrap" style="margin-top:15px"></div>
-</div>
-</section>
-
-<section id="adminReports" class="hidden">
-<div class="admin-content"><h3>Sales Reports</h3><p class="muted">Order values and order status summary.</p><div id="adminReportContent"></div></div>
-</section>
-
-<!-- ADMIN SUPPORT TICKETS -->
-<section id="adminSupport" class="hidden">
-<div class="admin-content">
-<div class="admin-toolbar">
-<div><h3>🎧 Customer Support Tickets</h3><p class="muted">Customer messages and support replies</p></div>
-<button onclick="loadAdminSupportTickets()">↻ Refresh</button>
-</div>
-<div class="support-admin-grid">
-<div>
-<h3>All Tickets</h3>
-<div id="adminSupportTicketList" class="support-list">Loading tickets...</div>
-</div>
-<div>
-<div class="support-chat-head">
-<h3 id="adminSupportChatTitle">Select a ticket</h3>
-<select id="adminSupportStatus" onchange="updateSupportStatus()" disabled>
-<option>Pending</option>
-<option>In Progress</option>
-<option>Resolved</option>
-</select>
-</div>
-<div id="adminSupportMessages" class="support-chat">Choose a customer ticket to view messages.</div>
-<form class="support-compose" onsubmit="sendAdminSupportMessage(event)">
-<textarea id="adminSupportReply" maxlength="3000" required placeholder="Reply to customer..." disabled></textarea>
-<button id="adminSupportSendBtn" type="submit" disabled>Send</button>
-</form>
-</div>
-</div>
-</div>
-</section>
-
-<section id="adminSettings" class="hidden">
-<div class="admin-content">
-<h3>Store Settings</h3>
-<p><b>Store:</b> SUPER MART</p>
-<p><b>Support:</b> nkmart.help@gmail.com</p>
-<p><b>Payment:</b> Cash on Delivery</p>
-<p class="muted">Database and authentication are managed through Supabase.</p>
-<button class="danger" onclick="signOut()">Admin Logout</button>
-</div>
-</section>
-
-</main>
-</div>
-</div>
-</div>
-
 <div id="toast" class="toast"></div>
 
 <script>
 const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
-const ADMIN_LOGIN_EMAIL='nk9777818@gmail.com';
-const ADMIN_USERNAME='admin';
 
 const $=id=>document.getElementById(id);
 
@@ -845,7 +605,7 @@ if(!/^https:\/\/[^/]+\.supabase\.co$/.test(SUPABASE_URL)||!SUPABASE_ANON_KEY){
   throw new Error('Invalid Supabase project configuration');
 }
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'super-mart-customer-auth'}});
-const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
+const adminRoute=false;
 
 let products=[],categories=[];
 let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
@@ -885,7 +645,7 @@ function setAuthenticatedUser(user){
 }
 
 
-if(adminRoute)document.body.classList.add('admin-route');
+
 
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 
@@ -935,6 +695,11 @@ function escapeHtml(s){
 return String(s??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
+}
+
+// Allow only web image URLs before inserting database-provided URLs into image attributes.
+function safeImageUrl(value){
+ try{const u=new URL(String(value||''),window.location.origin);return (u.protocol==='https:'||u.protocol==='http:')?u.href:'';}catch(_){return '';}
 }
 
 /* AUTH SESSION */
@@ -1007,64 +772,6 @@ function showProfileReviews(){const box=$('profileSection');if(box)box.innerHTML
 
 async function openSettings(){await openProfile();await showProfilePreferences();}
 function saveSettings(){showProfilePreferences();}
-
-/* ADMIN LOGIN */
-function showAdminLogin(message=''){
-if(!adminRoute)return;
-$('adminLoginPage').classList.remove('hidden');
-$('adminLoginMessage').textContent=message;
-$('adminLoginButton').disabled=false;
-$('adminLoginButton').textContent='Login to Dashboard';
-}
-
-async function adminLogin(event){
-event.preventDefault();
-const username=$('adminUsername').value.trim();
-const password=$('adminPassword').value;
-const message=$('adminLoginMessage');
-const button=$('adminLoginButton');
-message.textContent='';
-
-if(username!==ADMIN_USERNAME){
-message.textContent='Invalid admin username.';
-return;
-}
-if(!ADMIN_LOGIN_EMAIL){
-message.textContent='Admin email is not configured.';
-return;
-}
-
-button.disabled=true;
-button.textContent='Verifying...';
-
-try{
-const {error}=await db.auth.signInWithPassword({email:ADMIN_LOGIN_EMAIL,password});
-if(error)throw error;
-
-const user=await getFreshUser();
-if(!user)throw new Error('Login session nahi mila.');
-
-await loadProfile(user.id);
-if(currentProfile?.role!=='admin'){
-await db.auth.signOut();
-setAuthenticatedUser(null);
-currentProfile=null;
-throw new Error('Access denied. Ye account Admin nahi hai.');
-}
-
-$('adminPassword').value='';
-$('adminLoginPage').classList.add('hidden');
-await openAdmin();
-
-}catch(error){
-showAdminLogin(error.message||'Admin login failed.');
-$('adminPassword').value='';
-}finally{
-button.disabled=false;
-button.textContent='Login to Dashboard';
-}
-}
-$('adminLoginForm').addEventListener('submit',adminLogin);
 
 /* AI SUPPORT */
 function toggleAIChat(){
@@ -1166,7 +873,7 @@ async function openWishlist(){
  const user=await getFreshUser();
  if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
  const items=products.filter(p=>wishlist.includes(String(p.id)));
- $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
+ $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
  openModal('wishlistModal');
 }
 function openFAQ(){openModal('faqModal');}
@@ -1189,7 +896,7 @@ if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
 $('productGrid').innerHTML=list.length?list.map(p=>`
 <article class="product">
 <div class="pic" onclick="showProduct(${p.id})">
-${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
+${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.parentElement.textContent='🛍️'">`:escapeHtml(p.emoji||'🛍️')}
 </div>
 <div class="muted">${escapeHtml(p.category||'General')}</div>
 <h3>${escapeHtml(p.name)}</h3>
@@ -1272,7 +979,7 @@ const p=products.find(x=>x.id===id);
 if(!p)return;
 $('detailContent').innerHTML=`
 <div style="text-align:center;font-size:75px">
-${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;height:190px;object-fit:contain">`:escapeHtml(p.emoji||'🛍️')}
+${p.image_url?`<img src="${escapeHtml(safeImageUrl(p.image_url))}" style="max-width:100%;height:190px;object-fit:contain">`:escapeHtml(p.emoji||'🛍️')}
 </div>
 <h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
 <h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
@@ -1338,7 +1045,7 @@ $('authPassword').required=true;
 $('signupOtp').required=false;
 notify('Email verified. Your account is ready.');
 const user=data?.user||await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')window.location.assign('/admin.html');}
 return;
 }
 const email=$('authEmail').value.trim().toLowerCase();
@@ -1369,7 +1076,7 @@ if(error)throw error;
 notify('Login successful');
 }
 const user=await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')window.location.assign('/admin.html');}
 }catch(err){notify(err.message||'Authentication failed');}
 finally{btn.disabled=false;}
 });
@@ -1578,26 +1285,20 @@ return '';
 }
 
 async function loadCustomerTickets(){
-const user=await getFreshUser();
-if(!user)return;
-$('customerTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
-const {data,error}=await db.from('support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
-if(error){
-$('customerTicketList').textContent='Tickets load nahi hue: '+error.message;
-return;
-}
-if(!data?.length){
-$('customerTicketList').innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';
-return;
-}
-$('customerTicketList').innerHTML=data.map(t=>`
-<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})">
-<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-<b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b>
-<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
-</div>
-<div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div>
-</div>`).join('');
+ const box=$('customerTicketList');
+ if(!box)return;
+ try{
+  const user=await getFreshUser();
+  if(!user){box.textContent='Please login to view support tickets.';return;}
+  box.innerHTML='<div class="muted">Loading tickets...</div>';
+  const {data,error}=await db.from('support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';return;}
+  box.innerHTML=data.map(t=>`<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b><span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span></div><div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div></div>`).join('');
+ }catch(error){
+  console.error('Customer support tickets load failed:',error);
+  box.textContent='Tickets load nahi hue. '+(error?.message||'Please try again.');
+ }
 }
 
 async function createSupportTicket(event){
@@ -1707,6 +1408,7 @@ return false;
 return true;
 }
 async function openAdmin(){
+if(!adminRoute){window.location.assign('/admin.html');return;}
 if(!await requireAdmin())return;
 if(adminRoute)$('adminLoginPage').classList.add('hidden');
 openModal('adminModal');
@@ -1912,7 +1614,7 @@ $('pDescription').value=data.description||'';
 $('saveProductBtn').textContent='Update Product';
 $('adminProducts').scrollIntoView({behavior:'smooth'});
 }
-$('productForm').addEventListener('submit',async event=>{
+$('productForm')?.addEventListener('submit',async event=>{
 event.preventDefault();
 if(!await requireAdmin())return;
 const id=$('editProductId').value;
@@ -2110,14 +1812,25 @@ currentProfile=null;
 
 async function applyPublicStoreMode(){
  const gate=$('storeModeGate');
- const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
- if(error){console.warn('Store mode check failed:',error.message);return;}
- const mode=String(data?.website_mode||'public').toLowerCase();
- if(mode==='public'){gate.style.display='none';return;}
- document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
- $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
- $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
- gate.style.display='grid';
+ const hideStore=()=>document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+ try{
+  const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
+  if(error)throw error;
+  const mode=String(data?.website_mode||'public').toLowerCase();
+  if(mode==='public'){gate.style.display='none';return true;}
+  hideStore();
+  $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':mode==='off'?'Store is currently offline':'Store temporarily unavailable';
+  $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+  gate.style.display='grid';
+  return false;
+ }catch(error){
+  console.error('SUPER MART store mode check failed:',error);
+  hideStore();
+  $('storeGateTitle').textContent='Connection issue';
+  $('storeGateMessage').textContent='SUPER MART se secure connection nahi ho pa raha. Internet connection check karke thodi der baad dobara try karein.';
+  gate.style.display='grid';
+  return false;
+ }
 }
 
 /* INITIAL LOAD */
@@ -2128,20 +1841,7 @@ saveWishlist();
 renderCart();
 await loadSession();
 
-if(adminRoute){
-if(currentUser){
-await loadProfile(currentUser.id);
-if(currentProfile?.role==='admin'){
-$('adminLoginPage').classList.add('hidden');
-await openAdmin();
-}else{
-showAdminLogin('This account does not have admin access.');
-}
-}else{
-showAdminLogin();
-}
-return;
-}
+await applyPublicStoreMode();
 await loadCategories();
 await loadProducts();
 }
