@@ -828,6 +828,10 @@ const SUPABASE_URL='https://kmyrqipubmwzvjokwmli.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_K5g61U2Pr9iPyIxbcmyEvw_Dvysu-4O';
 
 const $=id=>document.getElementById(id);
+function withTimeout(promise,label,ms=12000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out after '+ms+'ms')),ms);})]).finally(()=>clearTimeout(timer));
+}
 
 // Fail clearly if the Supabase SDK or public project configuration is unavailable.
 if(!window.supabase || typeof window.supabase.createClient!=='function'){
@@ -1157,11 +1161,11 @@ async function loadProducts(){
   }
 
   try{
-    const {data,error}=await db.from('products')
+    const {data,error}=await withTimeout(db.from('products')
       .select('id, name, price, old_price, image_url, emoji, stock')
       .eq('active',true)
       .eq('category','Clothes')
-      .order('created_at',{ascending:false});
+      .order('created_at',{ascending:false}), 'Admin products request');
     if(error)throw error;
 
     const fresh=(data||[]).map(p=>({
@@ -1793,7 +1797,7 @@ async function loadAdminSupportTickets(){
  if(!await requireAdmin())return;
  box.innerHTML='<div class="muted">Loading tickets...</div>';
  try{
-  const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
+  const {data,error}=await withTimeout(db.from('support_tickets').select('*').order('created_at',{ascending:false}), 'Admin support tickets request');
   if(error)throw error;
   if(!data?.length){box.innerHTML='<div class="empty">No support tickets yet.</div>';return;}
   box.innerHTML=data.map(t=>`<div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})"><div style="display:flex;justify-content:space-between;gap:7px"><b>#${Number(t.id)} ${escapeHtml(t.subject)}</b><span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span></div><div class="muted">${escapeHtml(t.category||'General')}</div><div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div></div>`).join('');
@@ -1916,17 +1920,15 @@ $('adminRecentOrders').innerHTML=`<table class="admin-table">
 
 /* ADMIN PRODUCTS */
 async function loadAdminProducts(){
-if(!await requireAdmin())return;
-const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('category','Clothes').order('created_at',{ascending:false});
-if(error){$('adminProductList').textContent=error.message;return;}
-$('adminProductList').innerHTML=`<table class="admin-table">
-<thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
-<tbody>${(data||[]).map(p=>`<tr>
-<td>${escapeHtml(p.name)}</td><td>${money(p.price)}</td><td>${Number(p.stock||0)}</td>
-<td><div class="admin-action">
-<button class="secondary" onclick="editProduct(${p.id})">Edit</button>
-<button class="danger" onclick="deleteProduct(${p.id})">Delete</button>
-</div></td></tr>`).join('')}</tbody></table>`;
+const box=$('adminProductList');
+if(!box||!await requireAdmin())return;
+box.textContent='Loading products...';
+try{
+ const {data,error}=await withTimeout(db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('category','Clothes').order('created_at',{ascending:false}), 'Admin products request');
+ if(error)throw error;
+ if(!data?.length){box.innerHTML='<div class="empty">No clothing products found.</div>';return;}
+ box.innerHTML=`<table class="admin-table"><thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody>${data.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${money(p.price)}</td><td>${Number(p.stock||0)}</td><td><div class="admin-action"><button class="secondary" onclick="editProduct(${p.id})">Edit</button><button class="danger" onclick="deleteProduct(${p.id})">Delete</button></div></td></tr>`).join('')}</tbody></table>`;
+}catch(error){console.error('Admin products load failed:',error);box.textContent='Products load nahi hue: '+(error?.message||'Unknown error');}
 }
 function resetProductForm(){
 $('productForm').reset();$('editProductId').value='';$('saveProductBtn').textContent='Add Product';$('pStock').value=10;
