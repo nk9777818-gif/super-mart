@@ -1523,13 +1523,6 @@ $('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${esca
 function printDocument(title,body){
  const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script>
-
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-}
-</script>
-
 </body></html>`);w.document.close();
 }
 async function printCustomerInvoice(orderId){
@@ -2163,12 +2156,5 @@ init();
   window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
 })();
 </script>
-
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-}
-</script>
-
 </body>
 </html>
