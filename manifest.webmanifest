@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "SUPER MART",
+  "short_name": "SUPER MART",
+  "description": "SUPER MART online clothing store",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071638",
+  "theme_color": "#071638",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

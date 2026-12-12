@@ -423,12 +423,14 @@ button:hover{filter:brightness(.97)}
 <div class="top-actions">
 <button id="accountButton" onclick="openAuth()">Account / Login</button>
 <button onclick="openWishlist()">♡ Wishlist (<span id="wishCount">0</span>)</button>
+<button onclick="openProfile()">My Profile</button>
 <button onclick="openSettings()">Settings</button>
+<button id="logoutButton" onclick="signOut()">Log Out</button>
 <button onclick="openOrders()">My Orders</button>
 <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
 </div>
 </header>
-<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openSettings()">♙<br>Settings</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
+<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openProfile()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
 
 <nav class="nav">
 <a onclick="setCategory('Clothes')">Clothes</a>
@@ -601,7 +603,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div></div>
 
 <div class="modal-backdrop" id="profileModal"><div class="modal">
-<div class="modal-head"><h2>Settings &amp; Account</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
+<div class="modal-head"><h2>My Profile</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
 <div id="profileContent"></div>
 </div></div>
 
@@ -1521,6 +1523,13 @@ $('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${esca
 function printDocument(title,body){
  const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+
 </body></html>`);w.document.close();
 }
 async function printCustomerInvoice(orderId){
@@ -1556,7 +1565,7 @@ const user=await getFreshUser();
 if(!user){
 closeModal('supportModal');
 openAuth();
-notify('Please sign in to create a customer support ticket.');
+notify('Support ticket banane ke liye login karein');
 return;
 }
 customerSelectedTicket=null;
@@ -2154,5 +2163,12 @@ init();
   window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
 })();
 </script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+
 </body>
 </html>
