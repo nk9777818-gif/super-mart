@@ -10,6 +10,29 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 }
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico?v=20261207" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261207">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
+<link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
+<meta name="theme-color" content="#071638">
+<meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SUPER MART">
+<meta property="og:title" content="SUPER MART | Online Shopping">
+<meta property="og:description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery and free delivery in Noida.">
+<meta property="og:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SUPER MART | Online Shopping">
+<meta name="twitter:description" content="Shop smart at SUPER MART. Clothing essentials with Cash on Delivery.">
+<meta name="twitter:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
+<script type="application/ld+json">{
+  "@context":"https://schema.org",
+  "@type":"OnlineStore",
+  "name":"SUPER MART",
+  "url":"https://super-mart-cgw2.onrender.com/",
+  "logo":"https://super-mart-cgw2.onrender.com/favicon.png?v=20261207",
+  "image":"https://super-mart-cgw2.onrender.com/logo.png?v=20261207"
+}</script>
 <title>SUPER MART | Online Shopping</title>
 <meta name="google-site-verification" content="1yse6GaKz7p-hE0x2k__0s-vem-KeoAo1k45_ig7jYc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYTGMNSWYT"></script>
@@ -24,12 +47,16 @@ gtag('js',new Date());gtag('config','G-LYTGMNSWYT');
 :root{--dark:#131921;--nav:#232f3e;--orange:#ff9900;--bg:#eaeded;--white:#fff;--muted:#667085;--red:#c62828}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#17202a}
+body.modal-scroll-locked{overflow:hidden;overscroll-behavior:none}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;background:var(--orange);color:#111;font-weight:700}
 button:disabled{opacity:.55;cursor:not-allowed}
 .top{background:var(--dark);color:white;padding:13px 4%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:900;white-space:nowrap}
 .logo span{color:var(--orange)}
+.brand-logo{display:flex;align-items:center;flex:0 0 auto;line-height:0}
+.brand-logo img{display:block;width:clamp(165px,19vw,245px);height:auto;max-height:62px;object-fit:contain}
+@media(max-width:700px){.brand-logo img{width:170px;max-height:48px}}
 .search{display:flex;flex:1;min-width:210px}
 .search input{width:100%;padding:12px;border:0;border-radius:7px 0 0 7px}
 .search button{border-radius:0 7px 7px 0}
@@ -60,7 +87,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .empty{text-align:center;padding:35px;background:white;border-radius:10px;color:#667085}
 .modal-backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:14px}
 .modal-backdrop.show{display:flex}
-.modal{background:white;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:19px}
+.modal{background:white;width:min(560px,100%);max-height:calc(100dvh - 28px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-radius:12px;padding:19px}
 .modal.wide{width:min(1100px,100%)}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .modal-head h2{margin:0}
@@ -87,6 +114,11 @@ th{background:#f2f4f6}
 .qty{display:flex;gap:7px;align-items:center}
 .qty button{padding:5px 9px}
 .footer{background:var(--dark);color:#ddd;text-align:center;padding:24px;margin-top:25px}
+.delivery-pill{display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap}
+.delivery-pill input{width:88px;padding:7px;border-radius:5px;border:1px solid #667085}
+.wish-btn{background:#fff0f0!important;color:#b42318!important;min-width:42px}
+.mobile-bottom{display:none}
+@media(max-width:700px){.top{gap:9px;padding:10px}.logo{font-size:20px}.top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.top-actions button{font-size:11px;padding:8px 4px}.delivery-pill{order:3}.mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;background:#131921;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0003}.mobile-bottom button{background:transparent;color:#fff;padding:6px 9px;font-size:11px}.footer{padding-bottom:85px}#aiChatButton{bottom:78px}}
 .footer a{color:var(--orange);margin:8px;text-decoration:none}
 
 /* AI SUPPORT */
@@ -197,13 +229,180 @@ th{background:#f2f4f6}
 .cart-line .line-total{grid-column:1/-1;text-align:right}
 .admin-login-card{padding:22px}
 }
+
+.store-gate{display:none;min-height:70vh;place-items:center;padding:24px;background:#f3f6fa}
+.store-gate-card{width:min(560px,100%);background:#fff;border-radius:14px;padding:30px;text-align:center;box-shadow:0 8px 30px #00000012}
+.store-gate-card h1{color:#232f3e}.store-gate-card p{color:#667085;line-height:1.6}
+
+.service-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 25px}
+.service-strip>div{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:14px;background:#fff;border:1px solid #e7ebf1;border-radius:12px}
+.service-strip span{grid-row:1/3;font-size:23px}
+.service-strip b{font-size:13px;color:#1c293b}
+.service-strip small{font-size:11px;color:#7b8797;margin-top:3px}
+@media(max-width:700px){.service-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 20px}.service-strip>div{padding:10px;grid-template-columns:29px 1fr;column-gap:7px}.service-strip span{font-size:19px}.service-strip b{font-size:11px}.service-strip small{font-size:10px}}
+/* ===== SUPER MART premium storefront refresh (visual layer only) ===== */
+:root{
+ --dark:#101b2d;--nav:#1c2d45;--orange:#f4b323;--bg:#f4f6fa;
+ --ink:#172338;--muted:#66758a;--line:#e6eaf0;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f6fa}
+.top{position:sticky;top:0;z-index:15;padding:13px clamp(14px,4vw,58px);gap:16px;background:linear-gradient(105deg,#101b2d,#172941);box-shadow:0 5px 20px #101b2d20}
+.logo{font-size:25px;letter-spacing:-.8px;text-shadow:0 2px 12px #f4b32322}
+.logo span,.admin-brand span,.admin-login-logo span{color:#ffc247}
+.search{background:#fff;border-radius:9px;overflow:hidden;box-shadow:0 2px 10px #00000018}
+.search input{padding:13px 15px;outline:none;min-width:0}
+.search input:focus{box-shadow:inset 0 0 0 2px #f4b323}
+.search button{border-radius:0;background:#f4b323;padding-inline:20px}
+.top-actions{gap:7px}
+.top-actions button{border-color:#53647a;border-radius:8px;transition:.2s}
+.top-actions button:hover{background:#fff;color:#172338}
+.nav{padding:11px clamp(14px,4vw,58px);gap:25px;background:#1c2d45;box-shadow:0 2px 7px #0000000d}
+.nav a{font-size:13px;font-weight:650;color:#eaf0f7;transition:color .2s}
+.nav a:hover{color:#ffc247}
+.hero{position:relative;isolation:isolate;overflow:hidden;max-width:1320px;margin:24px auto 18px;padding:clamp(28px,5vw,62px);min-height:245px;border-radius:22px;background:radial-gradient(circle at 82% 18%,#f4b32335,transparent 27%),linear-gradient(115deg,#101b2d 0%,#1c3553 62%,#34516e 100%);box-shadow:0 18px 45px #182b441c}
+.hero:after{content:"SM";position:absolute;z-index:-1;right:7%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:clamp(110px,21vw,245px);font-weight:950;letter-spacing:-.12em;color:#ffffff0c;line-height:1}
+.hero h1{max-width:650px;font-size:clamp(29px,4.5vw,52px);line-height:1.08;letter-spacing:-1.6px;margin:0 0 13px}
+.hero p{max-width:520px;font-size:15px;line-height:1.7;color:#d7e1ed;margin:0 0 22px}
+.hero button{background:#ffc247;color:#172338;border-radius:9px;padding:13px 22px;box-shadow:0 7px 18px #0002;transition:transform .2s,box-shadow .2s}
+.hero button:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.wrap{max-width:1320px;padding:0 22px 45px}
+.section-head{margin:27px 0 16px}
+.section-head h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.6px;margin:0}
+.filters select{border:1px solid #dce2ea;border-radius:9px;padding:10px 13px;color:#344054}
+.grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:17px}
+.product{position:relative;border:1px solid #e8ecf2;border-radius:15px;padding:13px;background:#fff;box-shadow:0 4px 16px #17233809;transition:transform .22s,box-shadow .22s,border-color .22s}
+.product:hover{transform:translateY(-4px);box-shadow:0 13px 30px #17233816;border-color:#d8dee8}
+.product .pic{height:205px;background:linear-gradient(145deg,#f7f8fa,#eef2f6);border-radius:11px;cursor:pointer}
+.product img{transition:transform .35s}
+.product:hover .pic img{transform:scale(1.045)}
+.product h3{font-size:15px;line-height:1.4;min-height:42px;margin:10px 0 4px;color:#1c293b}
+.product .price{font-size:20px;color:#172338;margin:9px 0}
+.product .old{font-weight:500;color:#98a2b3}
+.product .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.product .actions button{border-radius:8px;padding:10px 6px;font-size:12px}
+.product .actions button:first-child{background:#eaf0f7;color:#172338}
+.product .actions button:nth-child(2){background:#f4b323;color:#172338}
+.product .actions button:nth-child(3){background:#f3f5f8;color:#344054}
+.product .actions button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.product .actions .wish-btn{min-width:0;background:#fff1f1!important;color:#c0394b!important}
+.panel,.empty{border:1px solid #e7ebf1;border-radius:14px;box-shadow:0 4px 16px #17233808}
+.modal-backdrop{backdrop-filter:blur(5px);background:#0b1424a8}
+.modal{border:1px solid #e8ecf2;border-radius:17px;box-shadow:0 25px 80px #08111f40;padding:22px}
+.modal-head{padding-bottom:12px;border-bottom:1px solid #edf0f4}
+.modal-head h2{font-size:21px;letter-spacing:-.4px}
+.field input,.field textarea,.field select{border-color:#d8dee8;border-radius:9px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #f4b32366;border-color:#e6a719}
+button{border-radius:9px;transition:filter .18s,transform .18s}
+button:hover{filter:brightness(.97)}
+.footer{background:linear-gradient(110deg,#101b2d,#1c2d45);padding:32px 20px;color:#d7e1ed}
+.footer a{color:#ffc247}
+.mobile-bottom{border-top:1px solid #ffffff1c}
+#aiChatButton{background:#f4b323;color:#172338;box-shadow:0 8px 24px #17233835}
+#aiChatBox{border:1px solid #e6eaf0;box-shadow:0 20px 55px #101b2d30;border-radius:16px}
+@media(max-width:700px){
+ .top{position:relative;padding:12px;gap:10px}
+ .top .search{order:3;flex-basis:100%}
+ .top-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav{gap:20px;padding:10px 14px}
+ .hero{margin:12px 10px 16px;padding:28px 22px;min-height:220px;border-radius:16px}
+ .hero:after{right:2%;top:66%;font-size:120px}
+ .hero h1{max-width:90%;font-size:31px}
+ .hero p{max-width:90%;font-size:13px}
+ .wrap{padding:0 12px 35px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:9px;border-radius:12px}
+ .product .pic{height:145px}
+ .product .actions{grid-template-columns:1fr 1fr;gap:5px}
+ .product .actions button{font-size:11px;padding:9px 4px}
+ .section-head{align-items:flex-start}
+ .filters{width:100%}
+ .filters select{flex:1;min-width:0}
+ .modal{padding:16px}
+}
+@media(min-width:701px) and (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Product photo colour safety: never tint or blend customer-uploaded images. */
+/* Prevent mobile browser tap/selection highlight from making product photos look blue. */
+.product, .product .pic, .product .pic img{
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+}
+.product .pic, .product .pic img{
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  outline: none !important;
+}
+.product .pic:active, .product .pic:focus, .product .pic:focus-visible,
+.product .pic img:active, .product .pic img:focus, .product .pic img:focus-visible{
+  background: #fff !important;
+  filter: none !important;
+  opacity: 1 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.product .pic{background:#fff !important}
+.product .pic img{filter:none !important;opacity:1 !important;mix-blend-mode:normal !important;backdrop-filter:none !important}
+/* SUPER MART blue zoom-in intro */
+#smIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#073b83 0%,#061a3c 42%,#020817 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#smIntro.smIntro-hide{opacity:0;visibility:hidden;pointer-events:none}
+#smIntro:before,#smIntro:after{content:"";position:absolute;width:min(90vw,650px);height:min(90vw,650px);border:1px solid #168bff55;border-radius:50%;box-shadow:0 0 55px #087bff33,inset 0 0 55px #087bff22;animation:smOrbit 5s linear infinite}
+#smIntro:after{width:min(70vw,480px);height:min(70vw,480px);border-color:#00d9ff66;animation-direction:reverse;animation-duration:7s}
+.smIntro-content{position:relative;z-index:1;width:min(92vw,560px);padding:30px 20px;text-align:center;animation:smZoom .95s cubic-bezier(.2,.8,.2,1) both}
+.smIntro-mark{width:112px;height:112px;margin:0 auto 18px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#0b65d8,#061b43);border:1px solid #35c9ff;box-shadow:0 0 28px #008cff99, inset 0 0 20px #1bbcff55}
+.smIntro-mark svg{width:72px;height:72px;filter:drop-shadow(0 0 10px #00c8ff)}
+.smIntro-name{font-size:clamp(34px,8vw,58px);font-weight:950;letter-spacing:-2px;line-height:1;text-shadow:0 0 24px #087bff99}
+.smIntro-name span{color:#12bfff}
+.smIntro-tag{margin-top:12px;color:#c5e8ff;font-size:11px;letter-spacing:4px;font-weight:700}
+.smIntro-track{width:min(270px,75vw);height:5px;margin:28px auto 0;border-radius:9px;background:#ffffff24;overflow:hidden}
+.smIntro-track i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#087bff,#00e5ff);box-shadow:0 0 14px #00bfff;animation:smLoad 1.8s ease-in-out forwards}
+@keyframes smZoom{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes smOrbit{to{transform:rotate(360deg)}}
+@keyframes smLoad{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#smIntro:before,#smIntro:after,.smIntro-content,.smIntro-track i{animation:none!important}.smIntro-content{opacity:1;transform:none}}
+
+
+/* ===== SUPER MART BLUE THEME ===== */
+:root{
+ --dark:#06152f;--nav:#0b2b57;--orange:#168bff;--bg:#f2f7ff;
+ --ink:#102744;--muted:#647b98;--line:#dce9f8;--white:#fff;
+}
+.top{background:linear-gradient(105deg,#06152f,#0b3670)}
+.logo span,.admin-brand span,.admin-login-logo span{color:#38bdf8}
+.search input:focus{box-shadow:inset 0 0 0 2px #168bff}
+.search button,.hero button{background:linear-gradient(100deg,#168bff,#38bdf8);color:#fff}
+.nav{background:#0b2b57}
+.nav a:hover,.footer a{color:#62c5ff}
+.hero{background:radial-gradient(circle at 82% 18%,#38bdf833,transparent 27%),linear-gradient(115deg,#06152f 0%,#0b3670 62%,#1764a5 100%)}
+.product .actions button:nth-child(2){background:#168bff;color:#fff}
+.product .actions button:first-child{background:#e8f2ff;color:#12345a}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #168bff55;border-color:#168bff}
+.tabs button.active{background:#0b3670;color:#fff}
+.footer{background:linear-gradient(110deg,#06152f,#0b3670)}
+#aiChatButton{background:#168bff;color:#fff}
+/* Keep selected/tapped product photo visually unchanged. */
+.product.selected .pic,.product.is-selected .pic,.product:focus-within .pic{background:#fff!important}
+.product.selected .pic img,.product.is-selected .pic img,.product:focus-within .pic img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+
 </style>
 </head>
 <body>
+<div id="smIntro" aria-label="SUPER MART loading" role="status">
+  <div class="smIntro-content">
+    <div class="smIntro-mark" aria-hidden="true"><img src="/favicon.png?v=20261207" alt="" width="76" height="76" style="width:76px;height:76px;object-fit:contain;border-radius:16px"><svg style="display:none" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h7l6 30h29l8-22H18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 25h30M25 33h24M31 19l3 21M43 19l-2 21" stroke="#6fe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="49" r="4" fill="white"/><circle cx="47" cy="49" r="4" fill="white"/></svg></div>
+    <div class="smIntro-name">SUPER <span>MART</span></div>
+    <div class="smIntro-tag">SHOP SMART · LIVE BETTER</div>
+    <div class="smIntro-track"><i></i></div>
+  </div>
+</div>
+
+<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(240px,80%);height:auto;object-fit:contain"><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
 
 <div id="adminLoginPage">
 <div class="admin-login-card">
-<div class="admin-login-logo">SUPER <span>MART</span></div>
+<div class="admin-login-logo"><img src="/logo.png?v=20261207" alt="SUPER MART" style="width:min(230px,85%);height:auto;object-fit:contain"></div>
 <div class="admin-login-subtitle">SECURE ADMINISTRATION PORTAL</div>
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
@@ -218,10 +417,12 @@ th{background:#f2f4f6}
 </div>
 
 <header class="top">
-<div class="logo">SUPER <span>MART</span></div>
+<a class="brand-logo" href="/" aria-label="SUPER MART home"><img src="/logo.png?v=20261207" alt="SUPER MART shopping cart logo" width="1200" height="365"></a>
+<div class="delivery-pill">Deliver to PIN <input id="deliveryPin" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" onchange="saveDeliveryPin()"></div>
 <div class="search"><input id="searchInput" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
 <div class="top-actions">
 <button id="accountButton" onclick="openAuth()">Account / Login</button>
+<button onclick="openWishlist()">♡ Wishlist (<span id="wishCount">0</span>)</button>
 <button onclick="openProfile()">My Profile</button>
 <button onclick="openSettings()">Settings</button>
 <button id="logoutButton" onclick="signOut()">Log Out</button>
@@ -229,6 +430,7 @@ th{background:#f2f4f6}
 <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
 </div>
 </header>
+<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openProfile()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
 
 <nav class="nav">
 <a onclick="setCategory('Clothes')">Clothes</a>
@@ -239,12 +441,18 @@ th{background:#f2f4f6}
 </nav>
 
 <section class="hero">
-<h1>Welcome to SUPER MART Clothing</h1>
-<p>Discover everyday fashion and clothing.</p>
-<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+<h1>Style that speaks. Shopping made simple.</h1>
+<p>Explore the SUPER MART clothing collection and find everyday essentials with a smooth, easy shopping experience.</p>
+<button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Collection&nbsp; →</button>
 </section>
 
 <main class="wrap">
+<div class="service-strip" aria-label="Shopping information">
+  <div><span>🛍️</span><b>Curated Collection</b><small>Everyday clothing picks</small></div>
+  <div><span>🔒</span><b>Secure Account</b><small>Sign in with your account</small></div>
+  <div><span>💵</span><b>Cash on Delivery</b><small>Pay when your order arrives</small></div>
+  <div><span>🎧</span><b>Customer Support</b><small>We're here to help</small></div>
+</div>
 <div class="section-head" id="productsSection">
 <h2>Clothes Collection</h2>
 <div class="filters">
@@ -293,7 +501,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <h3>3. How We Use Your Information</h3><ul><li>To create and manage customer accounts.</li><li>To process and deliver orders.</li><li>To provide customer support.</li><li>To improve our website and services.</li></ul>
 <h3>4. Payment Information</h3><p>Currently, SUPER MART offers Cash on Delivery.</p>
 <h3>5. Cookies and Storage</h3><p>Our website may use browser storage to remember your shopping cart and preferences.</p>
-<h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services and Netlify for hosting.</p>
+<h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services and Render for hosting.</p>
 <h3>7. Data Security</h3><p>We take reasonable steps to protect customer information.</p>
 <h3>8. Your Rights</h3><p>You may contact us to request correction or deletion of your personal information.</p>
 <p>Email: nkmart.help@gmail.com</p>
@@ -319,10 +527,29 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <form id="authForm">
 <div class="field" id="nameField"><label>Full name</label><input id="authName" autocomplete="name"></div>
 <div class="field"><label>Email</label><input id="authEmail" type="email" required></div>
-<div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="6"></div>
+<div class="field" id="passwordField"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+<div class="field hidden" id="signupOtpField"><label>Email verification code</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
 <button id="authSubmit" type="submit" style="width:100%">Login</button>
+<div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
 </form>
 <p class="muted">Admin users can sign in with their assigned admin account.</p>
+</div></div>
+
+<div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal">
+<div class="modal-head"><h2>Set a New Password</h2></div>
+<form id="passwordRecoveryForm"><div class="field"><label>New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required></div><div class="field"><label>Confirm new password</label><input id="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" required></div><button type="submit" style="width:100%">Update Password</button></form>
+</div></div>
+<div class="modal-backdrop" id="wishlistModal"><div class="modal wide">
+<div class="modal-head"><h2>My Wishlist</h2><button class="close" onclick="closeModal('wishlistModal')">✕</button></div>
+<div id="wishlistContent"></div>
+</div></div>
+<div class="modal-backdrop" id="faqModal"><div class="modal wide">
+<div class="modal-head"><h2>Help Centre · FAQs</h2><button class="close" onclick="closeModal('faqModal')">✕</button></div>
+<h3>How do I place an order?</h3><p>Add products to your cart, sign in, enter your delivery address and choose Cash on Delivery.</p>
+<h3>How can I track my order?</h3><p>Open My Orders after signing in. The latest status and tracking note appear there when updated by the store team.</p>
+<h3>Can I cancel an order?</h3><p>Eligible Pending or Processing orders show a Cancel Order option in My Orders.</p>
+<h3>How do returns work?</h3><p>Read the 7-Day Return &amp; Refund Policy and create a support ticket with your order details.</p>
+<button onclick="closeModal('faqModal');openSupport()">Contact Customer Support</button>
 </div></div>
 
 <div class="modal-backdrop" id="cartModal"><div class="modal">
@@ -621,11 +848,42 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{stor
 const adminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 
 let products=[],categories=[];
-let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
+// Cart storage is isolated per signed-in account. The old shared cart is discarded
+// because it cannot be safely attributed to a specific customer.
+localStorage.removeItem('nkmart_cart');
+function cartStorageKey(userId=currentUser?.id){return 'supermart_cart_v2_'+(userId||'guest');}
+function readCartForUser(userId){
+  try{
+    const saved=JSON.parse(localStorage.getItem(cartStorageKey(userId))||'[]');
+    return Array.isArray(saved)?saved:[];
+  }catch(_){return [];}
+}
+let cart=readCartForUser(null);
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
+let pendingSignupEmail=null;
 let authGeneration=0,ordersGeneration=0,profileGeneration=0;
 let customerSelectedTicket=null,adminSelectedTicket=null;
+
+// Keep the in-memory cart synchronized with the authenticated account.
+// Every auth transition (including getSession races) must pass through this function.
+function setAuthenticatedUser(user){
+  const oldId=currentUser?.id||null;
+  const newId=user?.id||null;
+  if(oldId!==newId){
+    authGeneration++;
+    ordersGeneration++;
+    profileGeneration++;
+    currentProfile=null;
+    cart=readCartForUser(newId);
+    appliedCoupon=null;
+    renderCart();
+  }
+  currentUser=user||null;
+  return currentUser;
+}
+
 
 if(adminRoute)document.body.classList.add('admin-route');
 
@@ -638,8 +896,40 @@ t.classList.add('show');
 clearTimeout(toastTimer);
 toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
 }
-function openModal(id){$(id).classList.add('show')}
-function closeModal(id){$(id).classList.remove('show')}
+// Keep the storefront fixed while a modal is open; allow scrolling only inside the modal.
+let modalScrollY = 0;
+function lockPageScroll(){
+  if(document.body.classList.contains('modal-scroll-locked'))return;
+  modalScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.classList.add('modal-scroll-locked');
+  document.body.style.position='fixed';
+  document.body.style.top=`-${modalScrollY}px`;
+  document.body.style.left='0';
+  document.body.style.right='0';
+  document.body.style.width='100%';
+}
+function unlockPageScroll(){
+  if(document.querySelector('.modal-backdrop.show'))return;
+  document.body.classList.remove('modal-scroll-locked');
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.left='';
+  document.body.style.right='';
+  document.body.style.width='';
+  window.scrollTo(0,modalScrollY);
+}
+function openModal(id){
+  const el=$(id);
+  if(!el)return;
+  if(!document.querySelector('.modal-backdrop.show'))lockPageScroll();
+  el.classList.add('show');
+}
+function closeModal(id){
+  const el=$(id);
+  if(!el)return;
+  el.classList.remove('show');
+  unlockPageScroll();
+}
 
 function escapeHtml(s){
 return String(s??'').replace(/[&<>"']/g,c=>({
@@ -652,13 +942,7 @@ async function getFreshUser(){
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
 const user=data?.session?.user||null;
-if((currentUser?.id||null)!==(user?.id||null)){
-authGeneration++;
-ordersGeneration++;
-profileGeneration++;
-currentUser=user;
-currentProfile=null;
-}
+setAuthenticatedUser(user);
 return user;
 }
 
@@ -684,22 +968,45 @@ if(!user){notify('Please login to view your profile');openAuth();return;}
 if(!currentProfile||currentProfile.id!==user.id)await loadProfile(user.id);
 const profile=currentProfile||{};
 $('profileContent').innerHTML=`
-<div class="field"><label>Name</label><div>${escapeHtml(profile.name||user.user_metadata?.name||'Not added')}</div></div>
-<div class="field"><label>Email</label><div>${escapeHtml(user.email||'')}</div></div>
-<div class="field"><label>Account type</label><div>${profile.role==='admin'?'Admin':'Customer'}</div></div>
-<div class="field"><label>Member since</label><div>${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>`;
+<div class="panel"><b>${escapeHtml(profile.name||user.user_metadata?.name||'Customer')}</b><div class="muted">${escapeHtml(user.email||'')}</div><div class="muted">Member since ${user.created_at?new Date(user.created_at).toLocaleDateString('en-IN'):'—'}</div></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+<button onclick="openOrders()">📦 My Orders</button><button onclick="showProfileAddresses()">📍 My Addresses</button>
+<button onclick="openWishlist();closeModal('profileModal')">♡ Wishlist</button><button onclick="showProfilePreferences()">⚙ Preferences</button>
+<button onclick="showProfileSecurity()">🔐 Login & Security</button><button onclick="openSupport();closeModal('profileModal')">🎧 My Support</button>
+<button class="secondary" onclick="showProfileReviews()">★ My Reviews</button><button class="secondary" onclick="signOut()">Logout</button>
+</div><div id="profileSection" style="margin-top:14px"></div>
+<p class="muted">Orders and support use your existing account. Address, wishlist and preferences save to your Supabase account.</p>`;
 openModal('profileModal');
 }
 
-function openSettings(){
-$('languageSetting').value=localStorage.getItem('nkmart_language')||'en';
-openModal('settingsModal');
+async function showProfileAddresses(){
+const box=$('profileSection'); if(!box)return;
+box.innerHTML='<p>Loading addresses…</p>';
+const user=await getFreshUser(); if(!user)return;
+const {data,error}=await db.from('user_addresses').select('*').eq('user_id',user.id).order('is_default',{ascending:false}).order('created_at',{ascending:false});
+if(error){box.innerHTML='<p class="muted">Address load failed: '+escapeHtml(error.message)+'</p>';return;}
+box.innerHTML=`<h3>My Addresses</h3>${(data||[]).map(a=>`<div class="panel"><b>${escapeHtml(a.full_name)}</b> ${a.is_default?'<span class="status">Default</span>':''}<p>${escapeHtml(a.phone)}<br>${escapeHtml([a.address_line,a.city,a.state,a.pincode,a.landmark].filter(Boolean).join(', '))}</p><div class="actions">${!a.is_default?`<button class="secondary" onclick="setDefaultAddress(${a.id})">Make Default</button>`:''}<button class="danger" onclick="deleteProfileAddress(${a.id})">Delete</button></div></div>`).join('')||'<p class="muted">No saved addresses yet.</p>'}
+<h4>Add Address</h4><form onsubmit="addProfileAddress(event)"><div class="field"><label>Full name</label><input id="paName" required maxlength="100"></div><div class="field"><label>Mobile number</label><input id="paPhone" required maxlength="20"></div><div class="field"><label>Address</label><textarea id="paLine" required maxlength="300"></textarea></div><div class="field"><label>City</label><input id="paCity" required></div><div class="field"><label>State</label><input id="paState" required></div><div class="field"><label>PIN code</label><input id="paPin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></div><div class="field"><label>Landmark (optional)</label><input id="paLandmark"></div><label><input type="checkbox" id="paDefault"> Set as default</label><button type="submit">Save Address</button></form>`;
 }
-function saveSettings(){
-localStorage.setItem('nkmart_language',$('languageSetting').value);
-closeModal('settingsModal');
-notify('Settings saved');
+async function addProfileAddress(e){
+ e.preventDefault(); const user=await getFreshUser(); if(!user)return;
+ const payload={user_id:user.id,full_name:$('paName').value.trim(),phone:$('paPhone').value.trim(),address_line:$('paLine').value.trim(),city:$('paCity').value.trim(),state:$('paState').value.trim(),pincode:$('paPin').value.trim(),landmark:$('paLandmark').value.trim()||null,is_default:$('paDefault').checked};
+ try{if(payload.is_default)await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').insert(payload);if(error)throw error;notify('Address saved to your account');showProfileAddresses();}catch(err){notify('Address save failed: '+err.message);}
 }
+async function setDefaultAddress(id){const user=await getFreshUser();if(!user)return;try{await db.from('user_addresses').update({is_default:false}).eq('user_id',user.id);const {error}=await db.from('user_addresses').update({is_default:true}).eq('id',id).eq('user_id',user.id);if(error)throw error;showProfileAddresses();}catch(e){notify(e.message);}}
+async function deleteProfileAddress(id){const user=await getFreshUser();if(!user)return;if(!confirm('Delete this saved address?'))return;const {error}=await db.from('user_addresses').delete().eq('id',id).eq('user_id',user.id);if(error)notify(error.message);else{notify('Address deleted');showProfileAddresses();}}
+async function showProfilePreferences(){
+ const box=$('profileSection'),user=await getFreshUser();if(!box||!user)return;box.innerHTML='<p>Loading preferences…</p>';
+ const {data,error}=await db.from('user_preferences').select('*').eq('user_id',user.id).maybeSingle();if(error){box.innerHTML='<p>'+escapeHtml(error.message)+'</p>';return;}
+ const v=data||{};box.innerHTML=`<h3>My Preferences</h3><div class="field"><label>Language</label><select id="prefLanguage"><option value="en" ${v.language==='en'?'selected':''}>English</option><option value="hi" ${v.language==='hi'?'selected':''}>Hindi</option></select></div><label><input type="checkbox" id="prefEmail" ${v.email_notifications!==false?'checked':''}> Email notifications</label><br><label><input type="checkbox" id="prefOrders" ${v.order_notifications!==false?'checked':''}> Order notifications</label><br><label><input type="checkbox" id="prefPromo" ${v.promotional_notifications?'checked':''}> Promotional notifications</label><p><button onclick="saveProfilePreferences()">Save Preferences</button></p><p class="muted">These settings are stored in your account. Actual SMS/push delivery is not enabled yet.</p>`;
+}
+async function saveProfilePreferences(){const user=await getFreshUser();if(!user)return;const payload={user_id:user.id,language:$('prefLanguage').value,email_notifications:$('prefEmail').checked,order_notifications:$('prefOrders').checked,promotional_notifications:$('prefPromo').checked,updated_at:new Date().toISOString()};const {error}=await db.from('user_preferences').upsert(payload,{onConflict:'user_id'});if(error)notify('Save failed: '+error.message);else notify('Preferences saved to Supabase');}
+function showProfileSecurity(){const box=$('profileSection');if(!box)return;box.innerHTML=`<h3>Login & Security</h3><div class="field"><label>New password</label><input type="password" id="profileNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div><button onclick="changeProfilePassword()">Update Password</button><p class="muted">Email/mobile change and account deletion are not enabled here yet.</p>`;}
+async function changeProfilePassword(){const password=$('profileNewPassword').value;if(password.length<8){notify('Password must be at least 8 characters');return;}const {error}=await db.auth.updateUser({password});if(error)notify(error.message);else{ $('profileNewPassword').value='';notify('Password updated');}}
+function showProfileReviews(){const box=$('profileSection');if(box)box.innerHTML='<h3>My Reviews & Ratings</h3><p class="muted">Review submission and purchase verification are not connected yet. This section will be enabled after that validation is added.</p>';}
+
+async function openSettings(){await openProfile();await showProfilePreferences();}
+function saveSettings(){showProfilePreferences();}
 
 /* ADMIN LOGIN */
 function showAdminLogin(message=''){
@@ -740,7 +1047,7 @@ if(!user)throw new Error('Login session nahi mila.');
 await loadProfile(user.id);
 if(currentProfile?.role!=='admin'){
 await db.auth.signOut();
-currentUser=null;
+setAuthenticatedUser(null);
 currentProfile=null;
 throw new Error('Access denied. Ye account Admin nahi hai.');
 }
@@ -799,7 +1106,7 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+localStorage.setItem(cartStorageKey(),JSON.stringify(cart));
 renderCart();
 }
 function setCategory(value){
@@ -814,7 +1121,7 @@ if(user)await loadProfile(user.id);
 updateAccountButton();
 }catch(error){
 console.error(error);
-currentUser=null;
+setAuthenticatedUser(null);
 currentProfile=null;
 updateAccountButton();
 }
@@ -822,7 +1129,7 @@ updateAccountButton();
 async function loadProducts(){
 $('productGrid').innerHTML='<div class="empty">Connecting to SUPER MART...</div>';
 try{
-const {data,error}=await db.from('products').select('*').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false});
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, description, image_url, emoji, stock, active, created_at, subcategory, brand, discount_price, images, rating, specifications').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false});
 if(error)throw error;
 products=data||[];
 console.info('SUPER MART Supabase connection successful. Products:',products.length);
@@ -838,6 +1145,36 @@ async function loadCategories(){
  sel.innerHTML='<option value="Clothes">Clothes</option>';
  sel.value='Clothes';
  $('categoryOptions').innerHTML='<option value="Clothes"></option>';
+}
+
+function saveDeliveryPin(){
+ const pin=$('deliveryPin').value.trim();
+ if(pin && !/^[0-9]{6}$/.test(pin)){notify('Enter a valid 6-digit PIN code');return;}
+ localStorage.setItem('supermart_delivery_pin',pin);
+ if(pin)notify('Delivery PIN saved on this device');
+}
+function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
+async function toggleWishlist(id){
+ const key=String(id); const i=wishlist.indexOf(key);
+ if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
+ else{wishlist.push(key);notify('Added to wishlist');}
+ saveWishlist();renderProducts();
+ const user=await getFreshUser();
+ if(user){try{if(i>=0){const {error}=await db.from('wishlists').delete().eq('user_id',user.id).eq('product_id',id);if(error)throw error;}else{const {error}=await db.from('wishlists').upsert({user_id:user.id,product_id:id},{onConflict:'user_id,product_id'});if(error)throw error;}}catch(e){notify('Wishlist cloud sync failed: '+e.message);}}
+}
+async function openWishlist(){
+ const user=await getFreshUser();
+ if(user){try{if(wishlist.length){const legacy=wishlist.map(id=>({user_id:user.id,product_id:Number(id)})).filter(x=>Number.isFinite(x.product_id));if(legacy.length){const {error:mergeError}=await db.from('wishlists').upsert(legacy,{onConflict:'user_id,product_id'});if(mergeError)throw mergeError;}}const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;wishlist=(data||[]).map(x=>String(x.product_id));saveWishlist();}catch(e){console.warn('Wishlist load:',e.message);notify('Wishlist cloud sync issue: '+e.message);}}
+ const items=products.filter(p=>wishlist.includes(String(p.id)));
+ $('wishlistContent').innerHTML=items.length?`<div class="grid">${items.map(p=>`<article class="product"><div class="pic">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:escapeHtml(p.emoji||'🛍️')}</div><h3>${escapeHtml(p.name)}</h3><b>${money(p.price)}</b><div class="actions"><button onclick="addToCart(${p.id})">Add to Cart</button><button class="secondary" onclick="toggleWishlist(${p.id});openWishlist()">Remove</button></div></article>`).join('')}</div>`:'<div class="empty">Your wishlist is empty.</div>';
+ openModal('wishlistModal');
+}
+function openFAQ(){openModal('faqModal');}
+async function sendPasswordReset(){
+ const email=$('authEmail').value.trim().toLowerCase();
+ if(!email){notify('Pehle apna registered email enter karein');$('authEmail').focus();return;}
+ try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;notify('Password reset email bhej diya gaya. Inbox check karein.');}
+ catch(err){notify(err.message||'Password reset email nahi bhej paye.');}
 }
 
 function renderProducts(){
@@ -857,10 +1194,11 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
 <div class="muted">${escapeHtml(p.category||'General')}</div>
 <h3>${escapeHtml(p.name)}</h3>
 <div class="price">${money(p.price)} ${p.old_price?`<span class="old">${money(p.old_price)}</span>`:''}</div>
-<div class="muted">${Number(p.stock)>0?'In stock':'Out of stock'}</div>
+<div class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}${Number(p.stock)>0?'In stock':'Out of stock'}</div>
 <div class="actions">
 <button ${Number(p.stock)<=0?'disabled':''} onclick="addToCart(${p.id})">Add to Cart</button>
-<button class="secondary" onclick="showProduct(${p.id})">Details</button>
+<button type="button" ${Number(p.stock)<=0?'disabled':''} onclick="buyNow(${p.id})">Buy Now</button>
+<button class="secondary" onclick="showProduct(${p.id})">Details</button><button class="wish-btn" aria-label="Toggle wishlist" onclick="toggleWishlist(${p.id})">${wishlist.includes(String(p.id))?'♥':'♡'}</button>
 </div></article>`).join(''):'<div class="empty">No products found.</div>';
 }
 function addToCart(id){
@@ -938,46 +1276,100 @@ ${p.image_url?`<img src="${escapeHtml(p.image_url)}" style="max-width:100%;heigh
 </div>
 <h3>${escapeHtml(p.name)}</h3><p class="muted">${escapeHtml(p.category||'')}</p>
 <h2>${money(p.price)}</h2><p>${escapeHtml(p.description||'')}</p>
-<p class="muted">Stock: ${Number(p.stock)||0}</p>
-<button onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>`;
+<p class="muted">${Number(p.rating)>0?`★ ${Number(p.rating).toFixed(1)} · `:''}Stock: ${Number(p.stock)||0}</p>
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+<button type="button" onclick="addToCart(${p.id});closeModal('detailModal')" ${Number(p.stock)<=0?'disabled':''}>Add to Cart</button>
+<button type="button" onclick="buyNow(${p.id})" ${Number(p.stock)<=0?'disabled':''}>Buy Now</button>
+</div>`;
 openModal('detailModal');
 }
-/* CUSTOMER AUTH */
+async function buyNow(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ if(Number(p.stock)<=0){notify('Out of stock');return;}
+ cart=[{id:p.id,name:p.name,price:Number(p.price),qty:1,emoji:p.emoji||'🛍️'}];
+ saveCart();
+ closeModal('detailModal');
+ closeModal('cartModal');
+ await startCheckout();
+}
+/* CUSTOMER AUTH — signup verifies email once; later logins use password only. */
 function openAuth(){setAuthMode('login');openModal('authModal')}
 function setAuthMode(mode){
 authMode=mode;
+pendingSignupEmail=null;
 $('authTitle').textContent=mode==='login'?'Sign In':'Create Account';
 $('authSubmit').textContent=mode==='login'?'Login':'Create Account';
 $('nameField').classList.toggle('hidden',mode==='login');
+$('passwordField').classList.remove('hidden');
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
 $('authName').required=mode==='signup';
+$('authExtraActions').innerHTML=mode==='login'?' <button type="button" class="secondary" onclick="sendPasswordReset()">Forgot password?</button>':'We will send a 6-digit code to verify your email.';
 $('loginTab').classList.toggle('active',mode==='login');
 $('signupTab').classList.toggle('active',mode==='signup');
 }
+async function resendSignupOtp(){
+if(!pendingSignupEmail)return;
+const b=$('resendSignupOtpBtn');if(b)b.disabled=true;
+try{
+const {error}=await db.auth.resend({type:'signup',email:pendingSignupEmail});
+if(error)throw error;
+notify('Verification code sent again. Check your email.');
+}catch(err){notify(err.message||'Could not resend code');}
+finally{if(b)b.disabled=false;}
+}
 $('authForm').addEventListener('submit',async e=>{
 e.preventDefault();
-const email=$('authEmail').value.trim().toLowerCase();
-const password=$('authPassword').value;
-const name=$('authName').value.trim();
 const btn=$('authSubmit');
 btn.disabled=true;
 try{
-if(authMode==='signup'){
-const {data,error}=await db.auth.signUp({email,password,options:{data:{name}}});
+if(pendingSignupEmail){
+const token=$('signupOtp').value.trim();
+if(!/^[0-9]{6}$/.test(token))throw new Error('Enter the 6-digit email code.');
+const {data,error}=await db.auth.verifyOtp({email:pendingSignupEmail,token,type:'signup'});
 if(error)throw error;
-if(data.user&&!data.session)notify('Account created. Email confirmation may be required.');
-else notify('Account created successfully');
+pendingSignupEmail=null;
+$('signupOtpField').classList.add('hidden');
+$('authEmail').readOnly=false;
+$('authPassword').required=true;
+$('signupOtp').required=false;
+notify('Email verified. Your account is ready.');
+const user=data?.user||await getFreshUser();
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+return;
+}
+const email=$('authEmail').value.trim().toLowerCase();
+const password=$('authPassword').value;
+const name=$('authName').value.trim();
+if(authMode==='signup'){
+const {data,error}=await db.auth.signUp({email,password,options:{data:{name,full_name:name}}});
+if(error)throw error;
+if(data.user&&!data.session){
+pendingSignupEmail=email;
+$('authEmail').value=email;
+$('authEmail').readOnly=true;
+$('passwordField').classList.add('hidden');
+$('authPassword').required=false;
+$('nameField').classList.add('hidden');
+$('signupOtpField').classList.remove('hidden');
+$('signupOtp').required=true;
+$('signupOtp').value='';
+$('authSubmit').textContent='Verify Email';
+$('authExtraActions').innerHTML='Code sent to your email. <button type="button" id="resendSignupOtpBtn" class="secondary" onclick="resendSignupOtp()">Resend code</button>';
+notify('6-digit verification code sent. Enter it to activate your account.');
+return;
+}
+notify('Account created and signed in.');
 }else{
 const {error}=await db.auth.signInWithPassword({email,password});
 if(error)throw error;
 notify('Login successful');
 }
 const user=await getFreshUser();
-if(user){
-await loadProfile(user.id);
-closeModal('authModal');
-updateAccountButton();
-if(currentProfile?.role==='admin')openAdmin();
-}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
 }catch(err){notify(err.message||'Authentication failed');}
 finally{btn.disabled=false;}
 });
@@ -985,7 +1377,7 @@ finally{btn.disabled=false;}
 async function signOut(){
 try{
 await db.auth.signOut();
-currentUser=null;currentProfile=null;
+setAuthenticatedUser(null);currentProfile=null;
 authGeneration++;profileGeneration++;ordersGeneration++;
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
 updateAccountButton();
@@ -1010,6 +1402,8 @@ appliedCoupon=null;
 $('couponInput').value='';
 $('couponMessage').textContent='';
 $('customerName').value=currentProfile?.name||user.user_metadata?.name||'';
+const savedAddress=JSON.parse(localStorage.getItem('supermart_address_'+user.id)||'null');
+if(savedAddress){$('customerPhone').value=savedAddress.phone||'';$('customerAddress').value=savedAddress.address||'';$('customerCity').value=savedAddress.city||'';$('customerState').value=savedAddress.state||'';$('customerPin').value=savedAddress.pin||'';}
 updateCheckoutSummary();
 closeModal('cartModal');
 openModal('checkoutModal');
@@ -1047,7 +1441,30 @@ btn.disabled=true;btn.textContent='Placing order...';
 try{
 const user=await getFreshUser();
 if(!user||!cart.length)throw new Error('Please sign in and add products first');
-const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
+// Recheck every cart item against the live, active Supabase products.
+const cartIds=[...new Set(cart.map(x=>Number(x.id)).filter(Number.isSafeInteger))];
+if(!cartIds.length)throw new Error('Cart product ID invalid hai. Cart clear karke product dobara add karein.');
+const {data:liveProducts,error:checkError}=await db.from('products')
+  .select('id,name,price,stock,active')
+  .in('id',cartIds).eq('active',true);
+if(checkError)throw checkError;
+const liveById=new Map((liveProducts||[]).map(p=>[Number(p.id),p]));
+const unavailable=cart.filter(x=>!liveById.has(Number(x.id)));
+if(unavailable.length){
+  cart=cart.filter(x=>liveById.has(Number(x.id)));
+  saveCart();
+  throw new Error('Cart mein purana/inactive product tha: '+unavailable.map(x=>x.name||('ID '+x.id)).join(', ')+'. Hataya gaya hai; active product dobara add karein.');
+}
+for(const item of cart){
+  const live=liveById.get(Number(item.id));
+  if(Number(item.qty)<1||Number(item.qty)>Number(live.stock)){
+    throw new Error(live.name+' ka available stock '+Number(live.stock)+' hai. Cart quantity update karein.');
+  }
+  item.id=Number(live.id);
+  item.name=live.name;
+  item.price=Number(live.price);
+}
+const items=cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)}));
 const address={
 name:$('customerName').value.trim(),
 phone:$('customerPhone').value.trim(),
@@ -1056,6 +1473,7 @@ city:$('customerCity').value.trim(),
 state:$('customerState').value.trim(),
 pin:$('customerPin').value.trim()
 };
+localStorage.setItem('supermart_address_'+user.id,JSON.stringify(address));
 const {data,error}=await db.rpc('place_order',{
 p_items:items,p_address:address,
 p_payment_method:'Cash on Delivery',
@@ -1094,13 +1512,30 @@ return `<div class="panel">
 <div style="margin-top:12px">${items.map(item=>`<div class="total-row"><span>${escapeHtml(item.product_name||item.name||'Product')} × ${Number(item.quantity||1)}</span><b>${money(item.price*Number(item.quantity||1))}</b></div>`).join('')}</div>
 <div class="total-row"><b>Total</b><b>${money(order.total_amount||order.total||0)}</b></div>
 ${order.tracking_note?`<p class="muted">Tracking update: ${escapeHtml(order.tracking_note)}</p>`:''}
-${['Pending','Processing'].includes(order.status)?`<button class="danger" onclick="cancelMyOrder(${Number(order.id)})">Cancel Order</button>`:''}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${['Pending','Processing'].includes(order.status)?`<button class="danger" onclick="cancelMyOrder(${Number(order.id)})">Cancel Order</button>`:''}</div>
 </div>`;
 }).join('');
 }catch(error){
 $('ordersContent').innerHTML=`<div class="empty">Orders load nahi hue.<br>${escapeHtml(error.message||'Please try again.')}</div>`;
 }
 }
+
+function printDocument(title,body){
+ const w=window.open('','_blank','width=900,height=700');if(!w){notify('Please allow pop-ups to print the invoice');return;}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px Arial;padding:28px;color:#17202a}h1{color:#172536}.head{display:flex;justify-content:space-between;border-bottom:2px solid #ff9900;padding-bottom:14px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}th{background:#f2f4f7}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script>
+</body></html>`);w.document.close();
+}
+async function printCustomerInvoice(orderId){
+ const user=await getFreshUser();if(!user){notify('Please login');return;}
+ const {data:order,error}=await db.from('orders').select('*').eq('id',orderId).eq('user_id',user.id).maybeSingle();
+ if(error||!order){notify('Invoice could not be loaded');return;}
+ const {data:items,error:itemError}=await db.from('order_items').select('*').eq('order_id',orderId);
+ if(itemError){notify('Invoice items could not be loaded');return;}
+ const a=order.address&&typeof order.address==='object'?order.address:{};
+ const rows=(items||[]).map(i=>`<tr><td>${escapeHtml(i.product_name||i.name||'Product')}</td><td>${Number(i.quantity||1)}</td><td>${money(i.price)}</td><td>${money(Number(i.price||0)*Number(i.quantity||1))}</td></tr>`).join('');
+ printDocument('SUPER MART Invoice',`<div class="head"><div><h1>SUPER MART</h1><small>Customer Invoice · Cash on Delivery</small></div><div><b>Invoice #${escapeHtml(order.id)}</b><br>${new Date(order.created_at).toLocaleString('en-IN')}</div></div><h3>Bill To</h3><p>${escapeHtml(order.customer_name||a.name||'Customer')}<br>${escapeHtml(order.phone||a.phone||'')}<br>${escapeHtml([a.address,a.city,a.state,a.pin||a.pincode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total: ${money(order.total_amount||order.total||0)}</div><p>Thank you for shopping with SUPER MART.</p>`);
+}
+
 async function cancelMyOrder(orderId){
 try{
 const user=await getFreshUser();
@@ -1443,7 +1878,7 @@ $('adminRecentOrders').innerHTML=`<table class="admin-table">
 /* ADMIN PRODUCTS */
 async function loadAdminProducts(){
 if(!await requireAdmin())return;
-const {data,error}=await db.from('products').select('*').eq('category','Clothes').order('created_at',{ascending:false});
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('category','Clothes').order('created_at',{ascending:false});
 if(error){$('adminProductList').textContent=error.message;return;}
 $('adminProductList').innerHTML=`<table class="admin-table">
 <thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
@@ -1459,8 +1894,12 @@ $('productForm').reset();$('editProductId').value='';$('saveProductBtn').textCon
 }
 async function editProduct(id){
 if(!await requireAdmin())return;
-const {data,error}=await db.from('products').select('*').eq('id',id).single();
+const {data,error}=await db.from('products').select('id, name, category, price, old_price, stock, emoji, image_url, description, active, created_at').eq('id',id).single();
 if(error||!data){notify(error?.message||'Product not found');return;}
+const {data:costRows,error:costError}=await db.rpc('admin_get_product_costs');
+if(costError){notify('Product cost load nahi hua: '+costError.message);return;}
+const costRow=(costRows||[]).find(row=>String(row.product_id)===String(id));
+$('pCostPrice').value=costRow?.cost_price??0;
 $('editProductId').value=data.id;
 $('pName').value=data.name||'';
 $('pCategory').value=data.category||'';
@@ -1637,16 +2076,23 @@ return `<div style="margin:14px 0">
 </div></div>`;
 }
 
+$('passwordRecoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const password=$('newPassword').value;
+ const confirm=$('confirmNewPassword').value;
+ if(password.length<6){notify('Password must be at least 6 characters');return;}
+ if(password!==confirm){notify('Passwords do not match');return;}
+ const button=e.submitter; if(button){button.disabled=true;button.textContent='Updating...';}
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;closeModal('passwordRecoveryModal');$('passwordRecoveryForm').reset();notify('Password updated successfully. You can now sign in.');}
+ catch(err){notify(err.message||'Password update failed');}
+ finally{if(button){button.disabled=false;button.textContent='Update Password';}}
+});
+
 /* AUTH STATE CHANGE */
 db.auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY'){openModal('passwordRecoveryModal');}
 const newUser=session?.user||null;
-const oldId=currentUser?.id||null;
-const newId=newUser?.id||null;
-if(oldId!==newId){
-authGeneration++;ordersGeneration++;profileGeneration++;
-currentProfile=null;
-}
-currentUser=newUser;
+setAuthenticatedUser(newUser);
 updateAccountButton();
 if(newUser){
 const userId=newUser.id;
@@ -1661,9 +2107,24 @@ currentProfile=null;
 }
 });
 
+
+async function applyPublicStoreMode(){
+ const gate=$('storeModeGate');
+ const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
+ if(error){console.warn('Store mode check failed:',error.message);return;}
+ const mode=String(data?.website_mode||'public').toLowerCase();
+ if(mode==='public'){gate.style.display='none';return;}
+ document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+ $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
+ $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+ gate.style.display='grid';
+}
+
 /* INITIAL LOAD */
 async function init(){
 $('year').textContent=new Date().getFullYear();
+$('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
+saveWishlist();
 renderCart();
 await loadSession();
 
@@ -1685,6 +2146,15 @@ await loadCategories();
 await loadProducts();
 }
 init();
+</script>
+<script>
+// Play the short brand intro on storefront visits only; never block the admin portal.
+(function(){
+  const intro=document.getElementById('smIntro');
+  if(!intro)return;
+  if(window.location.pathname.replace(/\/+$/,'')==='/admin'||window.location.pathname.replace(/\/+$/,'')==='/admin.html'){intro.remove();return;}
+  window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
+})();
 </script>
 </body>
 </html>
