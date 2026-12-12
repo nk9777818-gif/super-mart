@@ -955,6 +955,17 @@ currentProfile=data||null;
 return currentProfile;
 }
 
+// Admin checks use their own query result; they must not depend on the
+// shared profile loader, which can be superseded by an auth-state refresh.
+async function fetchAdminProfile(user){
+  if(!user?.id)throw new Error('Supabase login session nahi mila.');
+  const {data,error}=await db.from('profiles').select('id,role').eq('id',user.id).maybeSingle();
+  if(error)throw new Error('Admin profile read failed: '+error.message);
+  if(!data)throw new Error('Admin profile visible nahi hai. Supabase profiles SELECT access check karna hoga.');
+  if(data.id!==user.id)throw new Error('Admin profile ID mismatch.');
+  return data;
+}
+
 function updateAccountButton(){
 const b=$('accountButton');
 if(b)b.textContent=currentUser?(currentProfile?.name||currentUser.email||'My Account'):'Account / Login';
@@ -1042,8 +1053,9 @@ if(error)throw error;
 const user=await getFreshUser();
 if(!user)throw new Error('Login session nahi mila.');
 
-await loadProfile(user.id);
-if(currentProfile?.role!=='admin'){
+const adminProfile=await fetchAdminProfile(user);
+currentProfile=adminProfile;
+if(adminProfile.role!=='admin'){
 await db.auth.signOut();
 setAuthenticatedUser(null);
 currentProfile=null;
@@ -1755,8 +1767,8 @@ async function requireAdmin(){
   try{
     const user=await getFreshUser();
     if(!user){redirectToStore('No authenticated Supabase session.');return false;}
-    const profile=await loadProfile(user.id);
-    if(currentUser?.id!==user.id||profile?.role!=='admin'){
+    const profile=await fetchAdminProfile(user);
+    if(currentUser?.id!==user.id||profile?.id!==user.id||profile?.role!=='admin'){
       await db.auth.signOut();
       setAuthenticatedUser(null);
       currentProfile=null;
@@ -2195,7 +2207,8 @@ await loadSession();
 if(adminRoute){
   // Never render the dashboard for a visitor/customer. Only a verified DB admin can enter.
   if(!currentUser){showAdminLogin();return;}
-  const profile=await loadProfile(currentUser.id);
+  const profile=await fetchAdminProfile(currentUser);
+  currentProfile=profile;
   if(currentUser?.id!==profile?.id||profile?.role!=='admin'){
     await db.auth.signOut();
     setAuthenticatedUser(null);
