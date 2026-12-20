@@ -15,11 +15,11 @@ if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261207">
 <link rel="apple-touch-icon" sizes="512x512" href="/favicon.png?v=20261207">
 <meta name="theme-color" content="#071638">
-<meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery, free delivery in Noida, and easy size exchange.">
+<meta name="description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery. Check delivery availability using your PIN code.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SUPER MART">
 <meta property="og:title" content="SUPER MART | Online Shopping">
-<meta property="og:description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery and free delivery in Noida.">
+<meta property="og:description" content="Shop smart at SUPER MART. Discover clothing essentials with Cash on Delivery. Check delivery availability using your PIN code.">
 <meta property="og:image" content="https://super-mart-cgw2.onrender.com/logo.png?v=20261207">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="SUPER MART | Online Shopping">
@@ -423,19 +423,19 @@ button:hover{filter:brightness(.97)}
 <div class="top-actions">
 <button id="accountButton" onclick="openAuth()">Account / Login</button>
 <button onclick="openWishlist()">♡ Wishlist (<span id="wishCount">0</span>)</button>
-<button onclick="openSettings()">Settings</button>
+<button onclick="openSettings()">Account &amp; Settings</button>
 <button onclick="openOrders()">My Orders</button>
 <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
 </div>
 </header>
-<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openProfile()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
+<div class="mobile-bottom"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<br>Home</button><button onclick="openSettings()">♙<br>Account</button><button onclick="openCart()">🛒<br>Cart</button><button onclick="openFAQ()">☰<br>Help</button></div>
 
 <nav class="nav">
 <a onclick="setCategory('Clothes')">Clothes</a>
 <a onclick="openAuth()">Sign in</a>
 <a onclick="openOrders()">Your Orders</a>
 <a onclick="openCart()">Cart</a>
-<a onclick="openContact()">Contact Us</a>
+<a onclick="openSupport()">Contact Us</a>
 </nav>
 
 <section class="hero">
@@ -469,19 +469,17 @@ button:hover{filter:brightness(.97)}
 <footer class="footer">
 <div>© <span id="year"></span> SUPER MART · Online Shopping</div>
 <div style="margin-top:12px">
-<a href="#" onclick="openContact();return false;">Contact Us</a>
+<a href="#" onclick="openSupport();return false;">Contact Us</a>
 <a href="#" onclick="openModal('privacyModal');return false;">Privacy Policy</a>
 <a href="#" onclick="openModal('termsModal');return false;">Terms & Conditions</a>
-<a href="#" onclick="openModal('shippingPolicyModal');return false;">Shipping Policy</a>
-<a href="#" onclick="openModal('returnPolicyModal');return false;">Return &amp; Refund Policy</a>
+<a href="#" onclick="openModal('returnPolicyModal');return false;">7-Day Return &amp; Refund Policy</a>
 </div>
 </footer>
 
 <button id="aiChatButton" onclick="toggleAIChat()">💬 AI Support</button>
 <div id="aiChatBox">
 <div class="aiChatHeader"><div><b>SUPER MART Support</b><div style="font-size:12px;color:#ddd">Customer Help Assistant</div></div><button onclick="toggleAIChat()">✕</button></div>
-<div id="aiChatMessages"><div class="aiMessage aiBot">Namaste! Welcome to SUPER MART 👋
-Aap apna sawal yahan pooch sakte hain.</div></div>
+<div id="aiChatMessages"><div class="aiMessage aiBot">Welcome to SUPER MART. How can we help you today?</div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:white">
 <button class="secondary" style="font-size:11px;padding:7px" onclick="quickAIMessage('How can I track my order?')">Order Tracking</button>
 <button class="secondary" style="font-size:11px;padding:7px" onclick="quickAIMessage('What is the delivery time?')">Delivery</button>
@@ -493,14 +491,6 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </form>
 </div>
 
-<div class="modal-backdrop" id="contactModal"><div class="modal">
-<div class="modal-head"><h2>Contact SUPER MART</h2><button class="close" onclick="closeModal('contactModal')">✕</button></div>
-<p>For order, product, delivery, exchange or refund questions, contact our customer support team.</p>
-<p><b>Email:</b> <a href="mailto:nkmart.help@gmail.com">nkmart.help@gmail.com</a></p>
-<p>For account-linked support tickets and order-specific updates, please sign in and use Customer Support.</p>
-<p class="muted">We currently publish email support only. A phone number or business address has not been provided, so none is displayed here.</p>
-</div></div>
-
 <div class="modal-backdrop" id="privacyModal"><div class="modal wide">
 <div class="modal-head"><h2>SUPER MART Privacy Policy</h2><button class="close" onclick="closeModal('privacyModal')">✕</button></div>
 <h3>1. Introduction</h3><p>Welcome to SUPER MART. We respect your privacy and aim to protect your personal information.</p>
@@ -511,7 +501,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <h3>6. Third-Party Services</h3><p>We use Supabase for database and authentication services and Render for hosting.</p>
 <h3>7. Data Security</h3><p>We take reasonable steps to protect customer information.</p>
 <h3>8. Your Rights</h3><p>You may contact us to request correction or deletion of your personal information.</p>
-<p>Customer support: <a href="mailto:nkmart.help@gmail.com">nkmart.help@gmail.com</a></p>
+<p>Email: nkmart.help@gmail.com</p>
 </div></div>
 
 <div class="modal-backdrop" id="termsModal"><div class="modal wide">
@@ -522,7 +512,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <h3>4. Payment</h3><p>Cash on Delivery is currently available.</p>
 <h3>5. Delivery</h3><p>Delivery times may vary by location.</p>
 <h3>6. Cancellation and Returns</h3><p>Cancellation, return and refund requests will be handled according to the applicable policy.</p>
-<h3>7. Contact Us</h3><p>Email: <a href="mailto:nkmart.help@gmail.com">nkmart.help@gmail.com</a></p>
+<h3>7. Contact Us</h3><p>nkmart.help@gmail.com</p>
 </div></div>
 
 <div class="modal-backdrop" id="authModal"><div class="modal">
@@ -539,7 +529,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button id="authSubmit" type="submit" style="width:100%">Login</button>
 <div id="authExtraActions" class="muted" style="margin-top:12px;text-align:center"></div>
 </form>
-<p class="muted">Admin users can sign in with their assigned admin account.</p>
+
 </div></div>
 
 <div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal">
@@ -595,23 +585,13 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <button class="secondary" style="width:100%;margin-top:10px" onclick="closeModal('orderSuccessModal');openOrders()">View My Orders</button>
 </div></div>
 
-<div class="modal-backdrop" id="shippingPolicyModal"><div class="modal wide">
-<div class="modal-head"><h2>SUPER MART Shipping Policy</h2><button class="close" onclick="closeModal('shippingPolicyModal')">✕</button></div>
-<p>SUPER MART currently accepts Cash on Delivery orders in its active delivery area.</p>
-<h3>Delivery estimates</h3><p>Most orders are expected to be delivered within approximately 5–7 days. This is an estimate, not a guaranteed delivery date. Actual delivery may vary by PIN code, product availability, courier capacity and other operational conditions.</p>
-<h3>Delivery charges</h3><p>Any applicable delivery charge will be shown in the order summary before you place your order. Please review the final payable amount at checkout.</p>
-<h3>Order updates</h3><p>Customers can check available order updates in the My Orders section. If an order update is missing or appears incorrect, contact customer support with the order ID.</p>
-<h3>Contact</h3><p>Email: <a href="mailto:nkmart.help@gmail.com">nkmart.help@gmail.com</a></p>
-</div></div>
-
 <div class="modal-backdrop" id="returnPolicyModal"><div class="modal wide">
-<div class="modal-head"><h2>Return, Exchange &amp; Refund Policy</h2><button class="close" onclick="closeModal('returnPolicyModal')">✕</button></div>
-<p>For size or fit issues, customers may request an exchange within 3 days of delivery. The item should be unused, unwashed, with original tags and packaging, and include proof of purchase.</p>
-<h3>How to request an exchange</h3><p>Contact SUPER MART with your order ID, product details and requested size. Our support team will check availability and confirm the next steps before the item is sent back.</p>
-<h3>Wrong or damaged item</h3><p>If an item arrives wrong or damaged, contact us as soon as possible with your order ID and clear photos. An eligible wrong or damaged item will be handled without an exchange/return charge.</p>
-<h3>Refunds</h3><p>We will try an eligible exchange first where the requested replacement is available. If an exchange cannot be provided, or a refund is otherwise approved, the support team will confirm the refund method and processing status with you. For Cash on Delivery orders, the refund method will be agreed with the customer before processing; no fixed refund time is promised on this page.</p>
-<h3>Important</h3><p>This policy does not limit any rights available to customers under applicable consumer-protection law. Requests involving used, washed, altered or incomplete items may require review.</p>
-<p>For help, email <a href="mailto:nkmart.help@gmail.com">nkmart.help@gmail.com</a>.</p>
+<div class="modal-head"><h2>7-Day Return &amp; Refund Policy</h2><button class="close" onclick="closeModal('returnPolicyModal')">✕</button></div>
+<p>Eligible products may be requested for return within 7 days of delivery. The item should be unused, in its original packaging, and include its accessories and proof of purchase.</p>
+<h3>How to request a return</h3><p>Contact SUPER MART support with your order ID, product details and reason for return. Our team will review the request and confirm whether the item is eligible.</p>
+<h3>Refunds</h3><p>Approved refunds will be processed after the returned product is received and inspected. For Cash on Delivery orders, refund method and timing will be confirmed by our support team.</p>
+<h3>Exceptions</h3><p>Items marked non-returnable, damaged due to misuse, incomplete, or returned without original packaging may not qualify, subject to applicable consumer law.</p>
+<p>For help, contact SUPER MART at nkmart.help@gmail.com.</p>
 </div></div>
 
 <div class="modal-backdrop" id="ordersModal"><div class="modal wide">
@@ -620,17 +600,10 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div></div>
 
 <div class="modal-backdrop" id="profileModal"><div class="modal">
-<div class="modal-head"><h2>My Profile</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
+<div class="modal-head"><h2>Account &amp; Settings</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
 <div id="profileContent"></div>
 </div></div>
 
-<div class="modal-backdrop" id="settingsModal"><div class="modal">
-<div class="modal-head"><h2>Settings</h2><button class="close" onclick="closeModal('settingsModal')">✕</button></div>
-<div class="field"><label for="languageSetting">Language</label><select id="languageSetting"><option value="en">English</option><option value="hi">Hindi</option></select></div>
-<p class="muted">Your preference is saved on this device.</p>
-<button onclick="saveSettings()">Save Settings</button>
-<hr><button class="danger" style="width:100%;margin-top:10px" onclick="signOut()">Log Out</button>
-</div></div>
 
 <div class="modal-backdrop" id="detailModal"><div class="modal">
 <div class="modal-head"><h2>Product Details</h2><button class="close" onclick="closeModal('detailModal')">✕</button></div>
@@ -755,7 +728,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <div class="admin-content"><h3>All Products</h3><div id="adminProductList" class="table-wrap"></div></div>
 </section>
 
-<section id="adminCategories" class="hidden"><div class="admin-content"><h3>Current Store Category</h3><p>Clothes</p></div></section>
+<section id="adminCategories" class="hidden"><div class="admin-content"><h3>Current Store Category</h3><p>Clothes</p><p class="muted">Other categories are hidden and preserved for a future business upgrade.</p></div></section>
 
 <section id="adminOrders" class="hidden">
 <div class="admin-content">
@@ -989,8 +962,9 @@ $('profileContent').innerHTML=`
 <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
 <button onclick="openOrders()">📦 My Orders</button><button onclick="showProfileAddresses()">📍 My Addresses</button>
 <button onclick="openWishlist();closeModal('profileModal')">♡ Wishlist</button><button onclick="showProfilePreferences()">⚙ Preferences</button>
-<button onclick="showProfileSecurity()">🔐 Login & Security</button><button onclick="openSupport();closeModal('profileModal')">🎧 My Support</button>
+<button onclick="showProfileSecurity()">🔐 Login &amp; Security</button><button onclick="openSupport();closeModal('profileModal')">🎧 My Support</button>
 <button class="secondary" onclick="showProfileReviews()">★ My Reviews</button>
+<button class="danger" onclick="signOut()">Log Out</button>
 </div><div id="profileSection" style="margin-top:14px"></div>
 <p class="muted">Orders and support use your existing account. Address, wishlist and preferences save to your Supabase account.</p>`;
 openModal('profileModal');
@@ -1023,17 +997,10 @@ async function changeProfilePassword(){const password=$('profileNewPassword').va
 function showProfileReviews(){const box=$('profileSection');if(box)box.innerHTML='<h3>My Reviews & Ratings</h3><p class="muted">Review submission and purchase verification are not connected yet. This section will be enabled after that validation is added.</p>';}
 
 async function openSettings(){
-  const user=await getFreshUser();
-  if(!user){notify('Please sign in to access Settings');openAuth();return;}
-  const saved=localStorage.getItem('supermart_language')||'en';
-  if($('languageSetting'))$('languageSetting').value=saved;
-  openModal('settingsModal');
+ await openProfile();
+ if(currentUser)await showProfilePreferences();
 }
-function saveSettings(){
-  const value=$('languageSetting')?.value||'en';
-  localStorage.setItem('supermart_language',value);
-  notify('Settings saved on this device');
-}
+function saveSettings(){saveProfilePreferences();}
 
 /* ADMIN LOGIN */
 function showAdminLogin(message=''){
@@ -1175,12 +1142,12 @@ async function loadProducts(){
    const result=await withTimeout(db.from('products').select('*').eq('active',true).eq('category','Clothes').order('created_at',{ascending:false}),12000,'Product request');
    if(result.error)throw result.error;
    products=result.data||[];writeCachedProducts(products);renderProducts();
-   if(!products.length)grid.innerHTML='<div class="empty">There are currently no active products in the Clothes collection.</div>';
+   if(!products.length)grid.innerHTML='<div class="empty">Abhi Clothes collection mein koi active product nahi hai. Admin panel se active product add karein.</div>';
    console.info('SUPER MART products loaded:',products.length);return;
   }catch(error){lastError=error;console.warn('Product fetch attempt '+attempt+' failed:',error);if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700));}
  }
  if(cached?.length){products=cached;renderProducts();notify('Live product refresh unavailable; saved catalogue is shown.');}
- else grid.innerHTML='<div class="empty">Products could not be loaded: '+escapeHtml(lastError?.message||'Unknown error')+'. Please reload the page. If the issue continues, contact customer support.</div>';
+ else grid.innerHTML='<div class="empty">Products load nahi ho paaye: '+escapeHtml(lastError?.message||'Unknown error')+'. Reload karein; agar issue rahe toh Supabase Products SELECT permission check karni hogi.</div>';
 }
 async function loadCategories(){
  categories=[{name:'Clothes'}];
@@ -1381,7 +1348,7 @@ $('authPassword').required=true;
 $('signupOtp').required=false;
 notify('Email verified. Your account is ready.');
 const user=data?.user||await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin'){await db.auth.signOut();currentUser=null;currentProfile=null;switchCustomerStorageOwner(null);updateAccountButton();notify('Admin accounts must use the separate admin portal.');}}
 return;
 }
 const email=$('authEmail').value.trim().toLowerCase();
@@ -1412,7 +1379,7 @@ if(error)throw error;
 notify('Login successful');
 }
 const user=await getFreshUser();
-if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin')openAdmin();}
+if(user){await loadProfile(user.id);closeModal('authModal');updateAccountButton();if(currentProfile?.role==='admin'){await db.auth.signOut();currentUser=null;currentProfile=null;switchCustomerStorageOwner(null);updateAccountButton();notify('Admin accounts must use the separate admin portal.');}}
 }catch(err){notify(err.message||'Authentication failed');}
 finally{btn.disabled=false;}
 });
@@ -1583,7 +1550,7 @@ async function printCustomerInvoice(orderId){
 async function cancelMyOrder(orderId){
 try{
 const user=await getFreshUser();
-if(!user){notify('Please sign in to create a support ticket.');return;}
+if(!user){notify('Please login first');return;}
 if(!confirm('Kya aap ye order cancel karna chahte hain?'))return;
 const {data:ownedOrder,error:checkError}=await db.from('orders').select('id').eq('id',orderId).eq('user_id',user.id).maybeSingle();
 if(checkError)throw checkError;
@@ -1595,8 +1562,6 @@ notify('Order cancelled successfully');await openOrders();
 }catch(error){notify(error.message||'Unable to cancel order');}
 }
 
-function openContact(){openModal('contactModal');}
-
 /* CUSTOMER SUPPORT TICKETS */
 async function openSupport(){
 try{
@@ -1604,7 +1569,7 @@ const user=await getFreshUser();
 if(!user){
 closeModal('supportModal');
 openAuth();
-notify('Please sign in to create a customer support ticket.');
+notify('Please sign in to create a support ticket.');
 return;
 }
 customerSelectedTicket=null;
@@ -1614,7 +1579,7 @@ $('customerChatBox').classList.add('hidden');
 $('supportCreateForm').reset();
 openModal('supportModal');
 await loadCustomerTickets();
-}catch(error){notify(error.message||'Customer support could not be opened. Please try again.');}
+}catch(error){notify(error.message||'Support open nahi hua');}
 }
 
 function supportStatusClass(status){
@@ -1633,15 +1598,15 @@ async function loadCustomerTickets(){
   if(currentUser?.id && currentUser.id!==user.id)return;
   if(result.error)throw result.error;
   const data=result.data||[];
-  if(!data.length){list.innerHTML='<div class="empty">You have no support tickets yet. Use the form above to create one.</div>';return;}
+  if(!data.length){list.innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';return;}
   list.innerHTML=data.map(t=>`<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b><span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status||'Pending')}</span></div><div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div></div>`).join('');
- }catch(error){list.innerHTML='<div class="empty">Support tickets could not be loaded: '+escapeHtml(error.message||'Unknown error')+'. Please try again.</div><button type="button" class="secondary" onclick="loadCustomerTickets()">Retry</button>';}
+ }catch(error){list.innerHTML='<div class="empty">Support tickets load nahi hue: '+escapeHtml(error.message||'Unknown error')+'. Please retry karein.</div><button type="button" class="secondary" onclick="loadCustomerTickets()">Retry</button>';}
 }
 
 async function createSupportTicket(event){
 event.preventDefault();
 const user=await getFreshUser();
-if(!user){notify('Please sign in to create a support ticket.');return;}
+if(!user){notify('Please login first');return;}
 const subject=$('supportSubject').value.trim();
 const category=$('supportCategory').value;
 const message=$('supportFirstMessage').value.trim();
@@ -2215,7 +2180,7 @@ init();
   const intro=document.getElementById('smIntro');
   if(!intro)return;
   if(window.location.pathname.replace(/\/+$/,'')==='/admin'||window.location.pathname.replace(/\/+$/,'')==='/admin.html'){intro.remove();return;}
-  window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},2200);
+  window.setTimeout(()=>{intro.classList.add('smIntro-hide');window.setTimeout(()=>intro.remove(),650);},900);
 })();
 </script>
 </body>
