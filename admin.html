@@ -391,7 +391,7 @@ button:hover{filter:brightness(.97)}
   </div>
 </div>
 
-<div id="storeModeGate" class="store-gate"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle">Store temporarily unavailable</h1><p id="storeGateMessage">Please visit again soon.</p></div></div>
+<div id="storeModeGate" class="store-gate" aria-hidden="true"><div class="store-gate-card"><div class="logo" style="color:#131921">SUPER <span>MART</span></div><h1 id="storeGateTitle"></h1><p id="storeGateMessage"></p></div></div>
 
 <div id="adminLoginPage">
 <div class="admin-login-card">
@@ -400,7 +400,7 @@ button:hover{filter:brightness(.97)}
 <h2>Admin Login</h2>
 <p class="muted" style="text-align:center">Sign in to manage your store</p>
 <form id="adminLoginForm">
-<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" value="admin" autocomplete="username" required></div>
+<div class="field"><label for="adminUsername">Admin Username</label><input id="adminUsername" type="text" autocomplete="username" required></div>
 <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" required></div>
 <button id="adminLoginButton" type="submit">Login to Dashboard</button>
 <div id="adminLoginMessage" role="alert"></div>
@@ -632,7 +632,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <hr>
 <div id="customerTicketArea">
 <h3>My Support Tickets</h3>
-<div id="customerTicketList">Loading...</div>
+<div id="customerTicketList"><div class="muted">Sign in and open Contact Us to view your support tickets.</div></div>
 </div>
 
 <div id="customerChatBox" class="hidden">
@@ -683,7 +683,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 </div>
 <div class="admin-cards">
 <div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Net Profit</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Estimated Profit</small><strong id="statProfit">₹0</strong></div>
 <div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
@@ -782,7 +782,7 @@ Aap apna sawal yahan pooch sakte hain.</div></div>
 <div class="support-admin-grid">
 <div>
 <h3>All Tickets</h3>
-<div id="adminSupportTicketList" class="support-list">Loading tickets...</div>
+<div id="adminSupportTicketList" class="support-list"><div class="muted">Open Customer Support to load tickets.</div></div>
 </div>
 <div>
 <div class="support-chat-head">
@@ -845,8 +845,30 @@ const adminPath=window.location.pathname.replace(/\/+$/,'');
 const adminRoute=adminPath==='/admin'||adminPath==='/admin.html';
 
 let products=[],categories=[];
-let wishlist=JSON.parse(localStorage.getItem('supermart_wishlist_v1')||'[]');
-let cart=JSON.parse(localStorage.getItem('nkmart_cart')||'[]');
+let currentCartOwner='guest';
+function ownerStorageKey(base,owner=currentCartOwner){return base+'_'+(owner||'guest');}
+function readOwnerArray(base,owner){
+  try{const value=JSON.parse(localStorage.getItem(ownerStorageKey(base,owner))||'[]');return Array.isArray(value)?value:[];}
+  catch(error){console.warn('SUPER MART local account data could not be read:',error);return [];}
+}
+let wishlist=readOwnerArray('supermart_wishlist','guest');
+let cart=readOwnerArray('supermart_cart','guest');
+// Retire the old shared cart/wishlist keys; they could leak one customer's data to another.
+try{localStorage.removeItem('nkmart_cart');localStorage.removeItem('supermart_wishlist_v1');}catch(error){}
+function switchCustomerStorageOwner(userId){
+  const nextOwner=userId||'guest';
+  if(nextOwner===currentCartOwner)return;
+  try{
+    localStorage.setItem(ownerStorageKey('supermart_cart',currentCartOwner),JSON.stringify(cart));
+    localStorage.setItem(ownerStorageKey('supermart_wishlist',currentCartOwner),JSON.stringify(wishlist));
+  }catch(error){console.warn('Could not save previous account cart:',error);}
+  currentCartOwner=nextOwner;
+  cart=readOwnerArray('supermart_cart',currentCartOwner);
+  wishlist=readOwnerArray('supermart_wishlist',currentCartOwner);
+  renderCart();
+  saveWishlist();
+  if(typeof renderProducts==='function' && $('productGrid'))renderProducts();
+}
 let currentUser=null,currentProfile=null;
 let authMode='login',toastTimer,appliedCoupon=null;
 let pendingSignupEmail=null;
@@ -1038,7 +1060,7 @@ button.disabled=false;
 button.textContent='Login to Dashboard';
 }
 }
-$('adminLoginForm').addEventListener('submit',adminLogin);
+const adminLoginForm=$('adminLoginForm');if(adminLoginForm)adminLoginForm.addEventListener('submit',adminLogin);
 
 /* AI SUPPORT */
 function toggleAIChat(){
@@ -1080,7 +1102,8 @@ setTimeout(()=>addAIMessage(getNKReply(message),'bot'),400);
 
 /* CART */
 function saveCart(){
-localStorage.setItem('nkmart_cart',JSON.stringify(cart));
+try{localStorage.setItem(ownerStorageKey('supermart_cart'),JSON.stringify(cart));}
+catch(error){console.warn('Cart could not be saved on this device:',error);}
 renderCart();
 }
 function setCategory(value){
@@ -1102,75 +1125,50 @@ updateAccountButton();
 }
 // Stale-While-Revalidate product cache: render the last known catalogue immediately,
 // then refresh only the storefront fields from Supabase in the background.
-const PRODUCT_CACHE_KEY='supermart_products_cache_v1';
-const PRODUCT_CACHE_MAX_AGE=7*24*60*60*1000;
+const PRODUCT_CACHE_KEY='supermart_products_cache_v3';
 function readCachedProducts(){
-  try{
-    const raw=localStorage.getItem(PRODUCT_CACHE_KEY);
-    if(!raw)return null;
-    const parsed=JSON.parse(raw);
-    const rows=Array.isArray(parsed)?parsed:parsed?.products;
-    if(!Array.isArray(rows))return null;
-    return rows.filter(p=>p&&p.id!=null).map(p=>({
-      id:p.id,name:p.name??'',price:Number(p.price)||0,old_price:p.old_price??null,
-      image_url:p.image_url??null,emoji:p.emoji??'🛍️',stock:Number(p.stock)||0
-    }));
-  }catch(error){
-    console.warn('SUPER MART product cache could not be read:',error);
-    return null;
-  }
+  try{const parsed=JSON.parse(localStorage.getItem(PRODUCT_CACHE_KEY)||'null');return Array.isArray(parsed?.products)?parsed.products:null;}
+  catch(error){return null;}
 }
-function writeCachedProducts(rows){
-  try{
-    localStorage.setItem(PRODUCT_CACHE_KEY,JSON.stringify({savedAt:Date.now(),products:rows}));
-  }catch(error){
-    // Storage may be full or disabled; the live catalogue still works for this visit.
-    console.warn('SUPER MART product cache could not be saved:',error);
-  }
+function writeCachedProducts(rows){try{localStorage.setItem(PRODUCT_CACHE_KEY,JSON.stringify({savedAt:Date.now(),products:rows}));}catch(error){console.warn('Product cache save skipped:',error);}}
+function withTimeout(promise,ms,label){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out after '+Math.round(ms/1000)+' seconds')),ms);})]).finally(()=>clearTimeout(timer));
 }
 async function loadProducts(){
-  const grid=$('productGrid');
-  if(!grid)return;
-
-  // Instant paint from localStorage. Do not wait for Supabase before rendering.
-  const cached=readCachedProducts();
-  if(cached?.length){
-    products=cached;
-    renderProducts();
-  }else{
-    grid.innerHTML='<div class="empty">Loading SUPER MART products...</div>';
-  }
-
+ const grid=$('productGrid');if(!grid)return;
+ const cached=readCachedProducts();
+ if(cached?.length){products=cached;renderProducts();}
+ else grid.innerHTML='<div class="empty">SUPER MART collection load ho rahi hai...</div>';
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
   try{
-    const {data,error}=await db.from('products')
-      .select('id, name, price, old_price, image_url, emoji, stock')
-      .eq('active',true)
-      .eq('category','Clothes')
-      .order('created_at',{ascending:false});
-    if(error)throw error;
-
-    const fresh=(data||[]).map(p=>({
-      id:p.id,name:p.name??'',price:Number(p.price)||0,old_price:p.old_price??null,
-      image_url:p.image_url??null,emoji:p.emoji??'🛍️',stock:Number(p.stock)||0
-    }));
-    products=fresh;
-    writeCachedProducts(fresh);
-    renderProducts();
-    if(!fresh.length){
-      grid.innerHTML='<div class="empty">Abhi Clothes collection mein koi active product nahi hai. Admin panel se product add karein aur Active status on rakhein.</div>';
-    }
-    console.info('SUPER MART product catalogue refreshed:',fresh.length);
+   const result=await withTimeout(
+    db.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),
+    15000,'Products request'
+   );
+   if(result.error)throw result.error;
+   const rows=Array.isArray(result.data)?result.data:[];
+   products=rows.filter(p=>['clothes','clothing'].includes(String(p.category||'').trim().toLowerCase()));
+   writeCachedProducts(products);
+   renderProducts();
+   if(!products.length)grid.innerHTML='<div class="empty">Abhi Clothes collection mein koi active product nahi hai.</div>';
+   console.info('SUPER MART active clothing products loaded:',products.length,'from',rows.length,'active products');
+   return;
   }catch(error){
-    console.error('SUPER MART product refresh failed:',error);
-    if(cached?.length){
-      // Keep stale products usable if the network/database is temporarily unavailable.
-      renderProducts();
-      console.warn('Showing cached products because refresh failed:',error.message||error);
-    }else{
-      grid.innerHTML='<div class="empty">Products load nahi ho paaye: '+escapeHtml(error.message||'Unknown error')+'. Internet, Supabase products table aur public SELECT (RLS) policy check karein.</div>';
-    }
+   lastError=error;
+   console.warn('Product fetch attempt '+attempt+' failed:',error);
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,900*attempt));
   }
+ }
+ if(cached?.length){
+  products=cached;renderProducts();
+  grid.insertAdjacentHTML('beforeend','<div class="empty">Live catalogue refresh abhi available nahi hai; saved products dikhaye ja rahe hain.</div>');
+ }else{
+  grid.innerHTML='<div class="empty">Products load nahi ho paaye: '+escapeHtml(lastError?.message||'Unknown error')+'. Internet, Supabase Products SELECT permission aur active products check karein.</div><button type="button" class="secondary" onclick="loadProducts()">Retry</button>';
+ }
 }
+
 async function loadCategories(){
  categories=[{name:'Clothes'}];
  const sel=$('categoryFilter');
@@ -1185,7 +1183,7 @@ function saveDeliveryPin(){
  localStorage.setItem('supermart_delivery_pin',pin);
  if(pin)notify('Delivery PIN saved on this device');
 }
-function saveWishlist(){localStorage.setItem('supermart_wishlist_v1',JSON.stringify(wishlist));$('wishCount').textContent=wishlist.length;}
+function saveWishlist(){try{localStorage.setItem(ownerStorageKey('supermart_wishlist'),JSON.stringify(wishlist));}catch(error){console.warn('Wishlist could not be saved:',error);}$('wishCount').textContent=wishlist.length;}
 async function toggleWishlist(id){
  const key=String(id); const i=wishlist.indexOf(key);
  if(i>=0){wishlist.splice(i,1);notify('Removed from wishlist');}
@@ -1410,6 +1408,7 @@ async function signOut(){
 try{
 await db.auth.signOut();
 currentUser=null;currentProfile=null;
+switchCustomerStorageOwner(null);
 authGeneration++;profileGeneration++;ordersGeneration++;
 closeModal('ordersModal');closeModal('adminModal');closeModal('supportModal');closeModal('profileModal');closeModal('settingsModal');
 updateAccountButton();
@@ -1607,26 +1606,18 @@ return '';
 }
 
 async function loadCustomerTickets(){
-const user=await getFreshUser();
-if(!user)return;
-$('customerTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
-const {data,error}=await db.from('support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
-if(error){
-$('customerTicketList').textContent='Tickets load nahi hue: '+error.message;
-return;
-}
-if(!data?.length){
-$('customerTicketList').innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';
-return;
-}
-$('customerTicketList').innerHTML=data.map(t=>`
-<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})">
-<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-<b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b>
-<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
-</div>
-<div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div>
-</div>`).join('');
+ const list=$('customerTicketList');if(!list)return;
+ list.innerHTML='<div class="muted">Loading your tickets...</div>';
+ try{
+  const user=await getFreshUser();
+  if(!user){list.innerHTML='<div class="empty">Please sign in to view your support tickets.</div>';return;}
+  const result=await withTimeout(db.from('support_tickets').select('id,user_id,subject,category,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}),12000,'Support tickets request');
+  if(currentUser?.id && currentUser.id!==user.id)return;
+  if(result.error)throw result.error;
+  const data=result.data||[];
+  if(!data.length){list.innerHTML='<div class="empty">Abhi koi ticket nahi hai. Upar form se naya ticket banayein.</div>';return;}
+  list.innerHTML=data.map(t=>`<div class="support-ticket" onclick="openCustomerTicket(${Number(t.id)})"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#${Number(t.id)} — ${escapeHtml(t.subject)}</b><span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status||'Pending')}</span></div><div class="muted">${escapeHtml(t.category||'General')} · ${new Date(t.created_at).toLocaleString('en-IN')}</div></div>`).join('');
+ }catch(error){list.innerHTML='<div class="empty">Support tickets load nahi hue: '+escapeHtml(error.message||'Unknown error')+'. Please retry karein.</div><button type="button" class="secondary" onclick="loadCustomerTickets()">Retry</button>';}
 }
 
 async function createSupportTicket(event){
@@ -1775,28 +1766,35 @@ notify('Dashboard refreshed');
 /* ADMIN SUPPORT */
 async function loadAdminSupportTickets(){
 if(!await requireAdmin())return;
-$('adminSupportTicketList').innerHTML='<div class="muted">Loading tickets...</div>';
-const {data,error}=await db.from('support_tickets').select('*').order('created_at',{ascending:false});
-if(error){
-$('adminSupportTicketList').textContent='Tickets load nahi hue: '+error.message;
-return;
-}
-if(!data?.length){
-$('adminSupportTicketList').innerHTML='<div class="empty">No support tickets yet.</div>';
-return;
-}
-$('adminSupportTicketList').innerHTML=data.map(t=>`
-<div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
-<div style="display:flex;justify-content:space-between;gap:7px">
-<b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
-<span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status)}</span>
-</div>
-<div class="muted">${escapeHtml(t.category||'General')}</div>
-<div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
-</div>`).join('');
-if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
-adminSelectedTicket=null;
-resetAdminSupportChat();
+const list=$('adminSupportTicketList');
+if(!list)return;
+list.innerHTML='<div class="muted">Loading support tickets...</div>';
+try{
+ const {data,error}=await withTimeout(
+  db.from('support_tickets').select('*').order('created_at',{ascending:false}),
+  12000,'Admin support tickets request'
+ );
+ if(error)throw error;
+ if(!data?.length){
+  list.innerHTML='<div class="empty">No support tickets yet.</div>';
+  return;
+ }
+ list.innerHTML=data.map(t=>`
+ <div class="support-ticket" onclick="openAdminSupportTicket(${Number(t.id)})">
+  <div style="display:flex;justify-content:space-between;gap:7px">
+   <b>#${Number(t.id)} ${escapeHtml(t.subject)}</b>
+   <span class="support-status ${supportStatusClass(t.status)}">${escapeHtml(t.status||'Pending')}</span>
+  </div>
+  <div class="muted">${escapeHtml(t.category||'General')}</div>
+  <div class="support-meta">Customer ID: ${escapeHtml(t.user_id)}<br>${new Date(t.created_at).toLocaleString('en-IN')}</div>
+ </div>`).join('');
+ if(adminSelectedTicket&&!data.some(t=>Number(t.id)===Number(adminSelectedTicket))){
+  adminSelectedTicket=null;
+  resetAdminSupportChat();
+ }
+}catch(error){
+ console.error('Admin support tickets failed:',error);
+ list.innerHTML='<div class="empty">Support tickets load nahi hue: '+escapeHtml(error.message||'Network error')+'. Supabase table access / RLS check karein.</div><button type="button" class="secondary" onclick="loadAdminSupportTickets()">Retry</button>';
 }
 }
 
@@ -1881,18 +1879,27 @@ if(ordersResult.error||productsResult.error){
  return;
 }
 const orders=ordersResult.data||[];
-const activeOrders=orders.filter(o=>String(o.status||'Pending').toLowerCase()!=='cancelled');
-const totalSales=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-const netProfit=activeOrders.reduce((sum,o)=>{
- const costTotal=(o.order_items||[]).reduce((itemSum,item)=>{
-  return itemSum+(Number(item.cost_price||0)*Number(item.quantity||0));
- },0);
- // Use the final order total so coupon discounts are reflected in realized profit.
- return sum+Number(o.total||0)-costTotal;
-},0);
+const statusOf=o=>String(o.status||'Pending').trim().toLowerCase();
+// SUPER MART currently uses COD: count revenue only after delivery is confirmed.
+const realizedOrders=orders.filter(o=>statusOf(o)==='delivered');
+const totalSales=realizedOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
+let netProfit=0,hasCompleteCostData=true;
+for(const order of realizedOrders){
+ const items=order.order_items||[];
+ if(!items.length){hasCompleteCostData=false;break;}
+ for(const item of items){
+  if(item.cost_price===null||item.cost_price===undefined||item.cost_price===''||!Number.isFinite(Number(item.cost_price))){
+   hasCompleteCostData=false;break;
+  }
+ }
+ if(!hasCompleteCostData)break;
+ const costTotal=items.reduce((sum,item)=>sum+Number(item.cost_price)*Number(item.quantity||0),0);
+ netProfit+=Number(order.total||0)-costTotal;
+}
 const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
 $('statSales').textContent=money(totalSales);
-$('statProfit').textContent=money(netProfit);
+$('statProfit').textContent=realizedOrders.length&&!hasCompleteCostData?'Cost data missing':money(hasCompleteCostData?netProfit:0);
+$('statProfit').title=realizedOrders.length&&!hasCompleteCostData?'Delivered orders exist, but one or more order items have no saved cost_price. Profit cannot be calculated accurately.':'Estimated product margin: delivered COD sales minus saved item cost. Delivery, packaging, marketing, overhead and tax are not included.';
 $('statOrders').textContent=orders.length;
 $('statLowStock').textContent=lowStock;
 await loadAdminRecentOrders();
@@ -2081,14 +2088,15 @@ const {data,error}=await db.from('orders').select('id,total,status,created_at').
 if(error){$('adminReportContent').textContent=error.message;return;}
 const orders=data||[];
 const total=orders.length;
-const revenue=orders.filter(o=>String(o.status||'').toLowerCase()!=='cancelled').reduce((s,o)=>s+Number(o.total||0),0);
+const deliveredOrders=orders.filter(o=>String(o.status||'').trim().toLowerCase()==='delivered');
+const revenue=deliveredOrders.reduce((s,o)=>s+Number(o.total||0),0);
 const counts={};
 ORDER_STATUSES.forEach(s=>counts[s]=0);
 orders.forEach(o=>{const status=o.status||'Pending';counts[status]=(counts[status]||0)+1;});
 $('adminReportContent').innerHTML=`
 <div class="admin-cards">
 <div class="admin-card"><small>Total Orders</small><strong>${total}</strong></div>
-<div class="admin-card"><small>Sales Value (excluding cancelled)</small><strong>${money(revenue)}</strong></div>
+<div class="admin-card"><small>Delivered Sales (COD collected)</small><strong>${money(revenue)}</strong></div>
 <div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
 <div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
 </div>
@@ -2101,9 +2109,9 @@ return `<div style="margin:14px 0">
 <div class="admin-bar"><span style="width:${percent}%"></span></div>
 </div>`;
 }).join('')}</div>
-<div class="admin-content"><h3>Recent Sales</h3><div class="table-wrap">
+<div class="admin-content"><h3>Recent Delivered Sales</h3><div class="table-wrap">
 <table class="admin-table"><thead><tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-<tbody>${orders.slice(0,20).map(o=>`<tr><td>#${escapeHtml(o.id)}</td><td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td><td>${money(o.total)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')}</tbody></table>
+<tbody>${deliveredOrders.slice(0,20).map(o=>`<tr><td>#${escapeHtml(o.id)}</td><td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td><td>${money(o.total)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')}</tbody></table>
 </div></div>`;
 }
 
@@ -2126,6 +2134,7 @@ const newUser=session?.user||null;
 const oldId=currentUser?.id||null;
 const newId=newUser?.id||null;
 if(oldId!==newId){
+switchCustomerStorageOwner(newId);
 authGeneration++;ordersGeneration++;profileGeneration++;
 currentProfile=null;
 }
@@ -2146,15 +2155,25 @@ currentProfile=null;
 
 
 async function applyPublicStoreMode(){
- const gate=$('storeModeGate');
- const {data,error}=await db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle();
- if(error){console.warn('Store mode check failed:',error.message);return;}
- const mode=String(data?.website_mode||'public').toLowerCase();
- if(mode==='public'){gate.style.display='none';return;}
- document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
- $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
- $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
- gate.style.display='grid';
+ const gate=$('storeModeGate');if(!gate)return;
+ try{
+  const {data,error}=await withTimeout(db.from('store_settings').select('website_mode,maintenance_message').limit(1).maybeSingle(),8000,'Store settings request');
+  if(error)throw error;
+  const mode=String(data?.website_mode||'public').trim().toLowerCase();
+  if(mode==='public'||!['maintenance','private','offline'].includes(mode)){
+   gate.style.display='none';gate.setAttribute('aria-hidden','true');return;
+  }
+  document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+  $('storeGateTitle').textContent=mode==='maintenance'?'We are under maintenance':mode==='private'?'Store is private':'Store is currently offline';
+  $('storeGateMessage').textContent=data?.maintenance_message||'SUPER MART is temporarily unavailable. Please visit again soon.';
+  gate.style.display='grid';gate.setAttribute('aria-hidden','false');
+ }catch(error){
+  console.error('Store mode / Supabase connection check failed:',error);
+  document.querySelectorAll('body > header, body > nav, body > section.hero, body > main, body > footer, #aiChatButton, #aiChatBox').forEach(el=>el.style.display='none');
+  $('storeGateTitle').textContent='Connection problem';
+  $('storeGateMessage').textContent='SUPER MART is temporarily unable to connect. Please try again shortly.';
+  gate.style.display='grid';gate.setAttribute('aria-hidden','false');
+ }
 }
 
 /* INITIAL LOAD */
@@ -2164,6 +2183,7 @@ $('deliveryPin').value=localStorage.getItem('supermart_delivery_pin')||'';
 saveWishlist();
 renderCart();
 await loadSession();
+switchCustomerStorageOwner(currentUser?.id||null);
 
 if(adminRoute){
   // Do not render or expose the dashboard until the authenticated user's DB role is verified.
@@ -2177,6 +2197,8 @@ if(adminRoute){
   await openAdmin();
   return;
 }
+await applyPublicStoreMode();
+if($('storeModeGate').style.display==='grid')return;
 await loadCategories();
 await loadProducts();
 }
