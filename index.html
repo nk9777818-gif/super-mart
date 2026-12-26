@@ -1072,8 +1072,22 @@ appliedCoupon=null;
 $('couponInput').value='';
 $('couponMessage').textContent='';
 $('customerName').value=currentProfile?.name||user.user_metadata?.name||'';
-const savedAddress=JSON.parse(localStorage.getItem('supermart_address_'+user.id)||'null');
-if(savedAddress){$('customerPhone').value=savedAddress.phone||'';$('customerAddress').value=savedAddress.address||'';$('customerCity').value=savedAddress.city||'';$('customerState').value=savedAddress.state||'';$('customerPin').value=savedAddress.pin||'';}
+// Clear all address fields before loading this account's own saved address.
+$('customerPhone').value='';
+$('customerAddress').value='';
+$('customerCity').value='';
+$('customerState').value='';
+$('customerPin').value='';
+let savedAddress=null;
+try{savedAddress=JSON.parse(localStorage.getItem('supermart_address_'+user.id)||'null');}
+catch(error){console.warn('Saved address could not be read:',error);}
+if(savedAddress && typeof savedAddress==='object'){
+$('customerPhone').value=savedAddress.phone||'';
+$('customerAddress').value=savedAddress.address||'';
+$('customerCity').value=savedAddress.city||'';
+$('customerState').value=savedAddress.state||'';
+$('customerPin').value=savedAddress.pin||'';
+}
 updateCheckoutSummary();
 closeModal('cartModal');
 openModal('checkoutModal');
