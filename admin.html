@@ -433,9 +433,9 @@ button:hover{filter:brightness(.97)}
 <button onclick="adminRefresh()">↻ Refresh Data</button>
 </div>
 <div class="admin-cards">
-<div class="admin-card"><div class="admin-icon">💰</div><small>Total Sales</small><strong id="statSales">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">📈</div><small>Estimated Profit</small><strong id="statProfit">₹0</strong></div>
-<div class="admin-card"><div class="admin-icon">🛒</div><small>Total Orders</small><strong id="statOrders">0</strong></div>
+<div class="admin-card"><div class="admin-icon">💰</div><small>Today's Delivered Sales</small><strong id="statSales">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">📈</div><small>Today's Estimated Profit</small><strong id="statProfit">₹0</strong></div>
+<div class="admin-card"><div class="admin-icon">🛒</div><small>Today's Orders</small><strong id="statOrders">0</strong></div>
 <div class="admin-card"><div class="admin-icon">⚠️</div><small>Low Stock Alert (≤5)</small><strong id="statLowStock">0</strong></div>
 </div>
 <div class="admin-content">
@@ -520,7 +520,12 @@ button:hover{filter:brightness(.97)}
 </section>
 
 <section id="adminReports" class="hidden">
-<div class="admin-content"><h3>Sales Reports</h3><p class="muted">Order values and order status summary.</p><div id="adminReportContent"></div></div>
+<div class="admin-content"><h3>Sales Reports</h3><p class="muted">Daily, monthly, yearly and all-time records. Historical orders are kept in the database.</p>
+<div class="admin-toolbar" style="flex-wrap:wrap;gap:10px">
+<label>View <select id="reportPeriod" onchange="loadAdminReports()"><option value="day">Daily</option><option value="month">Monthly</option><option value="year">Yearly</option><option value="all">All time</option></select></label>
+<label>Year <select id="reportYear" onchange="loadAdminReports()"></select></label>
+<label id="reportMonthWrap">Month <select id="reportMonth" onchange="loadAdminReports()"><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
+</div><div id="adminReportContent"></div></div>
 </section>
 
 <!-- ADMIN SUPPORT TICKETS -->
@@ -1590,42 +1595,63 @@ notify('Ticket status updated');
 await loadAdminSupportTickets();
 }
 
-/* ADMIN DASHBOARD */
+/* DATE HELPERS: use India calendar dates; do not delete historical records. */
+function indiaDateParts(value){
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return null;
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+ const out={};parts.forEach(p=>{if(p.type!=='literal')out[p.type]=p.value;});
+ return {year:Number(out.year),month:Number(out.month),day:Number(out.day),key:`${out.year}-${out.month}-${out.day}`};
+}
+function isDeliveredOrder(o){return String(o.status||'').trim().toLowerCase()==='delivered';}
+function calculateDeliveredProfit(orders){
+ let profit=0,complete=true;
+ for(const order of orders.filter(isDeliveredOrder)){
+  const items=order.order_items||[];
+  if(!items.length){complete=false;break;}
+  for(const item of items){
+   if(item.cost_price===null||item.cost_price===undefined||item.cost_price===''||!Number.isFinite(Number(item.cost_price))){complete=false;break;}
+  }
+  if(!complete)break;
+  profit+=Number(order.total||0)-items.reduce((sum,item)=>sum+Number(item.cost_price)*Number(item.quantity||0),0);
+ }
+ return {profit,complete};
+}
+async function fetchAllAdminOrders(withItems=false){
+ const columns=withItems?'id,total,status,created_at,order_items(quantity,price,subtotal,cost_price)':'id,total,status,created_at';
+ const all=[];let from=0;const pageSize=1000;
+ while(true){
+  const {data,error}=await db.from('orders').select(columns).order('created_at',{ascending:false}).range(from,from+pageSize-1);
+  if(error)throw error;
+  const batch=data||[];all.push(...batch);
+  if(batch.length<pageSize)break;
+  from+=pageSize;
+ }
+ return all;
+}
+/* Daily cards roll over at India midnight; database history is never deleted. */
 async function loadAdminDashboard(){
 if(!await requireAdmin())return;
-const [ordersResult,productsResult]=await Promise.all([
- db.from('orders').select('id,total,status,order_items(quantity,price,subtotal,cost_price)'),
- db.from('products').select('id,stock').eq('category','Clothes')
-]);
-if(ordersResult.error||productsResult.error){
- notify('Dashboard data load nahi hua: '+(ordersResult.error?.message||productsResult.error?.message||'Unknown error'));
- return;
-}
-const orders=ordersResult.data||[];
-const statusOf=o=>String(o.status||'Pending').trim().toLowerCase();
-// SUPER MART currently uses COD: count revenue only after delivery is confirmed.
-const realizedOrders=orders.filter(o=>statusOf(o)==='delivered');
-const totalSales=realizedOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
-let netProfit=0,hasCompleteCostData=true;
-for(const order of realizedOrders){
- const items=order.order_items||[];
- if(!items.length){hasCompleteCostData=false;break;}
- for(const item of items){
-  if(item.cost_price===null||item.cost_price===undefined||item.cost_price===''||!Number.isFinite(Number(item.cost_price))){
-   hasCompleteCostData=false;break;
-  }
- }
- if(!hasCompleteCostData)break;
- const costTotal=items.reduce((sum,item)=>sum+Number(item.cost_price)*Number(item.quantity||0),0);
- netProfit+=Number(order.total||0)-costTotal;
-}
-const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
-$('statSales').textContent=money(totalSales);
-$('statProfit').textContent=realizedOrders.length&&!hasCompleteCostData?'Cost data missing':money(hasCompleteCostData?netProfit:0);
-$('statProfit').title=realizedOrders.length&&!hasCompleteCostData?'Delivered orders exist, but one or more order items have no saved cost_price. Profit cannot be calculated accurately.':'Estimated product margin: delivered COD sales minus saved item cost. Delivery, packaging, marketing, overhead and tax are not included.';
-$('statOrders').textContent=orders.length;
-$('statLowStock').textContent=lowStock;
-await loadAdminRecentOrders();
+try{
+ const [orders,productsResult]=await Promise.all([fetchAllAdminOrders(true),db.from('products').select('id,stock').eq('category','Clothes')]);
+ if(productsResult.error)throw productsResult.error;
+ const today=indiaDateParts(new Date());
+ const todaysOrders=orders.filter(o=>indiaDateParts(o.created_at)?.key===today.key);
+ const deliveredToday=todaysOrders.filter(isDeliveredOrder);
+ const sales=deliveredToday.reduce((sum,o)=>sum+Number(o.total||0),0);
+ const profit=calculateDeliveredProfit(deliveredToday);
+ const lowStock=(productsResult.data||[]).filter(p=>Number(p.stock||0)<=5).length;
+ $('statSales').textContent=money(sales);
+ $('statProfit').textContent=deliveredToday.length&&!profit.complete?'Cost data missing':money(profit.complete?profit.profit:0);
+ $('statProfit').title=deliveredToday.length&&!profit.complete?'Delivered orders exist, but one or more order items have missing cost_price.':'Estimated product margin only; delivery, packaging, marketing, overhead and tax are not included.';
+ $('statOrders').textContent=todaysOrders.length;
+ $('statLowStock').textContent=lowStock;
+ // Recalculate daily cards automatically at the next India midnight if this panel stays open.
+ if(window.__superMartDailyResetTimer)clearTimeout(window.__superMartDailyResetTimer);
+ const nextIndiaMidnight=Date.UTC(today.year,today.month-1,today.day+1)-330*60*1000;
+ window.__superMartDailyResetTimer=setTimeout(()=>loadAdminDashboard(),Math.max(1000,nextIndiaMidnight-Date.now()+1000));
+ await loadAdminRecentOrders();
+}catch(error){notify('Dashboard data load nahi hua: '+(error.message||'Unknown error'));}
 }
 async function loadAdminRecentOrders(){
 if(!await requireAdmin())return;
@@ -1824,40 +1850,56 @@ if(error){notify(error.message);return;}
 notify('Coupon deleted');await loadAdminCoupons();
 }
 
-/* SALES REPORTS */
+/* SALES REPORTS: daily/monthly/yearly/all-time views over retained order history. */
 async function loadAdminReports(){
 if(!await requireAdmin())return;
-const {data,error}=await db.from('orders').select('id,total,status,created_at').order('created_at',{ascending:false});
-if(error){$('adminReportContent').textContent=error.message;return;}
-const orders=data||[];
-const total=orders.length;
-const deliveredOrders=orders.filter(o=>String(o.status||'').trim().toLowerCase()==='delivered');
-const revenue=deliveredOrders.reduce((s,o)=>s+Number(o.total||0),0);
-const counts={};
-ORDER_STATUSES.forEach(s=>counts[s]=0);
-orders.forEach(o=>{const status=o.status||'Pending';counts[status]=(counts[status]||0)+1;});
-$('adminReportContent').innerHTML=`
-<div class="admin-cards">
-<div class="admin-card"><small>Total Orders</small><strong>${total}</strong></div>
-<div class="admin-card"><small>Delivered Sales (COD collected)</small><strong>${money(revenue)}</strong></div>
-<div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
-<div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
-</div>
-<div class="admin-content"><h3>Order Status Report</h3>
-${ORDER_STATUSES.map(status=>{
-const count=counts[status]||0;
-const percent=total?Math.round(count/total*100):0;
-return `<div style="margin:14px 0">
-<div style="display:flex;justify-content:space-between;gap:8px"><b>${status}</b><span>${count} orders (${percent}%)</span></div>
-<div class="admin-bar"><span style="width:${percent}%"></span></div>
-</div>`;
-}).join('')}</div>
-<div class="admin-content"><h3>Recent Delivered Sales</h3><div class="table-wrap">
-<table class="admin-table"><thead><tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-<tbody>${deliveredOrders.slice(0,20).map(o=>`<tr><td>#${escapeHtml(o.id)}</td><td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td><td>${money(o.total)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')}</tbody></table>
-</div></div>`;
+const host=$('adminReportContent');
+try{
+ const orders=await fetchAllAdminOrders(true);
+ const period=$('reportPeriod')?.value||'day';
+ const yearEl=$('reportYear'),monthEl=$('reportMonth'),monthWrap=$('reportMonthWrap');
+ const years=[...new Set(orders.map(o=>indiaDateParts(o.created_at)?.year).filter(Boolean))].sort((a,b)=>b-a);
+ const currentYear=indiaDateParts(new Date()).year;
+ if(yearEl){
+  const previous=Number(yearEl.value)||currentYear;
+  yearEl.innerHTML=[...new Set([currentYear,...years])].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}</option>`).join('');
+  yearEl.value=String(years.includes(previous)?previous:currentYear);
+ }
+ if(monthWrap)monthWrap.style.display=period==='month'?'':'none';
+ if(yearEl)yearEl.parentElement.style.display=period==='all'?'none':'';
+ const selectedYear=Number(yearEl?.value)||currentYear;
+ const selectedMonth=Number(monthEl?.value)||indiaDateParts(new Date()).month;
+ const today=indiaDateParts(new Date());
+ const filtered=orders.filter(o=>{
+  const d=indiaDateParts(o.created_at);if(!d)return false;
+  if(period==='day')return d.key===today.key;
+  if(period==='month')return d.year===selectedYear&&d.month===selectedMonth;
+  if(period==='year')return d.year===selectedYear;
+  return true;
+ });
+ const delivered=filtered.filter(isDeliveredOrder);
+ const revenue=delivered.reduce((sum,o)=>sum+Number(o.total||0),0);
+ const profit=calculateDeliveredProfit(delivered);
+ const counts={};ORDER_STATUSES.forEach(st=>counts[st]=0);
+ filtered.forEach(o=>{const st=o.status||'Pending';counts[st]=(counts[st]||0)+1;});
+ const title=period==='day'?`Today (${today.key})`:period==='month'?`${monthEl.options[monthEl.selectedIndex].text} ${selectedYear}`:period==='year'?String(selectedYear):'All-time';
+ host.innerHTML=`
+ <h3>${escapeHtml(title)}</h3>
+ <div class="admin-cards">
+ <div class="admin-card"><small>Orders Created</small><strong>${filtered.length}</strong></div>
+ <div class="admin-card"><small>Delivered Sales (COD collected)</small><strong>${money(revenue)}</strong></div>
+ <div class="admin-card"><small>Estimated Product Profit</small><strong>${delivered.length&&!profit.complete?'Cost data missing':money(profit.complete?profit.profit:0)}</strong></div>
+ <div class="admin-card"><small>Delivered</small><strong>${counts.Delivered||0}</strong></div>
+ <div class="admin-card"><small>Cancelled</small><strong>${counts.Cancelled||0}</strong></div>
+ </div>
+ <div class="admin-content"><h3>Order Status Report</h3>
+ ${ORDER_STATUSES.map(status=>{const count=counts[status]||0;const percent=filtered.length?Math.round(count/filtered.length*100):0;return `<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(status)}</b><span>${count} orders (${percent}%)</span></div><div class="admin-bar"><span style="width:${percent}%"></span></div></div>`;}).join('')}
+ </div>
+ <div class="admin-content"><h3>Delivered Orders</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Order ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+ ${delivered.slice(0,100).map(o=>`<tr><td>#${escapeHtml(o.id)}</td><td>${new Date(o.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</td><td>${money(o.total)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')||'<tr><td colspan="4">No delivered orders in this period.</td></tr>'}
+ </tbody></table></div><p class="muted">Profit is an estimated product margin, not final net profit. Missing item cost prices make the profit figure unavailable.</p></div>`;
+}catch(error){host.textContent='Reports load nahi hui: '+(error.message||'Unknown error');}
 }
-
 $('passwordRecoveryForm')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const password=$('newPassword').value;
